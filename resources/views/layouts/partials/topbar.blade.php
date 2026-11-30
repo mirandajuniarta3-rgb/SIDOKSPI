@@ -1,4 +1,3 @@
-
 @php
     $user = auth()->user();
 
@@ -27,11 +26,23 @@
         ->take(2)
         ->map(fn ($part) => mb_substr($part, 0, 1))
         ->implode('');
+
+    /*
+    |--------------------------------------------------------------------------
+    | URL PENCARIAN
+    |--------------------------------------------------------------------------
+    */
+
+    $searchActionUrl = $searchAction ?? route('pencarian.index');
 @endphp
+
 
 <header class="topbar">
 
-    {{-- HAMBURGER --}}
+    {{-- =====================================================
+         HAMBURGER MENU
+    ====================================================== --}}
+
     <button
         type="button"
         class="sidebar-hamburger"
@@ -40,33 +51,51 @@
         aria-controls="sidebarNavigation"
         aria-label="Buka menu navigasi"
     >
-        <svg viewBox="0 0 24 24" fill="none"
-             stroke="currentColor"
-             stroke-width="2.2"
-             stroke-linecap="round">
+        <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+        >
             <line x1="4" y1="6" x2="20" y2="6"/>
             <line x1="4" y1="12" x2="20" y2="12"/>
             <line x1="4" y1="18" x2="20" y2="18"/>
         </svg>
     </button>
 
-    {{-- BREADCRUMB --}}
+
+    {{-- =====================================================
+         BREADCRUMB
+    ====================================================== --}}
+
     <div class="breadcrumb">
         Portal SPI
         <span>›</span>
         <strong>{{ $breadcrumb ?? 'Dashboard' }}</strong>
     </div>
 
-    {{-- PENCARIAN --}}
+
+    {{-- =====================================================
+         LIVE SEARCH
+    ====================================================== --}}
+
     <form
         class="search-form top-search"
+        id="liveSearchForm"
         method="GET"
-        action="{{ $searchAction ?: route('dashboard') }}"
+        action="{{ $searchActionUrl }}"
+        data-search-url="{{ route('pencarian.index') }}"
         role="search"
+        autocomplete="off"
     >
-        <svg viewBox="0 0 24 24" fill="none"
-             stroke="currentColor"
-             stroke-width="2">
+
+        <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+        >
             <circle cx="10.8" cy="10.8" r="6.8"/>
             <path d="m16 16 5 5"/>
         </svg>
@@ -74,15 +103,31 @@
         <input
             type="search"
             name="search"
+            id="liveSearchInput"
             value="{{ request('search') }}"
             placeholder="Cari dokumen, SK, nomor surat..."
-            aria-label="Cari dokumen"
+            aria-label="Cari dokumen dan surat keputusan"
+            aria-controls="liveSearchResults"
+            aria-expanded="false"
         >
+
+        <div
+            class="live-search-results"
+            id="liveSearchResults"
+            role="listbox"
+            hidden
+        ></div>
+
     </form>
+
 
     <div class="topbar-spacer"></div>
 
-    {{-- LONCENG NOTIFIKASI --}}
+
+    {{-- =====================================================
+         NOTIFICATION
+    ====================================================== --}}
+
     <div
         class="notification-wrapper"
         id="notificationWrapper"
@@ -90,6 +135,8 @@
         data-read-all-url="{{ route('notifikasi.read-all') }}"
         data-read-url="{{ url('/notifikasi') }}"
     >
+
+        {{-- TOMBOL LONCENG --}}
 
         <button
             type="button"
@@ -100,10 +147,12 @@
             aria-controls="notificationPanel"
         >
 
-            <svg viewBox="0 0 24 24"
-                 fill="none"
-                 stroke="currentColor"
-                 stroke-width="1.8">
+            <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+            >
                 <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
                 <path d="M10 21h4"/>
             </svg>
@@ -116,7 +165,9 @@
 
         </button>
 
-        {{-- DROPDOWN NOTIFIKASI --}}
+
+        {{-- PANEL NOTIFIKASI --}}
+
         <div
             class="notification-panel"
             id="notificationPanel"
@@ -124,22 +175,28 @@
         >
 
             {{-- HEADER --}}
+
             <div class="notification-panel-header">
 
                 <div class="notification-header-left">
 
                     <div class="notification-header-icon">
-                        <svg viewBox="0 0 24 24"
-                             fill="none"
-                             stroke="currentColor"
-                             stroke-width="1.8">
+
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                        >
                             <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
                             <path d="M10 21h4"/>
                         </svg>
+
                     </div>
 
                     <div>
                         <h3>Notifikasi</h3>
+
                         <p id="notificationSubtitle">
                             Pemberitahuan terbaru
                         </p>
@@ -158,7 +215,9 @@
 
             </div>
 
+
             {{-- TOOLBAR --}}
+
             <div class="notification-toolbar">
 
                 <div class="notification-section-title">
@@ -176,7 +235,9 @@
 
             </div>
 
+
             {{-- DAFTAR NOTIFIKASI --}}
+
             <div
                 class="notification-list"
                 id="notificationList"
@@ -187,19 +248,32 @@
                 </div>
             </div>
 
+
             {{-- FOOTER --}}
+
             <div class="notification-footer">
                 <span>SIDOKSPI</span>
                 <span>Sistem Informasi SPI</span>
             </div>
 
         </div>
+
     </div>
 
-    {{-- ROLE --}}
-    <span class="role-badge">{{ $roleBadge }}</span>
 
-    {{-- AKUN PENGGUNA --}}
+    {{-- =====================================================
+         ROLE BADGE
+    ====================================================== --}}
+
+    <span class="role-badge">
+        {{ $roleBadge }}
+    </span>
+
+
+    {{-- =====================================================
+         ACCOUNT DROPDOWN
+    ====================================================== --}}
+
     <details class="account-switcher">
 
         <summary class="account-switch-trigger">
@@ -211,21 +285,31 @@
                 </span>
 
                 <span class="account-text">
-                    <span class="account-name">{{ $nama }}</span>
-                    <span class="account-role">{{ $jabatan }}</span>
+
+                    <span class="account-name">
+                        {{ $nama }}
+                    </span>
+
+                    <span class="account-role">
+                        {{ $jabatan }}
+                    </span>
+
                 </span>
 
             </span>
 
-            <svg class="account-switch-chevron"
-                 viewBox="0 0 24 24"
-                 fill="none"
-                 stroke="currentColor"
-                 stroke-width="2">
+            <svg
+                class="account-switch-chevron"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+            >
                 <path d="m6 9 6 6 6-6"/>
             </svg>
 
         </summary>
+
 
         <div class="account-switch-dropdown">
 
@@ -237,12 +321,16 @@
 
                 <span>
                     <strong>{{ $nama }}</strong>
-                    <small>{{ $user->email }}</small>
+                    <small>{{ $user->email ?? '-' }}</small>
                 </span>
 
             </div>
 
+
             <div class="dropdown-divider"></div>
+
+
+            {{-- PROFIL --}}
 
             <a
                 href="{{ route('profil.index') }}"
@@ -251,7 +339,13 @@
                 Profil Saya
             </a>
 
-            <form method="POST" action="{{ route('logout') }}">
+
+            {{-- LOGOUT --}}
+
+            <form
+                method="POST"
+                action="{{ route('logout') }}"
+            >
                 @csrf
 
                 <button
@@ -260,28 +354,161 @@
                 >
                     Logout
                 </button>
+
             </form>
 
         </div>
+
     </details>
 
 </header>
 
 
-{{-- =====================================================
-     DESAIN CSS LONCENG NOTIFIKASI SIDOKSPI
-===================================================== --}}
+{{-- =========================================================
+     CSS TOPBAR: LIVE SEARCH DAN NOTIFIKASI
+========================================================= --}}
 
 <style>
-.notification-wrapper {
+
+/* =========================================================
+   LIVE SEARCH
+========================================================= */
+
+.top-search {
     position: relative;
+}
+
+.live-search-results {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    right: 0;
+
+    z-index: 100000;
+
+    max-height: 420px;
+    overflow-y: auto;
+
+    padding: 7px;
+
+    border: 1px solid #e5ebf4;
+    border-radius: 13px;
+
+    background: #ffffff;
+
+    box-shadow: 0 16px 40px rgba(25, 55, 100, .15);
+}
+
+.live-search-results[hidden] {
+    display: none;
+}
+
+.live-search-heading {
+    padding: 8px 10px;
+
+    color: #8492a6;
+
+    font-size: 10px;
+    font-weight: 800;
+
+    text-transform: uppercase;
+    letter-spacing: .04em;
+}
+
+.live-search-item {
+    display: block;
+
+    padding: 11px 12px;
+
+    border-radius: 9px;
+
+    color: #233b5d;
+    text-decoration: none;
+
+    transition: background .15s ease;
+}
+
+.live-search-item:hover,
+.live-search-item:focus {
+    outline: none;
+    background: #f0f6ff;
+}
+
+.live-search-title,
+.live-search-number {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+.live-search-title {
+    color: #233b5d;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.live-search-number {
+    margin-top: 3px;
+
+    color: #718096;
+    font-size: 10px;
+}
+
+.live-search-meta {
     display: flex;
     align-items: center;
+    gap: 7px;
+
+    margin-top: 7px;
+}
+
+.live-search-type,
+.live-search-status {
+    display: inline-flex;
+
+    padding: 3px 7px;
+
+    border-radius: 20px;
+
+    background: #edf4ff;
+    color: #2168d6;
+
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.live-search-status {
+    background: #f2f4f7;
+    color: #64748b;
+}
+
+.live-search-message {
+    padding: 18px 12px;
+
+    color: #8492a6;
+
+    font-size: 12px;
+    text-align: center;
+}
+
+
+/* =========================================================
+   NOTIFICATION WRAPPER
+========================================================= */
+
+.notification-wrapper {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+
     flex: 0 0 auto;
+
     z-index: 1000;
 }
 
+
 /* TOMBOL LONCENG */
+
 .notification-button {
     position: relative;
 
@@ -299,6 +526,7 @@
     color: #52647d;
 
     cursor: pointer;
+
     transition: all .2s ease;
 }
 
@@ -313,14 +541,18 @@
     border-color: #c9dcfa;
 }
 
+
 /* BADGE JUMLAH NOTIFIKASI */
+
 .notification-count {
     position: absolute;
+
     top: -6px;
     right: -6px;
 
     min-width: 19px;
     height: 19px;
+
     padding: 0 5px;
 
     display: flex;
@@ -341,9 +573,12 @@
     display: none;
 }
 
+
 /* PANEL DROPDOWN */
+
 .notification-panel {
     position: absolute;
+
     top: calc(100% + 13px);
     right: 0;
 
@@ -377,7 +612,9 @@
     transform: translateY(0);
 }
 
+
 /* HEADER PANEL */
+
 .notification-panel-header {
     display: flex;
     align-items: center;
@@ -449,6 +686,7 @@
     font-size: 22px;
 
     cursor: pointer;
+
     transition: .2s ease;
 }
 
@@ -457,7 +695,9 @@
     color: #2168d6;
 }
 
+
 /* TOOLBAR */
+
 .notification-toolbar {
     min-height: 48px;
 
@@ -469,6 +709,7 @@
     padding: 10px 18px;
 
     background: #ffffff;
+
     border-bottom: 1px solid #edf1f6;
 }
 
@@ -488,6 +729,7 @@
     height: 7px;
 
     border-radius: 50%;
+
     background: #2168d6;
 }
 
@@ -501,10 +743,12 @@
     color: #2168d6;
 
     font-family: inherit;
+
     font-size: 10px;
     font-weight: 800;
 
     cursor: pointer;
+
     transition: .2s ease;
 }
 
@@ -517,10 +761,13 @@
     cursor: not-allowed;
 }
 
-/* LIST NOTIFIKASI */
+
+/* DAFTAR NOTIFIKASI */
+
 .notification-list {
     max-height: 360px;
     overflow-y: auto;
+
     background: #ffffff;
 }
 
@@ -535,7 +782,9 @@
     text-align: center;
 }
 
+
 /* ITEM NOTIFIKASI */
+
 .notification-item {
     display: flex;
     align-items: flex-start;
@@ -629,10 +878,13 @@
     margin-top: 5px;
 
     border-radius: 50%;
+
     background: #2168d6;
 }
 
+
 /* FOOTER */
+
 .notification-footer {
     display: flex;
     align-items: center;
@@ -655,7 +907,9 @@
     font-weight: 800;
 }
 
+
 /* SCROLLBAR */
+
 .notification-list::-webkit-scrollbar {
     width: 5px;
 }
@@ -665,8 +919,11 @@
     border-radius: 10px;
 }
 
+
 /* RESPONSIVE */
+
 @media (max-width: 600px) {
+
     .notification-panel {
         position: fixed;
 
@@ -676,11 +933,23 @@
         width: 380px;
         max-width: calc(100vw - 24px);
     }
+
+    .live-search-results {
+        position: fixed;
+
+        top: 70px;
+        left: 12px;
+        right: 12px;
+
+        max-height: min(65vh, 420px);
+    }
 }
 
 @media (max-width: 380px) {
+
     .notification-panel {
         right: 8px;
+
         width: calc(100vw - 16px);
         max-width: none;
     }
@@ -690,16 +959,328 @@
         padding-right: 12px;
     }
 }
+
 </style>
 
 
-{{-- =====================================================
-     JAVASCRIPT NOTIFIKASI
-===================================================== --}}
+{{-- =========================================================
+     JAVASCRIPT TOPBAR
+========================================================= --}}
 
 @push('scripts')
+
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+
+    /*
+    |--------------------------------------------------------------------------
+    | LIVE SEARCH
+    |--------------------------------------------------------------------------
+    */
+
+    const searchForm = document.getElementById('liveSearchForm');
+    const searchInput = document.getElementById('liveSearchInput');
+    const searchResults = document.getElementById('liveSearchResults');
+
+    if (searchForm && searchInput && searchResults) {
+
+        const searchUrl = searchForm.dataset.searchUrl;
+
+        let searchTimer = null;
+        let searchController = null;
+
+        function closeSearchResults() {
+
+            searchResults.hidden = true;
+
+            searchInput.setAttribute(
+                'aria-expanded',
+                'false'
+            );
+        }
+
+        function showSearchMessage(message) {
+
+            searchResults.replaceChildren();
+
+            const element = document.createElement('div');
+
+            element.className = 'live-search-message';
+            element.textContent = message;
+
+            searchResults.appendChild(element);
+
+            searchResults.hidden = false;
+
+            searchInput.setAttribute(
+                'aria-expanded',
+                'true'
+            );
+        }
+
+        function renderSearchResults(items) {
+
+            searchResults.replaceChildren();
+
+            if (!Array.isArray(items) || items.length === 0) {
+
+                showSearchMessage('Data tidak ditemukan.');
+
+                return;
+            }
+
+            const heading = document.createElement('div');
+
+            heading.className = 'live-search-heading';
+            heading.textContent = items.length + ' hasil pencarian';
+
+            searchResults.appendChild(heading);
+
+            items.forEach(function (item) {
+
+                if (!item || !item.url) return;
+
+                const link = document.createElement('a');
+
+                link.className = 'live-search-item';
+                link.href = item.url;
+                link.setAttribute('role', 'option');
+
+                const title = document.createElement('span');
+
+                title.className = 'live-search-title';
+                title.textContent = item.title || 'Tanpa judul';
+
+                const number = document.createElement('span');
+
+                number.className = 'live-search-number';
+                number.textContent = item.number || '-';
+
+                const meta = document.createElement('div');
+
+                meta.className = 'live-search-meta';
+
+                const type = document.createElement('span');
+
+                type.className = 'live-search-type';
+                type.textContent = item.type || 'Data';
+
+                const status = document.createElement('span');
+
+                status.className = 'live-search-status';
+                status.textContent = item.status || '-';
+
+                meta.append(type, status);
+
+                link.append(title, number, meta);
+
+                searchResults.appendChild(link);
+            });
+
+            if (!searchResults.querySelector('.live-search-item')) {
+
+                showSearchMessage('Data tidak ditemukan.');
+
+                return;
+            }
+
+            searchResults.hidden = false;
+
+            searchInput.setAttribute(
+                'aria-expanded',
+                'true'
+            );
+        }
+
+        async function performSearch(keyword) {
+
+            if (!searchUrl) return;
+
+            if (searchController) {
+                searchController.abort();
+            }
+
+            searchController = new AbortController();
+
+            const activeController = searchController;
+
+            showSearchMessage('Sedang mencari data...');
+
+            try {
+
+                const params = new URLSearchParams({
+                    search: keyword
+                });
+
+                const response = await fetch(
+                    searchUrl + '?' + params.toString(),
+                    {
+                        method: 'GET',
+
+                        credentials: 'same-origin',
+
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+
+                        signal: activeController.signal
+                    }
+                );
+
+                if (!response.ok) {
+                    throw new Error('Pencarian gagal.');
+                }
+
+                const data = await response.json();
+
+                if (
+                    searchController !== activeController ||
+                    searchInput.value.trim() !== keyword
+                ) {
+                    return;
+                }
+
+                renderSearchResults(data.results);
+
+            } catch (error) {
+
+                if (error.name === 'AbortError') return;
+
+                console.error('Live Search:', error);
+
+                showSearchMessage(
+                    'Pencarian gagal. Silakan coba lagi.'
+                );
+            }
+        }
+
+        searchInput.addEventListener('input', function () {
+
+            clearTimeout(searchTimer);
+
+            const keyword = searchInput.value.trim();
+
+            if (searchController) {
+                searchController.abort();
+                searchController = null;
+            }
+
+            if (keyword.length < 2) {
+
+                closeSearchResults();
+
+                searchResults.replaceChildren();
+
+                return;
+            }
+
+            searchTimer = setTimeout(function () {
+
+                performSearch(keyword);
+
+            }, 400);
+        });
+
+        searchInput.addEventListener('keydown', function (event) {
+
+            if (event.key === 'Escape') {
+
+                closeSearchResults();
+
+                return;
+            }
+
+            if (event.key === 'ArrowDown') {
+
+                const firstResult = searchResults.querySelector(
+                    '.live-search-item'
+                );
+
+                if (firstResult && !searchResults.hidden) {
+
+                    event.preventDefault();
+
+                    firstResult.focus();
+                }
+            }
+        });
+
+        searchResults.addEventListener('keydown', function (event) {
+
+            const items = Array.from(
+                searchResults.querySelectorAll('.live-search-item')
+            );
+
+            const currentIndex = items.indexOf(document.activeElement);
+
+            if (currentIndex === -1) return;
+
+            if (event.key === 'ArrowDown') {
+
+                event.preventDefault();
+
+                items[
+                    (currentIndex + 1) % items.length
+                ].focus();
+            }
+
+            if (event.key === 'ArrowUp') {
+
+                event.preventDefault();
+
+                if (currentIndex === 0) {
+                    searchInput.focus();
+                } else {
+                    items[currentIndex - 1].focus();
+                }
+            }
+
+            if (event.key === 'Escape') {
+
+                closeSearchResults();
+
+                searchInput.focus();
+            }
+        });
+
+        /*
+         * Pencarian menggunakan dropdown AJAX.
+         * Form tidak diarahkan ke halaman JSON saat Enter.
+         */
+
+        searchForm.addEventListener('submit', function (event) {
+
+            event.preventDefault();
+
+            const keyword = searchInput.value.trim();
+
+            if (keyword.length < 2) {
+
+                showSearchMessage(
+                    'Masukkan minimal 2 karakter.'
+                );
+
+                return;
+            }
+
+            performSearch(keyword);
+        });
+
+        document.addEventListener('click', function (event) {
+
+            if (!searchForm.contains(event.target)) {
+                closeSearchResults();
+            }
+        });
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | NOTIFICATION
+    |--------------------------------------------------------------------------
+    */
 
     const wrapper = document.getElementById('notificationWrapper');
 
@@ -708,30 +1289,47 @@ document.addEventListener('DOMContentLoaded', function () {
     const toggle = document.getElementById('notificationToggle');
     const panel = document.getElementById('notificationPanel');
     const closeButton = document.getElementById('notificationClose');
+
     const list = document.getElementById('notificationList');
     const count = document.getElementById('notificationCount');
     const subtitle = document.getElementById('notificationSubtitle');
+
     const markAllButton = document.getElementById('markAllNotifications');
 
     const indexUrl = wrapper.dataset.indexUrl;
     const readAllUrl = wrapper.dataset.readAllUrl;
     const readUrl = wrapper.dataset.readUrl;
 
-    const csrfToken = document.querySelector('meta[name="csrf-token"]')
-        ?.getAttribute('content');
+    const csrfToken = document.querySelector(
+        'meta[name="csrf-token"]'
+    )?.getAttribute('content') || '';
 
     let notifications = [];
     let loading = false;
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | UPDATE JUMLAH NOTIFIKASI
+    |--------------------------------------------------------------------------
+    */
 
     function updateCount(total) {
 
         const unread = Number(total) || 0;
 
         if (unread > 0) {
+
             count.hidden = false;
-            count.textContent = unread > 99 ? '99+' : unread;
+
+            count.textContent = unread > 99
+                ? '99+'
+                : String(unread);
+
         } else {
+
             count.hidden = true;
+
             count.textContent = '0';
         }
 
@@ -740,35 +1338,78 @@ document.addEventListener('DOMContentLoaded', function () {
             : 'Tidak ada notifikasi baru';
     }
 
-    function closePanel() {
 
-        wrapper.classList.remove('open');
-
-        toggle.setAttribute('aria-expanded', 'false');
-        panel.setAttribute('aria-hidden', 'true');
-    }
+    /*
+    |--------------------------------------------------------------------------
+    | BUKA PANEL
+    |--------------------------------------------------------------------------
+    */
 
     function openPanel() {
 
         wrapper.classList.add('open');
 
-        toggle.setAttribute('aria-expanded', 'true');
-        panel.setAttribute('aria-hidden', 'false');
+        toggle.setAttribute(
+            'aria-expanded',
+            'true'
+        );
+
+        panel.setAttribute(
+            'aria-hidden',
+            'false'
+        );
 
         loadNotifications();
     }
 
-    function showMessage(message, className) {
+
+    /*
+    |--------------------------------------------------------------------------
+    | TUTUP PANEL
+    |--------------------------------------------------------------------------
+    */
+
+    function closePanel() {
+
+        wrapper.classList.remove('open');
+
+        toggle.setAttribute(
+            'aria-expanded',
+            'false'
+        );
+
+        panel.setAttribute(
+            'aria-hidden',
+            'true'
+        );
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | TAMPILKAN PESAN
+    |--------------------------------------------------------------------------
+    */
+
+    function showNotificationMessage(message, className) {
 
         list.replaceChildren();
 
         const element = document.createElement('div');
 
         element.className = className;
+
         element.textContent = message;
 
         list.appendChild(element);
     }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | RENDER NOTIFIKASI
+    |--------------------------------------------------------------------------
+    */
 
     function renderNotifications() {
 
@@ -776,7 +1417,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (!notifications.length) {
 
-            showMessage(
+            showNotificationMessage(
                 'Belum ada notifikasi untuk Anda.',
                 'notification-empty'
             );
@@ -794,6 +1435,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const icon = document.createElement('span');
 
             icon.className = 'notification-item-icon';
+
             icon.textContent = 'N';
 
             const content = document.createElement('span');
@@ -812,10 +1454,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
             time.textContent = item.created_at || '';
 
-            content.append(title, message, time);
+            content.append(
+                title,
+                message,
+                time
+            );
 
-            link.appendChild(icon);
-            link.appendChild(content);
+            link.append(
+                icon,
+                content
+            );
 
             if (!item.is_read) {
 
@@ -828,6 +1476,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
             link.href = item.url || '#';
 
+
+            /*
+             * Klik notifikasi yang belum dibaca.
+             */
+
             link.addEventListener('click', async function (event) {
 
                 if (!item.is_read) {
@@ -837,19 +1490,27 @@ document.addEventListener('DOMContentLoaded', function () {
                     try {
 
                         const response = await fetch(
-                            readUrl + '/' + encodeURIComponent(item.id) + '/baca',
+                            readUrl + '/' +
+                            encodeURIComponent(item.id) +
+                            '/baca',
                             {
                                 method: 'PATCH',
+
                                 credentials: 'same-origin',
+
                                 headers: {
                                     'X-CSRF-TOKEN': csrfToken,
-                                    'Accept': 'application/json'
+                                    'Accept': 'application/json',
+                                    'X-Requested-With': 'XMLHttpRequest'
                                 }
                             }
                         );
 
                         if (!response.ok) {
-                            throw new Error('Gagal menandai notifikasi.');
+
+                            throw new Error(
+                                'Gagal menandai notifikasi.'
+                            );
                         }
 
                         item.is_read = true;
@@ -860,20 +1521,18 @@ document.addEventListener('DOMContentLoaded', function () {
 
                         updateCount(unreadCount);
 
+                        renderNotifications();
+
+                        if (item.url) {
+                            window.location.href = item.url;
+                        }
+
                     } catch (error) {
 
                         console.error(
                             'Gagal menandai notifikasi:',
                             error
                         );
-
-                        return;
-                    }
-
-                    if (item.url) {
-                        window.location.href = item.url;
-                    } else {
-                        renderNotifications();
                     }
 
                 } else if (!item.url) {
@@ -886,13 +1545,20 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+
+    /*
+    |--------------------------------------------------------------------------
+    | AMBIL DATA NOTIFIKASI
+    |--------------------------------------------------------------------------
+    */
+
     async function loadNotifications() {
 
         if (loading) return;
 
         loading = true;
 
-        showMessage(
+        showNotificationMessage(
             'Memuat notifikasi...',
             'notification-loading'
         );
@@ -901,19 +1567,27 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const response = await fetch(indexUrl, {
                 method: 'GET',
+
                 credentials: 'same-origin',
+
                 headers: {
-                    'Accept': 'application/json'
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
                 }
             });
 
             if (!response.ok) {
-                throw new Error('Gagal mengambil notifikasi.');
+
+                throw new Error(
+                    'Gagal mengambil notifikasi.'
+                );
             }
 
             const data = await response.json();
 
-            notifications = data.notifications || [];
+            notifications = Array.isArray(data.notifications)
+                ? data.notifications
+                : [];
 
             updateCount(data.unread_count || 0);
 
@@ -921,12 +1595,15 @@ document.addEventListener('DOMContentLoaded', function () {
 
         } catch (error) {
 
-            showMessage(
+            showNotificationMessage(
                 'Notifikasi gagal dimuat. Silakan coba lagi.',
                 'notification-error'
             );
 
-            console.error(error);
+            console.error(
+                'Notifikasi:',
+                error
+            );
 
         } finally {
 
@@ -934,30 +1611,73 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
+
+    /*
+    |--------------------------------------------------------------------------
+    | TOMBOL LONCENG
+    |--------------------------------------------------------------------------
+    */
+
     toggle.addEventListener('click', function () {
 
         if (wrapper.classList.contains('open')) {
+
             closePanel();
+
         } else {
+
             openPanel();
         }
     });
 
-    closeButton.addEventListener('click', closePanel);
+
+    /*
+    |--------------------------------------------------------------------------
+    | TOMBOL TUTUP
+    |--------------------------------------------------------------------------
+    */
+
+    closeButton.addEventListener('click', function () {
+
+        closePanel();
+    });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | KLIK DI LUAR PANEL
+    |--------------------------------------------------------------------------
+    */
 
     document.addEventListener('click', function (event) {
 
         if (!wrapper.contains(event.target)) {
+
             closePanel();
         }
     });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | TOMBOL ESCAPE
+    |--------------------------------------------------------------------------
+    */
 
     document.addEventListener('keydown', function (event) {
 
         if (event.key === 'Escape') {
+
             closePanel();
         }
     });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | TANDAI SEMUA DIBACA
+    |--------------------------------------------------------------------------
+    */
 
     markAllButton.addEventListener('click', async function () {
 
@@ -967,18 +1687,25 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const response = await fetch(readAllUrl, {
                 method: 'PATCH',
+
                 credentials: 'same-origin',
+
                 headers: {
                     'X-CSRF-TOKEN': csrfToken,
-                    'Accept': 'application/json'
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
                 }
             });
 
             if (!response.ok) {
-                throw new Error('Gagal memperbarui notifikasi.');
+
+                throw new Error(
+                    'Gagal memperbarui notifikasi.'
+                );
             }
 
             notifications.forEach(function (item) {
+
                 item.is_read = true;
             });
 
@@ -988,9 +1715,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
         } catch (error) {
 
-            alert('Gagal menandai notifikasi. Silakan coba lagi.');
+            console.error(
+                'Tandai semua dibaca:',
+                error
+            );
 
-            console.error(error);
+            alert(
+                'Gagal menandai notifikasi. Silakan coba lagi.'
+            );
 
         } finally {
 
@@ -998,8 +1730,16 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
+
+    /*
+    |--------------------------------------------------------------------------
+    | MUAT NOTIFIKASI SAAT HALAMAN DIBUKA
+    |--------------------------------------------------------------------------
+    */
+
     loadNotifications();
 
 });
 </script>
+
 @endpush

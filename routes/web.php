@@ -11,6 +11,8 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\LogAktivitasController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\NotifikasiController;
+use App\Http\Controllers\SearchController;
+
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -20,12 +22,15 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::middleware('guest')->group(function () {
+
     Route::get('/login', [AuthController::class, 'showLogin'])
         ->name('login');
 
     Route::post('/login', [AuthController::class, 'login'])
         ->name('login.store');
+
 });
+
 
 /*
 |--------------------------------------------------------------------------
@@ -35,9 +40,16 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
 
+    /*
+    |--------------------------------------------------------------------------
+    | HOME
+    |--------------------------------------------------------------------------
+    */
+
     Route::get('/', function () {
         return redirect()->route('dashboard');
     })->name('home');
+
 
     /*
     |--------------------------------------------------------------------------
@@ -46,6 +58,7 @@ Route::middleware('auth')->group(function () {
     */
 
     Route::get('/dashboard', function () {
+
         $role = strtolower(trim(auth()->user()->role));
 
         if ($role === 'admin') {
@@ -57,7 +70,9 @@ Route::middleware('auth')->group(function () {
         }
 
         abort(403, 'Role pengguna tidak memiliki akses dashboard.');
+
     })->name('dashboard');
+
 
     /*
     |--------------------------------------------------------------------------
@@ -74,6 +89,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('/notifikasi/baca-semua', [NotifikasiController::class, 'markAllAsRead'])
         ->name('notifikasi.read-all');
 
+
     /*
     |--------------------------------------------------------------------------
     | DASHBOARD ADMIN
@@ -81,9 +97,12 @@ Route::middleware('auth')->group(function () {
     */
 
     Route::middleware('role:admin')->group(function () {
+
         Route::get('/dashboard/admin', [DashboardController::class, 'index'])
             ->name('dashboard.admin');
+
     });
+
 
     /*
     |--------------------------------------------------------------------------
@@ -92,18 +111,32 @@ Route::middleware('auth')->group(function () {
     */
 
     Route::middleware('role:staf_spi')->group(function () {
+
         Route::get('/dashboard/staf', [DashboardController::class, 'staf'])
             ->name('dashboard.staf');
+
     });
+
 
     /*
     |--------------------------------------------------------------------------
-    | DOKUMEN, SK, DAN LAPORAN
+    | DOKUMEN, SK, PENCARIAN, DAN LAPORAN
     | ADMIN DAN STAF SPI
     |--------------------------------------------------------------------------
     */
 
     Route::middleware('role:admin,staf_spi')->group(function () {
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | LIVE SEARCH
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get('/pencarian', [SearchController::class, 'index'])
+            ->name('pencarian.index');
+
 
         /*
         |--------------------------------------------------------------------------
@@ -123,6 +156,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/dokumen', [DokumenController::class, 'store'])
             ->name('dokumen.store');
 
+
         /*
         |--------------------------------------------------------------------------
         | ARSIP DOKUMEN
@@ -137,6 +171,7 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/dokumen/arsip/bundle', [DokumenController::class, 'downloadBundle'])
             ->name('dokumen.arsip.bundle');
+
 
         /*
         |--------------------------------------------------------------------------
@@ -156,6 +191,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/dokumen/{dokumen}', [DokumenController::class, 'show'])
             ->name('dokumen.show');
 
+
         /*
         |--------------------------------------------------------------------------
         | SURAT KEPUTUSAN
@@ -171,6 +207,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/sk', [SuratKeputusanController::class, 'store'])
             ->name('sk.store');
 
+
         /*
         |--------------------------------------------------------------------------
         | ARSIP SURAT KEPUTUSAN
@@ -185,6 +222,7 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/sk/arsip/bundle', [SuratKeputusanController::class, 'downloadBundle'])
             ->name('sk.arsip.bundle');
+
 
         /*
         |--------------------------------------------------------------------------
@@ -202,6 +240,7 @@ Route::middleware('auth')->group(function () {
             'show'
         ])->name('sk.show');
 
+
         /*
         |--------------------------------------------------------------------------
         | LAPORAN
@@ -213,7 +252,9 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/laporan/sk', [LaporanController::class, 'sk'])
             ->name('laporan.sk');
+
     });
+
 
     /*
     |--------------------------------------------------------------------------
@@ -237,7 +278,9 @@ Route::middleware('auth')->group(function () {
             DokumenController::class,
             'restore'
         ])->name('dokumen.restore');
+
     });
+
 
     /*
     |--------------------------------------------------------------------------
@@ -256,7 +299,9 @@ Route::middleware('auth')->group(function () {
             SuratKeputusanController::class,
             'simpanArsip'
         ])->name('sk.simpanArsip');
+
     });
+
 
     /*
     |--------------------------------------------------------------------------
@@ -282,7 +327,9 @@ Route::middleware('auth')->group(function () {
 
         Route::put('/profil', [ProfilController::class, 'update'])
             ->name('profil.update');
+
     });
+
 
     /*
     |--------------------------------------------------------------------------
@@ -292,4 +339,5 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
+
 });
