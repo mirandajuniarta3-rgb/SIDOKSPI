@@ -52,13 +52,13 @@
                 Periode: {{ $periodText }}
             </span>
 
-            <a href="{{ route('dokumen.create') }}" class="admin-button">
+            <!-- <a href="{{ route('dokumen.create') }}" class="admin-button">
                 <svg viewBox="0 0 24 24" fill="none"
                      stroke="currentColor" stroke-width="2">
                     <path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/>
                 </svg>
                 Unggah Dokumen
-            </a>
+            </a> -->
         </div>
     </section>
 

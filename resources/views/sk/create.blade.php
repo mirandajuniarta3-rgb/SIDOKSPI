@@ -1,9 +1,9 @@
 
 @extends('layouts.app')
 
-@section('title', 'Tambah SK - SIDOKSPI')
+@section('title', 'UNGGAH SK - SIDOKSPI')
 @section('active-menu', 'sk-list')
-@section('breadcrumb', 'Surat Keputusan (SK) / Tambah SK')
+@section('breadcrumb', 'Surat Keputusan (SK) / UNGGAH SK')
 
 @section('content')
 
@@ -299,7 +299,7 @@
         <div class="sk-breadcrumb">
             SIDOKSPI &nbsp;›&nbsp;
             Surat Keputusan (SK) &nbsp;›&nbsp;
-            <span class="text-primary fw-bold">Tambah SK</span>
+            <span class="text-primary fw-bold">UNGGAH SK</span>
         </div>
 
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">

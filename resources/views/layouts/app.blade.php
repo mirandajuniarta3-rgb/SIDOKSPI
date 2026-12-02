@@ -11,7 +11,7 @@
 
     {{-- CSS utama aplikasi --}}
     <link rel="stylesheet" href="{{ asset('asset/css/app.css') }}">
-
+    <link rel="stylesheet" href="{{ asset('asset/css/app2.css') }}">
     {{-- CSS khusus halaman --}}
     @stack('styles')
 
@@ -35,10 +35,10 @@
         <div class="main-area">
 
             {{-- Topbar --}}
-            @include('layouts.partials.topbar', [
+            <!-- @include('layouts.partials.topbar', [
                 'breadcrumb' => trim($__env->yieldContent('breadcrumb')),
                 'searchAction' => trim($__env->yieldContent('search-action')),
-            ])
+            ]) -->
 
             {{-- Konten halaman --}}
             <main class="page-content">

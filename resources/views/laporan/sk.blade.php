@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('title', 'Rekap SK - SIDOKSPI')
@@ -6,6 +7,33 @@
 
 @push('styles')
 <link rel="stylesheet" href="{{ asset('asset/css/laporan.css') }}">
+
+<style>
+    .laporan-page .filter-actions {
+        display: flex;
+        align-items: flex-end;
+        justify-content: flex-start;
+    }
+
+    .laporan-page .filter-actions .btn-reset {
+        min-height: 42px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 22px;
+        white-space: nowrap;
+    }
+
+    .laporan-page .filter-control {
+        width: 100%;
+    }
+
+    .laporan-page .filter-control:focus {
+        outline: none;
+        border-color: #2168d6;
+        box-shadow: 0 0 0 3px rgba(33, 104, 214, 0.10);
+    }
+</style>
 @endpush
 
 @section('content')
@@ -78,26 +106,32 @@
                 <i class="bi bi-funnel"></i>
                 Filter Data Surat Keputusan
             </h3>
-            <p>Gunakan pencarian dan filter untuk menemukan Surat Keputusan.</p>
+            <p>Pencarian dan filter akan diterapkan secara otomatis.</p>
         </div>
 
         <div class="panel-body">
-            <form action="{{ route('laporan.sk') }}" method="GET">
+            <form action="{{ route('laporan.sk') }}"
+                  method="GET"
+                  id="filterSkForm">
 
                 <div class="filter-grid">
 
+                    {{-- PENCARIAN --}}
                     <div class="filter-field">
                         <label for="search">Cari Surat Keputusan</label>
                         <input
-                            type="text"
+                            type="search"
                             id="search"
                             name="search"
                             class="filter-control"
                             value="{{ $search }}"
                             placeholder="Nomor SK, judul, tentang, pengunggah..."
+                            autocomplete="off"
+                            maxlength="100"
                         >
                     </div>
 
+                    {{-- FILTER TAHUN --}}
                     <div class="filter-field">
                         <label for="tahun">Tahun</label>
                         <select
@@ -118,6 +152,7 @@
                         </select>
                     </div>
 
+                    {{-- FILTER STATUS --}}
                     <div class="filter-field">
                         <label for="status">Status</label>
                         <select
@@ -150,13 +185,11 @@
                         </select>
                     </div>
 
+                    {{-- RESET --}}
                     <div class="filter-actions">
-                        <button type="submit" class="btn-filter">
-                            <i class="bi bi-search"></i>
-                            Cari
-                        </button>
-
-                        <a href="{{ route('laporan.sk') }}" class="btn-reset">
+                        <a href="{{ route('laporan.sk') }}"
+                           class="btn-reset">
+                            <i class="bi bi-arrow-counterclockwise"></i>
                             Reset
                         </a>
                     </div>
@@ -284,3 +317,42 @@
 
 </div>
 @endsection
+
+{{-- LIVE SEARCH DAN FILTER --}}
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('filterSkForm');
+    const searchInput = document.getElementById('search');
+    const tahunSelect = document.getElementById('tahun');
+    const statusSelect = document.getElementById('status');
+
+    if (!form || !searchInput || !tahunSelect || !statusSelect) {
+        return;
+    }
+
+    let searchTimer = null;
+
+    // Pencarian otomatis dengan jeda 400 milidetik
+    searchInput.addEventListener('input', function () {
+        clearTimeout(searchTimer);
+
+        searchTimer = setTimeout(function () {
+            form.requestSubmit();
+        }, 400);
+    });
+
+    // Filter tahun otomatis
+    tahunSelect.addEventListener('change', function () {
+        clearTimeout(searchTimer);
+        form.requestSubmit();
+    });
+
+    // Filter status otomatis
+    statusSelect.addEventListener('change', function () {
+        clearTimeout(searchTimer);
+        form.requestSubmit();
+    });
+});
+</script>
+@endpush

@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('title', 'Log Aktivitas - SIDOKSPI')
@@ -5,17 +6,103 @@
 @section('breadcrumb', 'Pengawasan & Keamanan / Log Aktivitas')
 
 @push('styles')
-    <link rel="stylesheet"
-          href="{{ asset('css/laporan.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/laporan.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/log-aktivitas.css') }}?v=2">
 
-    <link rel="stylesheet"
-          href="{{ asset('css/log-aktivitas.css') }}?v=1">
+    <style>
+        /* =========================================
+           FILTER LOG AKTIVITAS
+           BARIS 1: 4 FILTER
+           BARIS 2: KATA KUNCI + RESET
+        ========================================= */
+
+        .log-page .log-filter-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            column-gap: 16px;
+            row-gap: 16px;
+            align-items: end;
+            width: 100%;
+        }
+
+        .log-page .log-filter-grid .log-field {
+            min-width: 0;
+            width: 100%;
+        }
+
+        /* Baris kedua: kata kunci melebar */
+        .log-page .log-filter-grid .log-search-field {
+            grid-column: span 3;
+            width: 100%;
+            min-width: 0;
+        }
+
+        .log-page .log-filter-grid .log-search-box {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            min-width: 0;
+            box-sizing: border-box;
+        }
+
+        .log-page .log-filter-grid .log-search-box input {
+            width: 100%;
+            min-width: 0;
+            flex: 1;
+            box-sizing: border-box;
+        }
+
+        /* Tombol reset sejajar dengan kata kunci */
+        .log-page .log-filter-grid .log-filter-actions {
+            display: flex;
+            justify-content: flex-end;
+            align-items: flex-end;
+            width: 100%;
+            min-width: 0;
+        }
+
+        .log-page .log-filter-grid .log-filter-actions .log-btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 42px;
+            white-space: nowrap;
+        }
+
+        /* Tablet */
+        @media (max-width: 900px) {
+            .log-page .log-filter-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .log-page .log-filter-grid .log-search-field {
+                grid-column: span 1;
+            }
+        }
+
+        /* HP */
+        @media (max-width: 600px) {
+            .log-page .log-filter-grid {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+
+            .log-page .log-filter-grid .log-search-field {
+                grid-column: span 1;
+            }
+
+            .log-page .log-filter-grid .log-filter-actions {
+                justify-content: flex-start;
+            }
+        }
+    </style>
 @endpush
 
 @section('content')
 
 <div class="laporan-page log-page">
 
+    {{-- HEADER --}}
     <div class="laporan-header">
 
         <div class="laporan-heading">
@@ -54,6 +141,7 @@
 
     </div>
 
+    {{-- STATISTIK --}}
     <div class="log-stats">
 
         <div class="log-stat">
@@ -207,6 +295,7 @@
 
     </div>
 
+    {{-- FILTER DAN PENCARIAN --}}
     <div class="log-panel">
 
         <div class="log-panel-heading">
@@ -237,6 +326,7 @@
 
             <div class="log-filter-grid">
 
+                {{-- PENGGUNA --}}
                 <div class="log-field">
 
                     <label for="user_id">Pengguna</label>
@@ -260,6 +350,7 @@
 
                 </div>
 
+                {{-- AKSI --}}
                 <div class="log-field">
 
                     <label for="aksi">Aksi</label>
@@ -283,6 +374,7 @@
 
                 </div>
 
+                {{-- TANGGAL MULAI --}}
                 <div class="log-field">
 
                     <label for="tanggal_mulai">
@@ -296,6 +388,7 @@
 
                 </div>
 
+                {{-- TANGGAL AKHIR --}}
                 <div class="log-field">
 
                     <label for="tanggal_akhir">
@@ -309,6 +402,7 @@
 
                 </div>
 
+                {{-- KATA KUNCI --}}
                 <div class="log-field log-search-field">
 
                     <label for="logSearchInput">
@@ -341,6 +435,7 @@
 
                 </div>
 
+                {{-- RESET --}}
                 <div class="log-filter-actions">
 
                     <a href="{{ route('log-aktivitas.index') }}"
@@ -372,6 +467,7 @@
 
     </div>
 
+    {{-- HASIL LOG AKTIVITAS --}}
     <div class="log-panel log-results-panel"
          id="logResultsPanel"
          aria-busy="false">
@@ -399,6 +495,7 @@
 
     </div>
 
+    {{-- INFORMASI AUDIT --}}
     <div class="log-audit-footer">
 
         <div class="log-audit-icon">
