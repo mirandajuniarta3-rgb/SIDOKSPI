@@ -7,7 +7,7 @@
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/laporan.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/log-aktivitas.css') }}?v=2">
+    <link rel="stylesheet" href="{{ asset('css/log-aktivitas.css') }}?v=3">
 
     <style>
         /* =========================================
@@ -69,7 +69,66 @@
             white-space: nowrap;
         }
 
-        /* Tablet */
+        /* =========================================
+           BADGE AKSI LOG AKTIVITAS
+        ========================================= */
+
+        .log-page .log-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+            border: none;
+        }
+
+        /* HAPUS - MERAH */
+        .log-page .log-action.badge-hapus {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        /* TAMBAH - HIJAU */
+        .log-page .log-action.badge-tambah {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        /* EDIT - KUNING */
+        .log-page .log-action.badge-edit {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        /* LIHAT - BIRU */
+        .log-page .log-action.badge-lihat {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        /* AKSI LAINNYA */
+        .log-page .log-action.badge-default {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        /* Titik kecil di dalam badge */
+        .log-page .log-action .log-action-dot {
+            width: 6px;
+            height: 6px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        /* =========================================
+           RESPONSIVE TABLET
+        ========================================= */
+
         @media (max-width: 900px) {
             .log-page .log-filter-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -80,7 +139,10 @@
             }
         }
 
-        /* HP */
+        /* =========================================
+           RESPONSIVE HP
+        ========================================= */
+
         @media (max-width: 600px) {
             .log-page .log-filter-grid {
                 grid-template-columns: 1fr;
