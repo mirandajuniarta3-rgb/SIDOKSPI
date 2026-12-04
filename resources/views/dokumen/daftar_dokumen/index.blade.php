@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', 'Daftar Dokumen - SIDOKSPI')
@@ -8,127 +7,6 @@
 
 @push('styles')
 <link rel="stylesheet" href="{{ asset('asset/css/daftar-dokumen.css') }}">
-
-<style>
-    /* KARTU STATISTIK */
-    .stats-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    /* STATUS */
-    .status-clickable {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        text-decoration: none !important;
-        cursor: pointer;
-        transition: all .2s ease;
-    }
-
-    .status-clickable:hover {
-        transform: translateY(-2px);
-        filter: brightness(.94);
-        box-shadow: 0 3px 9px rgba(20, 40, 80, .12);
-    }
-
-    .status-clickable:focus-visible {
-        outline: 2px solid #2168d6;
-        outline-offset: 3px;
-    }
-
-    /* MENU UBAH STATUS ADMIN */
-    .status-menu {
-        position: relative;
-        display: inline-block;
-    }
-
-    .status-menu summary {
-        list-style: none;
-        cursor: pointer;
-    }
-
-    .status-menu summary::-webkit-details-marker {
-        display: none;
-    }
-
-    .status-menu[open] {
-        z-index: 20;
-    }
-
-    .status-menu-list {
-        position: absolute;
-        top: calc(100% + 8px);
-        left: 0;
-        min-width: 155px;
-        padding: 6px;
-        background: #fff;
-        border: 1px solid #e3e9f2;
-        border-radius: 10px;
-        box-shadow: 0 8px 24px rgba(20, 40, 80, .14);
-        z-index: 30;
-    }
-
-    .status-menu-list form {
-        margin: 0;
-    }
-
-    .status-menu-option {
-        display: block;
-        width: 100%;
-        padding: 9px 11px;
-        border: 0;
-        border-radius: 7px;
-        background: transparent;
-        color: #26354d;
-        font-size: 13px;
-        text-align: left;
-        cursor: pointer;
-        transition: background .2s ease;
-    }
-
-    .status-menu-option:hover:not(:disabled) {
-        background: #f0f5ff;
-        color: #2168d6;
-    }
-
-    .status-menu-option.current,
-    .status-menu-option:disabled {
-        color: #8a94a6;
-        background: #f5f6f8;
-        cursor: default;
-    }
-
-    .status-menu-option:focus-visible {
-        outline: 2px solid #2168d6;
-        outline-offset: -2px;
-    }
-
-    .status-menu-hint {
-        display: block;
-        padding: 5px 10px 8px;
-        color: #8a94a6;
-        font-size: 10px;
-        border-bottom: 1px solid #edf0f5;
-        margin-bottom: 4px;
-    }
-
-    @media (max-width: 1000px) {
-        .stats-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-    }
-
-    @media (max-width: 520px) {
-        .stats-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .status-menu-list {
-            left: auto;
-            right: 0;
-        }
-    }
-</style>
 @endpush
 
 @section('content')
@@ -137,11 +15,8 @@
     $isAdmin = auth()->user()->role === 'admin';
 @endphp
 
-{{-- HEADER HALAMAN --}}
-
 <section class="page-heading">
-
-    <div>
+    <div class="page-heading-copy">
         <div class="eyebrow">
             Portal SPI <span aria-hidden="true">›</span> Beranda Administrasi
         </div>
@@ -154,7 +29,6 @@
     </div>
 
     <div class="heading-actions">
-
         <a
             href="{{ route('dokumen.export', request()->only(['search', 'kategori', 'tahun', 'status'])) }}"
             class="button export-button"
@@ -172,23 +46,16 @@
             </svg>
             Unggah Dokumen
         </a>
-
     </div>
-
 </section>
 
-{{-- STATISTIK DOKUMEN --}}
-
 <section class="stats-grid">
-
     <article class="stat-card">
-        <div>
+        <div class="stat-content">
             <div class="stat-label">Total Dokumen Terdaftar</div>
-
             <div class="stat-value">
                 {{ number_format($totalDokumen, 0, ',', '.') }}
             </div>
-
             <span class="stat-note">Seluruh dokumen tersimpan</span>
         </div>
 
@@ -201,13 +68,11 @@
     </article>
 
     <article class="stat-card">
-        <div>
+        <div class="stat-content">
             <div class="stat-label">Dokumen Aktif</div>
-
-            <div class="stat-value" style="color:#087c68">
+            <div class="stat-value value-teal">
                 {{ number_format($dokumenAktif, 0, ',', '.') }}
             </div>
-
             <span class="stat-note">Dokumen berstatus aktif</span>
         </div>
 
@@ -220,13 +85,11 @@
     </article>
 
     <article class="stat-card">
-        <div>
+        <div class="stat-content">
             <div class="stat-label">Dokumen Diarsipkan</div>
-
-            <div class="stat-value" style="color:#78839a">
+            <div class="stat-value value-gray">
                 {{ number_format($dokumenDiarsipkan, 0, ',', '.') }}
             </div>
-
             <span class="stat-note">Dokumen masuk arsip</span>
         </div>
 
@@ -237,21 +100,28 @@
             </svg>
         </span>
     </article>
-
 </section>
 
-{{-- TABEL DOKUMEN --}}
-
 <section class="table-panel">
+    <div class="panel-heading">
+        <div>
+            <h2>Daftar Dokumen Pengawasan</h2>
+            <p>
+                Kelola, telusuri, dan pantau seluruh dokumen pengawasan SPI yang tersimpan dalam sistem.
+            </p>
+        </div>
+
+        <span class="panel-total">
+            {{ number_format($dokumen->total(), 0, ',', '.') }} dokumen
+        </span>
+    </div>
 
     <div class="audit-strip">
-
         <span class="audit-title">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="m12 3 8 3v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-3Z"/>
                 <path d="m9 12 2 2 4-4"/>
             </svg>
-
             Audit Ledger Kearsipan Digital SPI — Terenkripsi Server Mandiri Tirta Pinang
         </span>
 
@@ -259,14 +129,10 @@
             Terakhir diperbarui:
             {{ now()->locale('id')->translatedFormat('d M Y H:i') }} WIB
         </span>
-
     </div>
 
-    {{-- FILTER DOKUMEN --}}
-
     <form class="filter-bar" method="GET" action="{{ route('dokumen.index') }}">
-
-        <label class="filter-control">
+        <label class="filter-control search-control">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="10.8" cy="10.8" r="6.8"/>
                 <path d="m16 16 5 5"/>
@@ -320,7 +186,7 @@
             </select>
         </label>
 
-        <button class="button primary" type="submit">
+        <button class="button primary filter-submit" type="submit">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M4 5h16M7 12h10m-7 7h4"/>
             </svg>
@@ -330,32 +196,25 @@
         <a class="reset-link" href="{{ route('dokumen.index') }}">
             Reset
         </a>
-
     </form>
 
-    {{-- TABEL --}}
-
     <div class="table-scroll">
-
-        <table>
-
+        <table class="document-table">
             <thead>
                 <tr>
-                    <th>NO</th>
-                    <th>NOMOR DOKUMEN</th>
-                    <th>JUDUL BERKAS DOKUMEN</th>
-                    <th>KATEGORI</th>
-                    <th>TANGGAL</th>
-                    <th>PENGUNGGAH</th>
-                    <th>STATUS</th>
-                    <th>AKSI MANAJEMEN</th>
+                    <th class="column-number">No.</th>
+                    <th>Nomor Dokumen</th>
+                    <th>Judul Berkas Dokumen</th>
+                    <th>Kategori</th>
+                    <th>Tanggal</th>
+                    <th>Pengunggah</th>
+                    <th>Status</th>
+                    <th class="column-actions">Aksi</th>
                 </tr>
             </thead>
 
             <tbody>
-
                 @forelse ($dokumen as $item)
-
                     @php
                         $uploaderName = $item->uploader?->nama_lengkap ?? 'Tidak diketahui';
 
@@ -380,7 +239,6 @@
                     @endphp
 
                     <tr>
-
                         <td class="number-cell">
                             {{ $dokumen->firstItem() + $loop->index }}
                         </td>
@@ -391,7 +249,7 @@
                             </span>
                         </td>
 
-                        <td>
+                        <td class="document-title-cell">
                             <span class="doc-title" title="{{ $item->judul }}">
                                 {{ $item->judul }}
                             </span>
@@ -411,7 +269,7 @@
                             </span>
                         </td>
 
-                        <td>
+                        <td class="date-cell">
                             {{ $item->tanggal_dokumen?->locale('id')->translatedFormat('d M Y') ?? '—' }}
                         </td>
 
@@ -420,19 +278,13 @@
                                 <span class="uploader-avatar">
                                     {{ mb_strtoupper($uploaderInitials ?: 'U') }}
                                 </span>
-
-                                {{ $uploaderName }}
+                                <span class="uploader-name">{{ $uploaderName }}</span>
                             </span>
                         </td>
 
-                        {{-- STATUS DOKUMEN --}}
-
                         <td>
-
                             @if ($isAdmin)
-
                                 <details class="status-menu">
-
                                     <summary
                                         class="status status-clickable {{ $statusClass }}"
                                         title="Klik untuk mengubah status dokumen"
@@ -442,10 +294,7 @@
                                     </summary>
 
                                     <div class="status-menu-list">
-
-                                        <span class="status-menu-hint">
-                                            Ubah status dokumen
-                                        </span>
+                                        <span class="status-menu-hint">Ubah status dokumen</span>
 
                                         <form
                                             action="{{ route('dokumen.updateStatus', $item->id) }}"
@@ -463,9 +312,7 @@
                                                 {{ $item->status === 'draft' ? 'disabled' : '' }}
                                             >
                                                 Draf
-                                                @if ($item->status === 'draft')
-                                                    ✓
-                                                @endif
+                                                @if ($item->status === 'draft') ✓ @endif
                                             </button>
                                         </form>
 
@@ -485,9 +332,7 @@
                                                 {{ $item->status === 'final' ? 'disabled' : '' }}
                                             >
                                                 Aktif
-                                                @if ($item->status === 'final')
-                                                    ✓
-                                                @endif
+                                                @if ($item->status === 'final') ✓ @endif
                                             </button>
                                         </form>
 
@@ -507,33 +352,20 @@
                                                 {{ $item->status === 'arsip' ? 'disabled' : '' }}
                                             >
                                                 Arsip
-                                                @if ($item->status === 'arsip')
-                                                    ✓
-                                                @endif
+                                                @if ($item->status === 'arsip') ✓ @endif
                                             </button>
                                         </form>
-
                                     </div>
-
                                 </details>
-
                             @else
-
                                 <span class="status {{ $statusClass }}">
                                     {{ $statusLabel }}
                                 </span>
-
                             @endif
-
                         </td>
-
-                        {{-- AKSI MANAJEMEN --}}
 
                         <td>
                             <span class="actions">
-
-                                {{-- DETAIL --}}
-
                                 <a
                                     href="{{ route('dokumen.show', $item->id) }}"
                                     class="action-button"
@@ -546,8 +378,6 @@
                                     </svg>
                                 </a>
 
-                                {{-- UNDUH --}}
-
                                 <a
                                     href="{{ route('dokumen.download', $item->id) }}"
                                     class="action-button"
@@ -559,10 +389,7 @@
                                     </svg>
                                 </a>
 
-                                {{-- ARSIP KHUSUS ADMIN --}}
-
                                 @if ($isAdmin && $item->status !== 'arsip')
-
                                     <form
                                         action="{{ route('dokumen.archive', $item->id) }}"
                                         method="POST"
@@ -584,10 +411,7 @@
                                             </svg>
                                         </button>
                                     </form>
-
                                 @endif
-
-                                {{-- HAPUS --}}
 
                                 <form
                                     action="{{ route('dokumen.destroy', $item->id) }}"
@@ -611,14 +435,10 @@
                                         </svg>
                                     </button>
                                 </form>
-
                             </span>
                         </td>
-
                     </tr>
-
                 @empty
-
                     <tr>
                         <td class="empty-cell" colspan="8">
                             {{ $search !== '' || $selectedKategori !== '' || $selectedTahun !== '' || $selectedStatus !== ''
@@ -626,51 +446,32 @@
                                 : 'Belum ada dokumen untuk ditampilkan.' }}
                         </td>
                     </tr>
-
                 @endforelse
-
             </tbody>
-
         </table>
-
     </div>
 
-    {{-- PAGINATION --}}
-
     <div class="table-footer">
-
         <span class="pagination-summary">
-
             @if ($dokumen->total() > 0)
-
                 Menampilkan
                 <strong>{{ $dokumen->firstItem() }}–{{ $dokumen->lastItem() }}</strong>
                 dari
                 <strong>{{ number_format($dokumen->total(), 0, ',', '.') }}</strong>
                 total data
-
             @else
-
                 Menampilkan <strong>0</strong> dari <strong>0</strong> total data
-
             @endif
-
         </span>
 
         <div class="pagination">
             {{ $dokumen->onEachSide(1)->links() }}
         </div>
-
     </div>
-
 </section>
 
-{{-- INTEGRITAS DOKUMEN --}}
-
 <aside class="integrity">
-
     <div class="integrity-copy">
-
         <span class="integrity-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                 <path d="m12 3 8 3v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-3Z"/>
@@ -678,25 +479,21 @@
             </svg>
         </span>
 
-        <span>
+        <span class="integrity-text">
             <strong>Integritas Audit Internal SPI PDAM Tirta Pinang</strong>
-
             <span>
                 Setiap berkas audit dilindungi tanda tangan elektronik dan checksum hash SHA-256 untuk menjamin orisinalitas data bukti pengawasan.
             </span>
         </span>
-
     </div>
 
-    <span class="button" aria-disabled="true">
+    <span class="integrity-badge" aria-disabled="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <circle cx="12" cy="12" r="9"/>
             <path d="m8 12 2.5 2.5L16 9"/>
         </svg>
-
         Validasi Integritas Dokumen
     </span>
-
 </aside>
 
 @endsection

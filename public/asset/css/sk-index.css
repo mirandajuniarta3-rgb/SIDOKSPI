@@ -1,33 +1,36 @@
 
 /* =========================================
    DAFTAR SURAT KEPUTUSAN - SIDOKSPI
-   Mengikuti desain Daftar Dokumen
+   DESAIN DISELARASKAN DENGAN DAFTAR DOKUMEN
 ========================================= */
 
 .sk-page {
     color: #17243b;
     font-family: Inter, ui-sans-serif, system-ui, -apple-system,
         BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 13px;
 }
 
 .sk-page * {
     box-sizing: border-box;
 }
 
+/* HEADING */
+
 .sk-page .page-heading {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 14px;
-    margin-bottom: 13px;
+    gap: 18px;
+    margin-bottom: 20px;
 }
 
 .sk-page .eyebrow {
-    margin-bottom: 3px;
-    color: #16816e;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: .055em;
+    margin-bottom: 7px;
+    color: #2168d6;
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: .045em;
     text-transform: uppercase;
 }
 
@@ -35,35 +38,38 @@
     margin: 0;
     color: #1a2841;
     font-size: clamp(24px, 2.4vw, 30px);
+    font-weight: 750;
     letter-spacing: -.045em;
-    line-height: 1.15;
+    line-height: 1.2;
 }
 
 .sk-page .page-description {
-    max-width: 650px;
-    margin: 4px 0 0;
-    color: #66738a;
+    max-width: 680px;
+    margin: 8px 0 0;
+    color: #7b879b;
     font-size: 12px;
-    line-height: 1.5;
+    line-height: 1.65;
 }
 
 .sk-page .heading-actions {
     display: flex;
     flex: 0 0 auto;
     align-items: center;
-    gap: 7px;
-    padding-top: 5px;
+    gap: 8px;
+    padding-top: 4px;
 }
+
+/* BUTTON */
 
 .sk-page .button {
     display: inline-flex;
-    min-height: 30px;
+    min-height: 36px;
     align-items: center;
     justify-content: center;
-    gap: 5px;
-    padding: 0 10px;
-    border: 1px solid #e6e9f2;
-    border-radius: 5px;
+    gap: 7px;
+    padding: 0 13px;
+    border: 1px solid #e5e9f2;
+    border-radius: 7px;
     background: #fff;
     color: #40516b;
     font-size: 11px;
@@ -71,46 +77,67 @@
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
+    transition: background .2s ease, color .2s ease, border-color .2s ease;
 }
 
 .sk-page .button svg {
-    width: 12px;
-    height: 12px;
-}
-
-.sk-page .button.primary {
-    border-color: #0754c5;
-    background: #0754c5;
-    color: #fff;
+    width: 14px;
+    height: 14px;
 }
 
 .sk-page .button:hover {
-    filter: brightness(.97);
+    border-color: #d5deed;
+    background: #f8faff;
+    filter: none;
 }
+
+.sk-page .button.primary {
+    border-color: #2168d6;
+    background: #2168d6;
+    color: #fff;
+}
+
+.sk-page .button.primary:hover {
+    border-color: #1554b5;
+    background: #1554b5;
+}
+
+.sk-page .button:disabled {
+    opacity: .7;
+    cursor: not-allowed;
+}
+
+/* STATISTIK */
 
 .sk-page .stats-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 9px;
+    gap: 12px;
 }
 
 .sk-page .stat-card,
 .sk-page .table-panel,
 .sk-page .integrity {
     min-width: 0;
-    border: 1px solid #f0f1f8;
-    border-radius: 8px;
+    border: 1px solid #e8ebf4;
+    border-radius: 12px;
     background: #fff;
     box-shadow: 0 2px 8px rgb(34 49 86 / 3%);
 }
 
 .sk-page .stat-card {
     display: flex;
-    min-height: 72px;
+    min-height: 90px;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    padding: 10px 12px;
+    gap: 12px;
+    padding: 15px 17px;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.sk-page .stat-card:hover {
+    border-color: #dce5f5;
+    box-shadow: 0 4px 12px rgb(34 49 86 / 5%);
 }
 
 .sk-page .stat-label {
@@ -122,26 +149,28 @@
 }
 
 .sk-page .stat-value {
-    margin-top: 2px;
+    margin-top: 4px;
     color: #17243b;
-    font-size: clamp(26px, 2.8vw, 32px);
+    font-size: clamp(27px, 2.8vw, 33px);
     font-weight: 800;
     letter-spacing: -.05em;
     line-height: 1.05;
 }
 
 .sk-page .stat-note {
-    color: #7d8798;
+    display: block;
+    margin-top: 4px;
+    color: #8a94a6;
     font-size: 10px;
 }
 
 .sk-page .stat-icon {
     display: grid;
-    width: 29px;
-    height: 29px;
+    width: 38px;
+    height: 38px;
     flex: 0 0 auto;
     place-items: center;
-    border-radius: 6px;
+    border-radius: 9px;
     background: #e9efff;
     color: #2860bb;
 }
@@ -157,72 +186,87 @@
 }
 
 .sk-page .stat-icon svg {
-    width: 15px;
-    height: 15px;
+    width: 17px;
+    height: 17px;
 }
 
+/* PANEL TABEL */
+
 .sk-page .table-panel {
-    margin-top: 11px;
-    overflow: hidden;
+    margin-top: 16px;
+    overflow: visible;
 }
+
+/* INFORMASI AUDIT */
 
 .sk-page .audit-strip {
     display: flex;
+    min-height: 42px;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    padding: 9px 12px;
-    background: #f1f3ff;
+    gap: 12px;
+    padding: 10px 16px;
+    border-radius: 12px 12px 0 0;
+    background: #f3f5ff;
     color: #53617b;
-    font-size: 10px;
+    font-size: 11px;
 }
 
 .sk-page .audit-title {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     font-weight: 700;
 }
 
 .sk-page .audit-title svg {
-    width: 12px;
-    height: 12px;
+    width: 14px;
+    height: 14px;
+    flex: 0 0 auto;
     color: #3474c7;
 }
 
 .sk-page .audit-updated {
-    color: #77839b;
+    color: #8791a4;
+    font-size: 10px;
     white-space: nowrap;
 }
+
+/* FILTER */
 
 .sk-page .filter-bar {
     display: grid;
     grid-template-columns:
         minmax(180px, 1.7fr)
-        minmax(90px, .65fr)
-        minmax(110px, .8fr)
+        minmax(115px, .75fr)
+        minmax(110px, .7fr)
         auto auto;
     align-items: center;
-    gap: 7px;
-    padding: 10px;
-    border-bottom: 1px solid #f0f1f7;
+    gap: 8px;
+    padding: 13px 15px;
+    border-bottom: 1px solid #edf0f7;
 }
 
 .sk-page .filter-control {
     display: flex;
     min-width: 0;
-    height: 30px;
+    height: 36px;
     align-items: center;
-    gap: 5px;
-    padding: 0 7px;
-    border: 1px solid #eceef6;
-    border-radius: 5px;
-    background: #f7f8ff;
+    gap: 7px;
+    padding: 0 10px;
+    border: 1px solid #e1e6f0;
+    border-radius: 7px;
+    background: #fbfcff;
+}
+
+.sk-page .filter-control:focus-within {
+    border-color: #8db4ed;
+    box-shadow: 0 0 0 3px rgb(33 104 214 / 8%);
 }
 
 .sk-page .filter-control svg {
-    width: 12px;
-    height: 12px;
+    width: 14px;
+    height: 14px;
     flex: 0 0 auto;
     color: #8792a6;
 }
@@ -235,7 +279,7 @@
     outline: 0;
     background: transparent;
     color: #42516a;
-    font-size: 10px;
+    font-size: 11px;
 }
 
 .sk-page .filter-control input::placeholder {
@@ -243,56 +287,70 @@
 }
 
 .sk-page .filter-bar .button {
-    min-height: 30px;
-    padding: 0 9px;
+    min-height: 36px;
+    padding: 0 13px;
 }
 
 .sk-page .reset-link {
-    color: #58667e;
-    font-size: 10px;
+    color: #78839a;
+    font-size: 11px;
     text-decoration: none;
     white-space: nowrap;
 }
 
 .sk-page .reset-link:hover {
-    color: #0754c5;
+    color: #2168d6;
 }
 
+/* TABEL SK */
+
 .sk-page .table-scroll {
+    width: 100%;
     overflow-x: auto;
 }
 
-.sk-page table {
+.sk-page .table-scroll table {
     width: 100%;
+    min-width: 950px;
     border-collapse: collapse;
     text-align: left;
 }
 
-.sk-page thead {
-    background: #fbfbfe;
+.sk-page .table-scroll thead {
+    background: #f4f6ff;
 }
 
-.sk-page th {
-    padding: 9px 8px;
-    color: #737e94;
+.sk-page .table-scroll th {
+    padding: 13px 11px;
+    border-bottom: 1px solid #e7ebf5;
+    color: #52617b;
     font-size: 10px;
     font-weight: 800;
     letter-spacing: .035em;
     white-space: nowrap;
 }
 
-.sk-page td {
+.sk-page .table-scroll td {
     max-width: 220px;
-    padding: 9px 8px;
-    border-top: 1px solid #f0f1f7;
-    color: #4f5d73;
-    font-size: 10px;
-    line-height: 1.4;
+    padding: 12px 11px;
+    border-top: 1px solid #edf0f6;
+    color: #59667b;
+    font-size: 11px;
+    line-height: 1.45;
+    vertical-align: middle;
+}
+
+.sk-page .table-scroll tbody tr {
+    transition: background .15s ease;
+}
+
+.sk-page .table-scroll tbody tr:hover {
+    background: #f8faff;
 }
 
 .sk-page .number-cell {
-    width: 28px;
-    color: #8993a5;
+    width: 36px;
+    color: #8993a5 !important;
 }
 
 .sk-page .doc-number {
@@ -314,64 +372,47 @@
 .sk-page .file-meta {
     display: block;
     max-width: 220px;
-    margin-top: 2px;
+    margin-top: 3px;
     overflow: hidden;
     color: #909bad;
-    font-size: 9px;
+    font-size: 10px;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .sk-page .category-badge {
     display: inline-block;
-    max-width: 120px;
+    max-width: 150px;
     overflow: hidden;
-    padding: 3px 5px;
-    border-radius: 4px;
-    background: #e7edff;
+    padding: 4px 7px;
+    border-radius: 5px;
+    background: #eaf0ff;
     color: #315eb0;
-    font-size: 9px;
+    font-size: 10px;
     text-overflow: ellipsis;
     vertical-align: middle;
     white-space: nowrap;
 }
 
-.sk-page .uploader {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    white-space: nowrap;
-}
-
-.sk-page .uploader-avatar {
-    display: grid;
-    width: 20px;
-    height: 20px;
-    flex: 0 0 auto;
-    place-items: center;
-    border-radius: 50%;
-    background: #dce8ff;
-    color: #3668b4;
-    font-size: 8px;
-    font-weight: 800;
-}
+/* STATUS */
 
 .sk-page .status {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 3px 7px;
+    gap: 5px;
+    padding: 5px 9px;
     border-radius: 20px;
     background: #d9faf2;
     color: #087c68;
-    font-size: 9px;
+    font-size: 10px;
     font-weight: 750;
     white-space: nowrap;
 }
 
 .sk-page .status::before {
-    width: 5px;
-    height: 5px;
+    width: 6px;
+    height: 6px;
+    flex: 0 0 auto;
     border-radius: 50%;
     background: currentColor;
     content: "";
@@ -387,155 +428,366 @@
     color: #68748a;
 }
 
+.sk-page .status-clickable {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none !important;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.sk-page .status-clickable:hover {
+    transform: translateY(-1px);
+    filter: brightness(.94);
+    box-shadow: 0 3px 9px rgb(20 40 80 / 12%);
+}
+
+.sk-page .status-clickable:focus-visible {
+    outline: 2px solid #2168d6;
+    outline-offset: 3px;
+}
+
+.sk-page .status-menu {
+    position: relative;
+    display: inline-block;
+    vertical-align: middle;
+}
+
+.sk-page .status-menu > summary {
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+}
+
+.sk-page .status-menu > summary::-webkit-details-marker {
+    display: none;
+}
+
+.sk-page .status-menu > summary::marker {
+    content: "";
+}
+
+.sk-page .status-menu > summary:focus-visible {
+    outline: 3px solid rgb(33 104 214 / 25%);
+    outline-offset: 3px;
+    border-radius: 20px;
+}
+
+.sk-page .status-menu[open] {
+    z-index: 100;
+}
+
+.sk-page .status-options {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    z-index: 100;
+    display: flex;
+    min-width: 175px;
+    flex-direction: column;
+    gap: 4px;
+    padding: 7px;
+    border: 1px solid #dce4f0;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 10px 28px rgb(20 35 60 / 15%);
+}
+
+.sk-page .status-options form {
+    margin: 0;
+}
+
+.sk-page .status-option {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 11px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #24334d;
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+    transition: background .2s ease;
+}
+
+.sk-page .status-option:hover:not(:disabled) {
+    background: #f1f5fb;
+    color: #2168d6;
+}
+
+.sk-page .status-option:focus-visible {
+    outline: 2px solid #2168d6;
+    outline-offset: 2px;
+}
+
+.sk-page .status-option:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+    background: #f5f7fa;
+}
+
+.sk-page .status-option small {
+    color: #718096;
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+/* AKSI */
+
 .sk-page .actions {
     display: flex;
     align-items: center;
-    gap: 3px;
+    gap: 4px;
+    white-space: nowrap;
+}
+
+.sk-page .actions form {
+    display: inline-flex;
+    margin: 0;
 }
 
 .sk-page .action-button {
     display: grid;
-    width: 25px;
-    height: 25px;
+    width: 27px;
+    height: 27px;
     place-items: center;
     border: 0;
-    border-radius: 4px;
+    border-radius: 6px;
     background: transparent;
     color: #68758a;
     cursor: pointer;
     text-decoration: none;
+    transition: background .2s ease, color .2s ease;
+}
+
+.sk-page .action-button svg {
+    width: 14px;
+    height: 14px;
 }
 
 .sk-page .action-button:hover {
     background: #edf2ff;
-    color: #0754c5;
+    color: #2168d6;
 }
 
-.sk-page .action-button svg {
-    width: 13px;
-    height: 13px;
+.sk-page .action-button:focus-visible {
+    outline: 2px solid #2168d6;
+    outline-offset: 2px;
 }
 
 .sk-page .empty-cell {
-    padding: 24px 10px;
-    color: #8993a5;
-    font-size: 11px;
+    padding: 35px 15px !important;
+    color: #8993a5 !important;
+    font-size: 12px !important;
     text-align: center;
 }
 
+/* FOOTER DAN PAGINATION */
+
 .sk-page .table-footer {
     display: flex;
+    min-height: 66px;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    padding: 10px 11px;
-    border-top: 1px solid #f0f1f7;
-    color: #68758a;
-    font-size: 10px;
+    gap: 16px;
+    padding: 12px 18px;
+    border-top: 1px solid #edf0f7;
+    border-radius: 0 0 12px 12px;
+    background: #fff;
+    color: #78839a;
+    font-size: 11px;
+}
+
+.sk-page .pagination-summary {
+    color: #78839a;
+    font-size: 11px;
+    white-space: nowrap;
 }
 
 .sk-page .pagination-summary strong {
     color: #263650;
+    font-weight: 700;
 }
+
+/* Laravel pagination wrapper */
 
 .sk-page .pagination {
     display: flex;
+    min-width: 0;
     align-items: center;
-    gap: 4px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.sk-page .pagination a,
-.sk-page .pagination span {
-    display: grid;
-    min-width: 24px;
-    height: 23px;
-    place-items: center;
-    padding: 0 6px;
-    border: 1px solid #eceef6;
-    border-radius: 4px;
-    background: #fff;
-    color: #526078;
-    font-size: 10px;
-    text-decoration: none;
-}
-
-.sk-page .pagination .active span {
-    border-color: #0754c5;
-    background: #0754c5;
-    color: #fff;
-}
-
-.sk-page .pagination .disabled span {
-    color: #aab2c0;
+    justify-content: flex-end;
 }
 
 .sk-page .pagination nav {
     display: flex;
     align-items: center;
-    gap: 4px;
+    justify-content: flex-end;
 }
 
-.sk-page .pagination p {
+.sk-page .pagination nav > div:first-child {
     display: none;
 }
+
+.sk-page .pagination ul.pagination {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 5px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.sk-page .pagination .page-item {
+    display: inline-flex;
+    margin: 0;
+    padding: 0;
+}
+
+.sk-page .pagination .page-link {
+    display: inline-flex;
+    min-width: 32px;
+    height: 32px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 9px;
+    border: 1px solid #e5e9f2;
+    border-radius: 7px;
+    background: #fff;
+    color: #53617b;
+    font-size: 11px;
+    text-decoration: none;
+    box-shadow: none;
+}
+
+.sk-page .pagination .page-link:hover {
+    border-color: #2168d6;
+    background: #f0f5ff;
+    color: #2168d6;
+}
+
+.sk-page .pagination .page-item.active .page-link {
+    border-color: #2168d6;
+    background: #2168d6;
+    color: #fff;
+}
+
+.sk-page .pagination .page-item.disabled .page-link {
+    background: #f8f9fc;
+    color: #aab2c0;
+    cursor: not-allowed;
+}
+
+.sk-page .pagination .page-link svg {
+    width: 13px;
+    height: 13px;
+}
+
+.sk-page .pagination .page-link span {
+    display: inline;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: inherit;
+}
+
+.sk-page .pagination nav p {
+    display: none;
+}
+
+/* INFORMASI REGISTER */
 
 .sk-page .integrity {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-top: 12px;
-    padding: 10px 12px;
-    background: #f2f3ff;
+    justify-content: flex-start;
+    gap: 14px;
+    min-width: 0;
+    margin-top: 16px;
+    padding: 15px 17px;
+    border: 1px solid #e8ebf4;
+    border-radius: 12px;
+    background: #f5f6ff;
     box-shadow: none;
 }
 
 .sk-page .integrity-copy {
     display: flex;
+    flex: 1;
     align-items: center;
-    gap: 8px;
+    gap: 11px;
+    min-width: 0;
     color: #53617b;
-    font-size: 10px;
+    font-size: 11px;
 }
 
 .sk-page .integrity-icon {
     display: grid;
-    width: 25px;
-    height: 25px;
-    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    flex: 0 0 32px;
     place-items: center;
+    margin: 0;
     border: 1px solid #e5e9fb;
-    border-radius: 5px;
+    border-radius: 8px;
     background: #fff;
     color: #2860bb;
 }
 
 .sk-page .integrity-icon svg {
-    width: 13px;
-    height: 13px;
+    width: 15px;
+    height: 15px;
 }
 
 .sk-page .integrity-copy strong {
     display: block;
     color: #34425a;
-    font-size: 11px;
+    font-size: 12px;
 }
 
-.sk-page .integrity-copy span {
-    display: block;
-    margin-top: 2px;
+.sk-page .integrity-copy > span:last-child {
+    min-width: 0;
     color: #7d879a;
+    line-height: 1.55;
 }
+
+.sk-page .integrity-copy > span:last-child > span {
+    display: block;
+    margin-top: 4px;
+}
+
+/* RESPONSIVE */
 
 @media (max-width: 980px) {
     .sk-page .filter-bar {
         grid-template-columns:
             minmax(150px, 1.5fr)
-            repeat(2, minmax(90px, .7fr))
+            minmax(100px, .7fr)
+            minmax(100px, .7fr)
             auto auto;
+    }
+}
+
+@media (max-width: 850px) {
+    .sk-page .filter-bar {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .sk-page .filter-control:first-child {
+        grid-column: span 3;
+    }
+
+    .sk-page .filter-bar .button {
+        grid-column: span 2;
     }
 }
 
@@ -547,6 +799,57 @@
     .sk-page .heading-actions {
         margin-left: auto;
         padding-top: 0;
+    }
+
+    .sk-page .filter-bar {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .sk-page .filter-control:first-child {
+        grid-column: span 3;
+    }
+
+    .sk-page .filter-bar .button {
+        grid-column: span 2;
+    }
+
+    .sk-page .reset-link {
+        justify-self: center;
+    }
+
+    .sk-page .table-footer {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .sk-page .pagination {
+        width: 100%;
+        justify-content: flex-start;
+        overflow-x: auto;
+    }
+
+    .sk-page .pagination ul.pagination {
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 620px) {
+    .sk-page .page-heading {
+        gap: 12px;
+    }
+
+    .sk-page .heading-actions {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .sk-page .heading-actions .button {
+        flex: 1;
+    }
+
+    .sk-page .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .sk-page .filter-bar {
@@ -562,12 +865,22 @@
     }
 
     .sk-page .reset-link {
-        justify-self: center;
+        justify-self: start;
+        padding-left: 7px;
     }
 
-    .sk-page .table-footer {
+    .sk-page .audit-strip {
         align-items: flex-start;
         flex-direction: column;
+        gap: 5px;
+    }
+
+    .sk-page .audit-updated {
+        white-space: normal;
+    }
+
+    .sk-page .integrity {
+        align-items: flex-start;
     }
 }
 
@@ -578,11 +891,11 @@
 
     .sk-page .stats-grid {
         grid-template-columns: 1fr;
-        gap: 6px;
+        gap: 8px;
     }
 
     .sk-page .stat-card {
-        min-height: 58px;
+        min-height: 68px;
     }
 
     .sk-page .filter-bar {
@@ -593,14 +906,34 @@
         grid-column: span 2;
     }
 
-    .sk-page .audit-strip {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 4px;
+    .sk-page .filter-bar .button {
+        grid-column: span 1;
     }
 
     .sk-page .integrity {
         align-items: flex-start;
         flex-direction: column;
+    }
+
+    .sk-page .table-footer {
+        padding: 13px;
+    }
+}
+
+@media (max-width: 390px) {
+    .sk-page .page-heading h1 {
+        font-size: 23px;
+    }
+
+    .sk-page .heading-actions {
+        width: 100%;
+    }
+
+    .sk-page .heading-actions .button {
+        flex: 1;
+    }
+
+    .sk-page .pagination-summary {
+        white-space: normal;
     }
 }
