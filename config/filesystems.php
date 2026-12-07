@@ -41,7 +41,7 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
+            'url' => rtrim(env('APP_URL', 'http://localhost'), '/') . '/storage',
             'visibility' => 'public',
             'throw' => false,
             'report' => false,
@@ -60,6 +60,13 @@ return [
             'report' => false,
         ],
 
+        'google-drive-credentials' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/google-drive'),
+            'visibility' => 'private',
+            'serve' => false,
+            'throw' => true,
+        ],
     ],
 
     /*

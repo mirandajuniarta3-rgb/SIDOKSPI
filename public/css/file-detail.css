@@ -1,0 +1,240 @@
+.unified-detail .ud-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.unified-detail .ud-actions form {
+    margin: 0;
+}
+.unified-detail .ud-danger {
+    background: #fcebed;
+    color: #b83242;
+}
+.unified-detail .ud-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+}
+.unified-detail .ud-side {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+}
+.unified-detail .ud-preview {
+    display: block;
+    width: 100%;
+    height: 72vh;
+    min-height: 480px;
+    border: 0;
+}
+.unified-detail .ud-meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 20px;
+}
+.unified-detail .ud-meta dt {
+    color: #78839a;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+.unified-detail .ud-meta dd {
+    margin: 0;
+    color: #263650;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+.unified-detail .ud-wide {
+    grid-column: 1/-1;
+}
+.unified-detail .ud-audit {
+    display: grid;
+    gap: 10px;
+    padding: 20px;
+}
+.unified-detail .ud-audit code {
+    display: block;
+    background: #f8f9fc;
+    padding: 10px;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+.unified-detail .ud-placeholder {
+    padding: 40px 20px;
+    color: #78839a;
+    text-align: center;
+}
+@media (max-width: 900px) {
+    .unified-detail .ud-layout {
+        grid-template-columns: 1fr;
+    }
+}
+@media (max-width: 560px) {
+    .unified-detail .ud-meta {
+        grid-template-columns: 1fr;
+    }
+}
+.unified-file .uf-section h3,
+.unified-file .uf-protection h3,
+.unified-detail .pengguna-panel-heading h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 650;
+}
+.uf-icon,
+.ud-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    flex: none;
+    border-radius: 9px;
+    background: #eaf0fc;
+    color: #2165cf;
+}
+.uf-private,
+.ud-format {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 600;
+    background: #e5f5ee;
+    color: #187451;
+    padding: 5px 9px;
+    border-radius: 6px;
+}
+.unified-file .uf-section {
+    box-shadow: 0 2px 8px #17243b06;
+}
+.unified-file .uf-drop {
+    position: relative;
+    padding: 28px 16px;
+    gap: 12px;
+    background: #f4f7fd;
+    border-color: #b6c9e9;
+    transition:
+        background 0.15s,
+        border-color 0.15s;
+}
+.unified-file .uf-drop:hover,
+.unified-file .uf-drop:focus-within {
+    background: #eaf1ff;
+    border-color: #2165cf;
+}
+.unified-file .uf-drop > svg {
+    box-sizing: content-box;
+    padding: 12px;
+    background: #e2ebfc;
+    border-radius: 50%;
+}
+.unified-file .uf-drop label {
+    display: inline-flex;
+    background: #2165cf;
+    color: white;
+    padding: 9px 17px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+}
+.unified-file .uf-drop input[type="file"] {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    opacity: 0;
+    overflow: hidden;
+}
+.unified-file .uf-drop small {
+    color: #69788f;
+}
+.unified-file .uf-field input:focus,
+.unified-file .uf-field select:focus,
+.unified-file textarea:focus {
+    outline: 2px solid #a9c7f5;
+    outline-offset: 1px;
+}
+.unified-file .uf-footer {
+    background: #f8f9fc;
+    border-radius: 0 0 12px 12px;
+}
+.unified-file .pengguna-btn,
+.unified-detail .pengguna-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition:
+        filter 0.15s,
+        box-shadow 0.15s;
+}
+.unified-file .pengguna-btn:hover,
+.unified-detail .pengguna-btn:hover {
+    filter: brightness(0.96);
+    box-shadow: 0 2px 6px #17243b12;
+}
+.unified-file .uf-existing {
+    border: 1px solid #dce5f2;
+}
+.unified-file .uf-protection {
+    border: 1px solid #e1e8f7;
+}
+.unified-file .uf-field input[readonly] {
+    color: #778399;
+    background: #f0f2f6;
+}
+
+.unified-detail .pengguna-header {
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+.unified-detail .ud-actions {
+    margin-left: auto;
+    align-items: center;
+}
+.unified-detail .ud-actions .pengguna-btn {
+    min-height: 40px;
+}
+.unified-detail .ud-frame {
+    padding: 12px;
+    background: #edf1f7;
+    border-top: 1px solid #e1e7f0;
+}
+.unified-detail .ud-preview {
+    border-radius: 7px;
+    background: #30343b;
+}
+.unified-detail .ud-format {
+    background: #eaf0fc;
+    color: #2165cf;
+}
+.unified-detail .ud-meta > div {
+    padding: 10px 12px;
+    background: #f7f9fc;
+    border: 1px solid #edf0f5;
+    border-radius: 8px;
+}
+.unified-detail .ud-meta dt {
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+.unified-detail .ud-meta dd {
+    font-weight: 500;
+    line-height: 1.5;
+}
+.unified-detail .ud-placeholder {
+    margin: 12px;
+    border: 1px dashed #c6d2e4;
+    border-radius: 9px;
+    background: #f7f9fc;
+}
+.unified-detail .ud-danger {
+    border: 1px solid #f6d8dc;
+}

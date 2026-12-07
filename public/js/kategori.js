@@ -3,9 +3,12 @@ function initKategori() {
     const input = document.getElementById("kategoriSearchInput");
     const results = document.getElementById("kategoriResults");
     const total = document.getElementById("kategoriTotal");
+    const modal = document.getElementById("modalKategori");
+    const createForm = document.getElementById("kategoriCreateForm");
+    const searchStatus = document.getElementById("kategoriSearchStatus");
+    const saveStatus = document.getElementById("kategoriSaveStatus");
 
     if (!form || !input || !results) {
-        console.error("Elemen halaman kategori tidak ditemukan.");
         return;
     }
 
@@ -20,8 +23,10 @@ function initKategori() {
     let sequence = 0;
     let saving = false;
     let pendingRequest = null;
+    let modalTrigger = null;
 
     const originals = new WeakMap();
+    const expandedCategories = new Set();
 
     function showAlert(type, message) {
         if (window.SIDFeedback?.show) {
@@ -29,9 +34,15 @@ function initKategori() {
         }
 
         if (typeof window.Swal !== "undefined") {
+            const titles = {
+                success: "Berhasil!",
+                warning: "Perhatian!",
+                error: "Gagal!",
+            };
+
             return window.Swal.fire({
                 icon: type,
-                title: type === "success" ? "Berhasil!" : "Gagal!",
+                title: titles[type] || "Informasi",
                 text: message,
                 confirmButtonText: "OK",
                 confirmButtonColor: "#2168d6",
@@ -43,6 +54,19 @@ function initKategori() {
 
     function setLoading(active) {
         results.setAttribute("aria-busy", active ? "true" : "false");
+
+        if (searchStatus) {
+            searchStatus.textContent =
+                active && !saving ? "Memuat data..." : "";
+        }
+    }
+
+    function setSaving(active) {
+        if (saveStatus) {
+            saveStatus.textContent = active
+                ? "Menyimpan perubahan dan menyinkronkan Google Drive..."
+                : "";
+        }
     }
 
     function initializeFields() {
@@ -55,8 +79,121 @@ function initKategori() {
         });
     }
 
+    function setCategoryExpanded(categoryId, expanded) {
+        const id = String(categoryId);
+
+        if (expanded) {
+            expandedCategories.add(id);
+        } else {
+            expandedCategories.delete(id);
+        }
+
+        results.querySelectorAll("[data-toggle-category]").forEach((button) => {
+            if (button.dataset.toggleCategory === id) {
+                button.setAttribute(
+                    "aria-expanded",
+                    expanded ? "true" : "false",
+                );
+            }
+        });
+
+        results.querySelectorAll(".kategori-child-row").forEach((row) => {
+            if (row.dataset.parentId === id) {
+                row.hidden = !expanded;
+            }
+        });
+    }
+
+    function initializeHierarchy() {
+        results.querySelectorAll("[data-toggle-category]").forEach((button) => {
+            const id = button.dataset.toggleCategory;
+
+            const expanded =
+                expandedCategories.has(id) ||
+                button.getAttribute("aria-expanded") === "true";
+
+            setCategoryExpanded(id, expanded);
+        });
+    }
+
+    function updateModalType(parentId, parentName) {
+        if (!modal) {
+            return;
+        }
+
+        const parentInput = document.getElementById("modal_parent_id");
+
+        const title = document.getElementById("kategori-modal-title");
+
+        const type = document.getElementById("modal_jenis_kategori");
+
+        const parentLabel = document.getElementById("modal_parent_name");
+
+        const submitButton = document.getElementById("kategoriSubmitButton");
+
+        const isChild = Boolean(parentId);
+
+        parentInput.value = parentId || "";
+
+        title.textContent = isChild
+            ? "Tambah Subkategori"
+            : "Tambah Kategori Baru";
+
+        type.textContent = isChild ? "Subkategori" : "Kategori Utama";
+
+        parentLabel.textContent = parentName || "";
+        parentLabel.hidden = !isChild;
+
+        submitButton.textContent = isChild
+            ? "Simpan Subkategori"
+            : "Simpan Kategori";
+    }
+
+    function openModal(parentId = "", parentName = "", preserveValues = false) {
+        if (!modal || !createForm) {
+            return;
+        }
+
+        if (!preserveValues) {
+            createForm.reset();
+
+            modal.querySelectorAll(".kategori-error").forEach((element) => {
+                element.hidden = true;
+            });
+
+            document.getElementById("modal_kode_kategori").value = "";
+
+            document.getElementById("modal_nama_kategori").value = "";
+
+            document.getElementById("modal_keterangan").value = "";
+
+            document.getElementById("modal_status").value = "aktif";
+        }
+
+        updateModalType(parentId, parentName);
+
+        modal.classList.add("show");
+
+        modal.querySelector('input[name="kode_kategori"]')?.focus();
+    }
+
+    function closeModal() {
+        if (!modal) {
+            return;
+        }
+
+        modal.classList.remove("show");
+
+        if (modalTrigger?.isConnected) {
+            modalTrigger.focus();
+        }
+
+        modalTrigger = null;
+    }
+
     function cancelRequest() {
         clearTimeout(timer);
+        timer = null;
 
         if (controller) {
             controller.abort();
@@ -68,6 +205,7 @@ function initKategori() {
 
     function searchUrl() {
         const url = new URL(form.action, window.location.href);
+
         const currentUrl = new URL(window.location.href);
 
         ["sort", "direction"].forEach((key) => {
@@ -147,14 +285,13 @@ function initKategori() {
             }
 
             initializeFields();
+            initializeHierarchy();
 
             if (updateHistory) {
                 window.history.replaceState(null, "", url);
             }
         } catch (error) {
             if (error.name !== "AbortError" && currentSequence === sequence) {
-                console.error(error);
-
                 showAlert(
                     "error",
                     error.message || "Gagal memuat data kategori.",
@@ -187,9 +324,10 @@ function initKategori() {
         const row = field.closest("tr[data-update-url]");
 
         if (!row) {
+            field.value = oldValue;
+
             showAlert("error", "Alamat update kategori tidak ditemukan.");
 
-            field.value = oldValue;
             return;
         }
 
@@ -223,11 +361,9 @@ function initKategori() {
             return;
         }
 
-        const payload = {};
-
-        fields.forEach((item) => {
-            payload[item.name] = item.value;
-        });
+        const payload = {
+            [field.name]: field.value,
+        };
 
         const previousValues = new Map();
 
@@ -236,10 +372,8 @@ function initKategori() {
         });
 
         if (timer || controller) {
-            const url = searchUrl();
-
             pendingRequest = {
-                url,
+                url: searchUrl(),
                 updateHistory: true,
             };
         }
@@ -248,11 +382,16 @@ function initKategori() {
 
         saving = true;
 
-        fields.forEach((item) => {
+        const allFields = Array.from(
+            results.querySelectorAll(".kategori-inline"),
+        );
+
+        allFields.forEach((item) => {
             item.disabled = true;
         });
 
         setLoading(true);
+        setSaving(true);
 
         let notification = null;
 
@@ -277,7 +416,9 @@ function initKategori() {
 
             const data = await response.json();
 
-            if (!response.ok || data.success === false) {
+            const partiallySaved = response.status === 503 && data.kategori;
+
+            if ((!response.ok || data.success === false) && !partiallySaved) {
                 const errors = Object.values(data.errors || {})
                     .flat()
                     .join("\n");
@@ -301,14 +442,22 @@ function initKategori() {
                 originals.set(item, item.value);
             });
 
+            const addButton = row.querySelector("[data-add-category]");
+
+            if (addButton) {
+                const code = row.querySelector('[name="kode_kategori"]')?.value;
+
+                const name = row.querySelector('[name="nama_kategori"]')?.value;
+
+                addButton.dataset.parentName = `${code} - ${name}`;
+            }
+
             notification = {
-                type: "success",
+                type: partiallySaved ? "warning" : "success",
                 message:
                     data.message || "Perubahan kategori berhasil disimpan.",
             };
         } catch (error) {
-            console.error(error);
-
             fields.forEach((item) => {
                 item.value = previousValues.get(item);
                 originals.set(item, item.value);
@@ -318,8 +467,15 @@ function initKategori() {
                 type: "error",
                 message: error.message || "Perubahan kategori gagal disimpan.",
             };
+
+            if (!pendingRequest) {
+                pendingRequest = {
+                    url: new URL(window.location.href),
+                    updateHistory: false,
+                };
+            }
         } finally {
-            fields.forEach((item) => {
+            allFields.forEach((item) => {
                 item.disabled = false;
 
                 if (item.matches(".kategori-inline-status")) {
@@ -330,6 +486,7 @@ function initKategori() {
             saving = false;
 
             setLoading(false);
+            setSaving(false);
 
             if (pendingRequest) {
                 const request = pendingRequest;
@@ -344,6 +501,47 @@ function initKategori() {
             showAlert(notification.type, notification.message);
         }
     }
+
+    document.addEventListener("click", (event) => {
+        const addButton = event.target.closest("[data-add-category]");
+
+        if (addButton) {
+            if (saving) {
+                return;
+            }
+
+            modalTrigger = addButton;
+
+            openModal(
+                addButton.dataset.parentId || "",
+                addButton.dataset.parentName || "",
+            );
+
+            return;
+        }
+
+        if (
+            event.target.closest("[data-close-category]") ||
+            event.target === modal
+        ) {
+            closeModal();
+        }
+    });
+
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && modal?.classList.contains("show")) {
+            closeModal();
+        }
+    });
+
+    createForm?.addEventListener("submit", () => {
+        const button = document.getElementById("kategoriSubmitButton");
+
+        if (button) {
+            button.disabled = true;
+            button.textContent = "Menyimpan...";
+        }
+    });
 
     input.addEventListener("input", () => {
         cancelRequest();
@@ -360,7 +558,6 @@ function initKategori() {
 
     form.addEventListener("submit", (event) => {
         event.preventDefault();
-
         loadData(searchUrl());
     });
 
@@ -393,7 +590,6 @@ function initKategori() {
 
         if (event.key === "Enter") {
             event.preventDefault();
-
             field.blur();
         }
     });
@@ -420,6 +616,16 @@ function initKategori() {
     });
 
     results.addEventListener("click", (event) => {
+        const toggle = event.target.closest("[data-toggle-category]");
+
+        if (toggle) {
+            const expanded = toggle.getAttribute("aria-expanded") === "true";
+
+            setCategoryExpanded(toggle.dataset.toggleCategory, !expanded);
+
+            return;
+        }
+
         const link = event.target.closest(
             ".kategori-sort[href], .table-footer a[href]",
         );
@@ -460,10 +666,25 @@ function initKategori() {
     });
 
     initializeFields();
+    initializeHierarchy();
+
+    if (modal?.dataset.openOnLoad === "true") {
+        const parentId =
+            document.getElementById("modal_parent_id")?.value || "";
+
+        const parentButton = Array.from(
+            results.querySelectorAll("[data-add-category]"),
+        ).find((button) => button.dataset.parentId === parentId);
+
+        const parentName = parentId
+            ? parentButton?.dataset.parentName ||
+              `Kategori induk ID: ${parentId}`
+            : "";
+
+        openModal(parentId, parentName, true);
+    }
 
     setLoading(false);
-
-    console.info("Kategori JS berhasil diinisialisasi.");
 }
 
 if (document.readyState === "loading") {

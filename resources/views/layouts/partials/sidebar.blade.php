@@ -1,4 +1,3 @@
-
 @php
     $user = auth()->user();
 
@@ -28,6 +27,10 @@
         ->take(2)
         ->map(fn ($part) => mb_substr($part, 0, 1))
         ->implode('');
+
+    $fileExplorerHref = Route::has('file-explorer.index')
+        ? route('file-explorer.index')
+        : '#';
 @endphp
 
 <script>
@@ -61,9 +64,6 @@
 
             <span class="brand-text">
                 <span class="brand-name">SIDOKSPI</span>
-                <span class="brand-caption">
-                    SPI PDAM Tirta Pinang
-                </span>
             </span>
 
         </a>
@@ -94,9 +94,10 @@
 
     <div class="sidebar-navigation" id="sidebarNavigation">
 
-        <p class="nav-label">MENU NAVIGASI</p>
+        <nav aria-label="Menu navigasi">
 
-        <nav aria-label="Menu dashboard">
+            {{-- 1. MENU UTAMA --}}
+            <p class="nav-label">MENU UTAMA</p>
 
             <ul class="nav-list">
 
@@ -117,144 +118,17 @@
                 </li>
 
                 <li>
-                    <details
-                        class="nav-dropdown"
-                        {{ request()->routeIs('dokumen.*') ? 'open' : '' }}
+                    <a
+                        class="nav-link {{ request()->routeIs('file-explorer.*') ? 'active' : '' }}"
+                        href="{{ $fileExplorerHref }}"
+                        title="File Explorer"
                     >
-                        <summary class="nav-link nav-dropdown-toggle {{ request()->routeIs('dokumen.*') ? 'active' : '' }}">
-
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M3 7h7l2 2h9v10H3z"/>
-                                <path d="M3 7V5h7l2 2"/>
-                            </svg>
-
-                            <span>Dokumen</span>
-
-                            <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="m6 9 6 6 6-6"/>
-                            </svg>
-
-                        </summary>
-
-                        <ul class="nav-sublist">
-
-                            <li>
-                                <a
-                                    class="nav-sublink {{ request()->routeIs('dokumen.index') ? 'active' : '' }}"
-                                    href="{{ route('dokumen.index') }}"
-                                    title="Daftar Dokumen"
-                                >
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M6 3h9l5 5v13H6z"/>
-                                        <path d="M14 3v6h6"/>
-                                        <path d="M9 13h8M9 17h8"/>
-                                    </svg>
-                                    <span>Daftar Dokumen</span>
-                                </a>
-                            </li>
-
-                            <li>
-                                <a
-                                    class="nav-sublink {{ request()->routeIs('dokumen.create') ? 'active' : '' }}"
-                                    href="{{ route('dokumen.create') }}"
-                                    title="Unggah Dokumen"
-                                >
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M12 16V4"/>
-                                        <path d="m7 9 5-5 5 5"/>
-                                        <path d="M4 16v4h16v-4"/>
-                                    </svg>
-                                    <span>Unggah Dokumen</span>
-                                </a>
-                            </li>
-
-                            <li>
-                                <a
-                                    class="nav-sublink {{ request()->routeIs('dokumen.arsip') ? 'active' : '' }}"
-                                    href="{{ route('dokumen.arsip') }}"
-                                    title="Arsip Dokumen"
-                                >
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                        <rect x="3" y="4" width="18" height="5" rx="1"/>
-                                        <path d="M5 9v11h14V9"/>
-                                        <path d="M9 13h6"/>
-                                    </svg>
-                                    <span>Arsip Dokumen</span>
-                                </a>
-                            </li>
-
-                        </ul>
-                    </details>
-                </li>
-
-                <li>
-                    <details
-                        class="nav-dropdown"
-                        {{ request()->routeIs('sk.*') ? 'open' : '' }}
-                    >
-                        <summary class="nav-link nav-dropdown-toggle {{ request()->routeIs('sk.*') ? 'active' : '' }}">
-
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M6 3h12v18H6z"/>
-                                <path d="M9 7h6M9 11h6M9 15h4"/>
-                            </svg>
-
-                            <span>Surat Keputusan (SK)</span>
-
-                            <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="m6 9 6 6 6-6"/>
-                            </svg>
-
-                        </summary>
-
-                        <ul class="nav-sublist">
-
-                            <li>
-                                <a
-                                    class="nav-sublink {{ request()->routeIs('sk.index') ? 'active' : '' }}"
-                                    href="{{ route('sk.index') }}"
-                                    title="Daftar SK"
-                                >
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                        <rect x="4" y="3" width="16" height="18" rx="2"/>
-                                        <path d="M8 8h8M8 12h8M8 16h5"/>
-                                    </svg>
-                                    <span>Daftar SK</span>
-                                </a>
-                            </li>
-
-                            <li>
-                                <a
-                                    class="nav-sublink {{ request()->routeIs('sk.create') ? 'active' : '' }}"
-                                    href="{{ route('sk.create') }}"
-                                    title="Unggah SK"
-                                >
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M6 3h9l5 5v13H6z"/>
-                                        <path d="M14 3v6h6"/>
-                                        <path d="M12 12v6m-3-3h6"/>
-                                    </svg>
-                                    <span>Unggah SK</span>
-                                </a>
-                            </li>
-
-                            <li>
-                                <a
-                                    class="nav-sublink {{ request()->routeIs('sk.arsip') ? 'active' : '' }}"
-                                    href="{{ route('sk.arsip') }}"
-                                    title="Arsip SK"
-                                >
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M4 4h16v5H4z"/>
-                                        <path d="M6 9v11h12V9"/>
-                                        <path d="M9 13h6"/>
-                                    </svg>
-                                    <span>Arsip SK</span>
-                                </a>
-                            </li>
-
-                        </ul>
-                    </details>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>
+                            <path d="M3 10h18"/>
+                        </svg>
+                        <span>File Explorer</span>
+                    </a>
                 </li>
 
                 <li>
@@ -308,7 +182,7 @@
                                         <path d="M4 19h17"/>
                                         <path d="M8 15v-4m5 4V7m5 8V9"/>
                                     </svg>
-                                    <span>Rekap SK</span>
+                                    <span>Rekap Surat Keputusan</span>
                                 </a>
                             </li>
 
@@ -318,31 +192,144 @@
 
             </ul>
 
-            @if ($isAdmin)
+            {{-- 2. MASTER DATA --}}
+            <p class="nav-label">MASTER DATA</p>
 
-                <p class="nav-label">MASTER DATA</p>
+            <ul class="nav-list">
 
-                <ul class="nav-list">
-
+                @if ($isAdmin)
                     <li>
                         <a
                             href="{{ route('kategori.index') }}"
                             class="nav-link {{ request()->routeIs('kategori.*') ? 'active' : '' }}"
-                            title="Kategori Dokumen"
+                            title="Kelola Kategori"
                         >
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M20 12 12 20l-9-9V4h7l10 8Z"/>
                                 <circle cx="7.5" cy="8" r="1"/>
                             </svg>
-                            <span>Kategori Dokumen</span>
+                            <span>Kelola Kategori</span>
                         </a>
                     </li>
+                @endif
 
+                <li>
+                    <details
+                        class="nav-dropdown"
+                        {{ request()->routeIs('dokumen.*') ? 'open' : '' }}
+                    >
+                        <summary class="nav-link nav-dropdown-toggle {{ request()->routeIs('dokumen.*') ? 'active' : '' }}">
+
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 7h7l2 2h9v10H3z"/>
+                                <path d="M3 7V5h7l2 2"/>
+                            </svg>
+
+                            <span>Kelola Dokumen</span>
+
+                            <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="m6 9 6 6 6-6"/>
+                            </svg>
+
+                        </summary>
+
+                        <ul class="nav-sublist">
+
+                            <li>
+                                <a
+                                    class="nav-sublink {{ request()->routeIs('dokumen.create') ? 'active' : '' }}"
+                                    href="{{ route('dokumen.create') }}"
+                                    title="Unggah Dokumen"
+                                >
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M6 3h9l5 5v13H6z"/>
+                                        <path d="M14 3v6h6"/>
+                                        <path d="M9 13h8M9 17h8"/>
+                                    </svg>
+                                    <span>Unggah Dokumen</span>
+                                </a>
+                            </li>
+
+                            <li>
+                                <a
+                                    class="nav-sublink {{ request()->routeIs('dokumen.arsip') ? 'active' : '' }}"
+                                    href="{{ route('dokumen.arsip') }}"
+                                    title="Arsip Dokumen"
+                                >
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="3" y="4" width="18" height="5" rx="1"/>
+                                        <path d="M5 9v11h14V9"/>
+                                        <path d="M9 13h6"/>
+                                    </svg>
+                                    <span>Arsip Dokumen</span>
+                                </a>
+                            </li>
+
+                        </ul>
+                    </details>
+                </li>
+
+                <li>
+                    <details
+                        class="nav-dropdown"
+                        {{ request()->routeIs('sk.*') ? 'open' : '' }}
+                    >
+                        <summary class="nav-link nav-dropdown-toggle {{ request()->routeIs('sk.*') ? 'active' : '' }}">
+
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M6 3h12v18H6z"/>
+                                <path d="M9 7h6M9 11h6M9 15h4"/>
+                            </svg>
+
+                            <span>Kelola SK</span>
+
+                            <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="m6 9 6 6 6-6"/>
+                            </svg>
+
+                        </summary>
+
+                        <ul class="nav-sublist">
+
+                            <li>
+                                <a
+                                    class="nav-sublink {{ request()->routeIs('sk.create') ? 'active' : '' }}"
+                                    href="{{ route('sk.create') }}"
+                                    title="Daftar SK"
+                                >
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="4" y="3" width="16" height="18" rx="2"/>
+                                        <path d="M8 8h8M8 12h8M8 16h5"/>
+                                    </svg>
+                                    <span>Unggah SK</span>
+                                </a>
+                            </li>
+
+                            <li>
+                                <a
+                                    class="nav-sublink {{ request()->routeIs('sk.arsip') ? 'active' : '' }}"
+                                    href="{{ route('sk.arsip') }}"
+                                    title="Arsip SK"
+                                >
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M4 4h16v5H4z"/>
+                                        <path d="M6 9v11h12V9"/>
+                                        <path d="M9 13h6"/>
+                                    </svg>
+                                    <span>Arsip Surat Keputusan</span>
+                                </a>
+                            </li>
+
+                        </ul>
+                    </details>
+                </li>
+
+                @if ($isAdmin)
                     <li>
                         <a
                             href="{{ route('pengguna.index') }}"
                             class="nav-link {{ request()->routeIs('pengguna.*') ? 'active' : '' }}"
-                            title="Pengguna"
+                            title="Kelola Pengguna"
                         >
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                                 <circle cx="9" cy="8" r="4"/>
@@ -350,9 +337,18 @@
                                 <path d="M19 8a4 4 0 0 1 0 8"/>
                                 <path d="M22 21v-2a7 7 0 0 0-3-5.7"/>
                             </svg>
-                            <span>Pengguna</span>
+                            <span>Kelola Pengguna</span>
                         </a>
                     </li>
+                @endif
+
+            </ul>
+
+            {{-- 3. LAINNYA --}}
+            @if ($isAdmin)
+                <p class="nav-label">LAINNYA</p>
+
+                <ul class="nav-list">
 
                     <li>
                         <a
@@ -370,7 +366,6 @@
                     </li>
 
                 </ul>
-
             @endif
 
         </nav>
@@ -402,70 +397,54 @@
 
                 </summary>
 
-                
-<div class="sidebar-account-dropdown">
+                <div class="sidebar-account-dropdown">
 
-    <a
-        href="{{ route('profil.index') }}"
-        class="sidebar-account-link"
-    >
-        <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-        >
-            <circle cx="12" cy="8" r="4"/>
-            <path d="M4 21a8 8 0 0 1 16 0"/>
-        </svg>
+                    <a
+                        href="{{ route('profil.index') }}"
+                        class="sidebar-account-link"
+                    >
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <circle cx="12" cy="8" r="4"/>
+                            <path d="M4 21a8 8 0 0 1 16 0"/>
+                        </svg>
 
-        <span>Profil Saya</span>
-    </a>
+                        <span>Profil Saya</span>
+                    </a>
 
-    <form method="POST" action="{{ route('logout') }}">
-        @csrf
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
 
-        <button
-            type="submit"
-            class="sidebar-account-link sidebar-logout"
-        >
-            <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-            >
-                <path d="M10 17l5-5-5-5"/>
-                <path d="M15 12H3"/>
-                <path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/>
-            </svg>
+                        <button
+                            type="submit"
+                            class="sidebar-account-link sidebar-logout"
+                        >
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <path d="M10 17l5-5-5-5"/>
+                                <path d="M15 12H3"/>
+                                <path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/>
+                            </svg>
 
-            <span>Logout</span>
-        </button>
-    </form>
+                            <span>Logout</span>
+                        </button>
+                    </form>
 
-</div>
-
+                </div>
 
             </details>
-
-            <div class="system-status">
-
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="m12 3 8 3v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-3Z"/>
-                    <path d="m9 12 2 2 4-4"/>
-                </svg>
-
-                <span>
-                    <strong>Sistem SPI Aktif</strong>
-                    <span class="version">v2.4 Audit Secure</span>
-                </span>
-
-            </div>
 
         </div>
 

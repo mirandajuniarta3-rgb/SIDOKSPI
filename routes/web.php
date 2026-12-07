@@ -1,7 +1,7 @@
-
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\FileExplorerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DokumenController;
 use App\Http\Controllers\SuratKeputusanController;
@@ -12,6 +12,7 @@ use App\Http\Controllers\LogAktivitasController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\SearchController;
+use App\Http\Controllers\GoogleDriveAuthController;
 
 use Illuminate\Support\Facades\Route;
 
@@ -28,7 +29,6 @@ Route::middleware('guest')->group(function () {
 
     Route::post('/login', [AuthController::class, 'login'])
         ->name('login.store');
-
 });
 
 
@@ -70,7 +70,6 @@ Route::middleware('auth')->group(function () {
         }
 
         abort(403, 'Role pengguna tidak memiliki akses dashboard.');
-
     })->name('dashboard');
 
 
@@ -101,8 +100,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/dashboard/admin', [DashboardController::class, 'index'])
             ->name('dashboard.admin');
 
-    });
+        Route::get('/google-drive/connect', [GoogleDriveAuthController::class, 'redirect'])
+            ->name('google-drive.connect');
 
+        Route::get('/google-drive/callback', [GoogleDriveAuthController::class, 'callback'])
+            ->name('google-drive.callback');
+    });
 
     /*
     |--------------------------------------------------------------------------
@@ -114,7 +117,6 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/dashboard/staf', [DashboardController::class, 'staf'])
             ->name('dashboard.staf');
-
     });
 
 
@@ -144,7 +146,15 @@ Route::middleware('auth')->group(function () {
         |--------------------------------------------------------------------------
         */
 
-        Route::get('/dokumen', [DokumenController::class, 'index'])
+        Route::get('/dokumen/{dokumen}/edit', [DokumenController::class, 'edit'])->name('dokumen.edit');
+        Route::put('/dokumen/{dokumen}', [DokumenController::class, 'update'])->name('dokumen.update');
+
+        Route::get('/sk/{suratKeputusan}/edit', [SuratKeputusanController::class, 'edit'])->name('sk.edit');
+        Route::put('/sk/{suratKeputusan}', [SuratKeputusanController::class, 'update'])->name('sk.update');
+
+        Route::get('/file-explorer', [FileExplorerController::class, 'index'])->name('file-explorer.index');
+
+        Route::get('/dokumen', fn() => redirect()->route('file-explorer.index', ['jenis' => 'dokumen']))
             ->name('dokumen.index');
 
         Route::get('/dokumen/export', [DokumenController::class, 'export'])
@@ -198,7 +208,7 @@ Route::middleware('auth')->group(function () {
         |--------------------------------------------------------------------------
         */
 
-        Route::get('/sk', [SuratKeputusanController::class, 'index'])
+        Route::get('/sk', fn() => redirect()->route('file-explorer.index', ['jenis' => 'sk']))
             ->name('sk.index');
 
         Route::get('/sk/create', [SuratKeputusanController::class, 'create'])
@@ -252,7 +262,6 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/laporan/sk', [LaporanController::class, 'sk'])
             ->name('laporan.sk');
-
     });
 
 
@@ -278,7 +287,6 @@ Route::middleware('auth')->group(function () {
             DokumenController::class,
             'restore'
         ])->name('dokumen.restore');
-
     });
 
 
@@ -299,7 +307,6 @@ Route::middleware('auth')->group(function () {
             SuratKeputusanController::class,
             'simpanArsip'
         ])->name('sk.simpanArsip');
-
     });
 
 
@@ -327,7 +334,6 @@ Route::middleware('auth')->group(function () {
 
         Route::put('/profil', [ProfilController::class, 'update'])
             ->name('profil.update');
-
     });
 
 
@@ -339,5 +345,4 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
-
 });

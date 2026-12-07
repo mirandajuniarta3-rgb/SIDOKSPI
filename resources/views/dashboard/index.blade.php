@@ -10,11 +10,11 @@
     $chartMonths = $uploadsPerBulan->values();
     $chartMonthCount = max(1, $chartMonths->count());
 
-    $activeCategoryCount = $kategori->where('dokumen_count', '>', 0)->count();
+    $activeCategoryCount = $kategori->where('berkas_count', '>', 0)->count();
     $categoryColors = ['#2168d6', '#159b83', '#398baf', '#7655c9', '#d58a22', '#e05d79', '#0891b2', '#64748b'];
     $categoryChartData = $kategori->values()->map(fn ($item, $index) => [
         'name' => $item->nama_kategori,
-        'total' => (int) $item->dokumen_count,
+        'total' => (int) $item->berkas_count,
         'color' => $categoryColors[$index % count($categoryColors)],
     ]);
     $categoryChartTotal = $categoryChartData->sum('total');
@@ -89,7 +89,7 @@
 
         <article class="admin-stat-card">
             <div class="admin-stat-top">
-                <span class="admin-stat-label">Total SK Direksi</span>
+                <span class="admin-stat-label">Surat Keputusan</span>
 
                 <span class="admin-stat-icon green">
                     <svg viewBox="0 0 24 24" fill="none"
@@ -112,7 +112,7 @@
 
         <article class="admin-stat-card">
             <div class="admin-stat-top">
-                <span class="admin-stat-label">Dokumen Bulan Ini</span>
+                <span class="admin-stat-label">Unggahan Bulan Ini</span>
 
                 <span class="admin-stat-icon">
                     <svg viewBox="0 0 24 24" fill="none"
@@ -135,7 +135,7 @@
 
         <article class="admin-stat-card">
             <div class="admin-stat-top">
-                <span class="admin-stat-label">Dokumen Diarsipkan</span>
+                <span class="admin-stat-label">Diarsipkan</span>
 
                 <span class="admin-stat-icon purple">
                     <svg viewBox="0 0 24 24" fill="none"
@@ -214,7 +214,7 @@
         <article class="admin-panel">
             <div class="admin-panel-heading">
                 <div>
-                    <h2>Dokumen per Kategori</h2>
+                    <h2>Berkas per Kategori</h2>
                     <p>
                         Klasifikasi repositori pengawasan operasional
                         dan manajerial
@@ -222,20 +222,20 @@
                 </div>
 
                 <span class="admin-panel-tag">
-                    {{ $activeCategoryCount }} Kategori Aktif
+                    {{ $activeCategoryCount }} Kategori Berisi Berkas
                 </span>
             </div>
 
             <div class="admin-donut-layout" id="adminCategoryDonut">
                 <div class="admin-donut-chart">
-                    <svg viewBox="0 0 240 240" role="group" aria-label="Diagram dokumen per kategori">
+                    <svg viewBox="0 0 240 240" role="group" aria-label="Diagram berkas per kategori">
                         <circle cx="120" cy="120" r="91" fill="none" stroke="#edf1f7" stroke-width="39" />
                         <g data-segments></g>
                         <g data-labels pointer-events="none"></g>
                     </svg>
                     <div class="admin-donut-center">
-                        <span>Total Dokumen</span>
-                        <strong>{{ number_format($totalDokumen, 0, ',', '.') }}</strong>
+                        <span>Dokumen &amp; SK</span>
+                        <strong>{{ number_format($categoryChartTotal, 0, ',', '.') }}</strong>
                         <span data-visible aria-live="polite">{{ number_format($categoryChartTotal, 0, ',', '.') }} ditampilkan</span>
                     </div>
                     <div class="admin-donut-tooltip" data-tooltip hidden></div>
@@ -260,9 +260,9 @@
 
             <div class="admin-panel-footer">
                 <span class="admin-footer-dot"></span>
-                <span>Total dokumen terdaftar:</span>
+                <span>Total berkas terdaftar:</span>
                 <strong>
-                    {{ number_format($totalDokumen, 0, ',', '.') }} dokumen
+                    {{ number_format($categoryChartTotal, 0, ',', '.') }} berkas
                 </strong>
             </div>
         </article>
@@ -304,7 +304,7 @@
                 active.forEach(item => {
                     const length = item.total / total * circumference;
                     const gap = active.length > 1 ? Math.min(3, length * .2) : 0;
-                    const description = item.name + ': ' + format.format(item.total) + ' dokumen (' + percent.format(item.total / originalTotal * 100) + '%)';
+                    const description = item.name + ': ' + format.format(item.total) + ' berkas (' + percent.format(item.total / originalTotal * 100) + '%)';
                     const circle = element('circle', {
                         cx: 120, cy: 120, r: 91, fill: 'none', stroke: item.color,
                         'stroke-width': 39, 'stroke-dasharray': `${length - gap} ${circumference}`,

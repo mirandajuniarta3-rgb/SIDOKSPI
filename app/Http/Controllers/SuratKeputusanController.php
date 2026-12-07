@@ -9,7 +9,9 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
+use App\Models\KategoriDokumen;
+use App\Services\GoogleDrive\GoogleDriveSuratKeputusanService;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Maatwebsite\Excel\Facades\Excel;
@@ -18,9 +20,10 @@ use ZipArchive;
 
 class SuratKeputusanController extends Controller
 {
-    /**
-     * Admin dan Staf SPI dapat mengakses modul SK.
-     */
+    public function __construct(
+        private GoogleDriveSuratKeputusanService $skStorage
+    ) {}
+
     private function authorizeSK(Request $request): void
     {
         abort_unless(
@@ -29,9 +32,6 @@ class SuratKeputusanController extends Controller
         );
     }
 
-    /**
-     * Khusus Admin untuk perubahan status SK.
-     */
     private function authorizeAdmin(Request $request): void
     {
         abort_unless(
@@ -41,15 +41,12 @@ class SuratKeputusanController extends Controller
         );
     }
 
-    /**
-     * Query khusus arsip SK dengan filter pencarian dan tahun.
-     */
     private function queryArsipSK(array $filters): Builder
     {
         $search = trim($filters['search'] ?? '');
 
         return SuratKeputusan::query()
-            ->with('uploader')
+            ->with(['uploader', 'kategori.parent'])
             ->where('status', 'arsip')
             ->when($search !== '', function (Builder $query) use ($search) {
                 $query->where(function (Builder $query) use ($search) {
@@ -72,9 +69,6 @@ class SuratKeputusanController extends Controller
             ->orderByDesc('created_at');
     }
 
-    /**
-     * Validasi filter arsip SK.
-     */
     private function validateArsipFilters(Request $request): array
     {
         return $request->validate([
@@ -83,14 +77,13 @@ class SuratKeputusanController extends Controller
                 'nullable',
                 'integer',
                 'min:1900',
-                'max:'.(now()->year + 1),
+                'max:' . (now()->year + 1),
             ],
         ]);
     }
 
-    // ==========================================
-    // DAFTAR SURAT KEPUTUSAN
-    // ==========================================
+
+
     public function index(Request $request): View
     {
         $this->authorizeSK($request);
@@ -101,7 +94,7 @@ class SuratKeputusanController extends Controller
                 'nullable',
                 'integer',
                 'min:1900',
-                'max:'.(now()->year + 1),
+                'max:' . (now()->year + 1),
             ],
             'status' => ['nullable', 'in:final,arsip,draft'],
         ]);
@@ -109,7 +102,7 @@ class SuratKeputusanController extends Controller
         $search = trim($filters['search'] ?? '');
 
         $suratKeputusan = SuratKeputusan::query()
-            ->with('uploader')
+            ->with(['uploader', 'kategori.parent'])
             ->when($search !== '', function (Builder $query) use ($search) {
                 $query->where(function (Builder $query) use ($search) {
                     $query->where('nomor_sk', 'like', "%{$search}%")
@@ -152,24 +145,31 @@ class SuratKeputusanController extends Controller
         ]);
     }
 
-    // ==========================================
-    // HALAMAN TAMBAH SURAT KEPUTUSAN
-    // ==========================================
+
+
     public function create(Request $request): View
     {
         $this->authorizeSK($request);
 
-        return view('sk.create');
+        return view('sk.create', [
+            'kategori' => KategoriDokumen::query()
+                ->whereNull('parent_id')
+                ->where('status', 'aktif')
+                ->with(['children' => fn($query) => $query->orderBy('nama_kategori')])
+                ->orderBy('nama_kategori')
+                ->get(),
+            'tahunAnggaran' => range(now()->year + 1, now()->year - 10),
+        ]);
     }
 
-    // ==========================================
-    // SIMPAN SURAT KEPUTUSAN
-    // ==========================================
+
+
     public function store(Request $request): RedirectResponse
     {
         $this->authorizeSK($request);
 
         $validated = $request->validate([
+            'kategori_id' => ['required', 'integer', 'exists:kategori_dokumen,id'],
             'nomor_sk' => [
                 'required',
                 'string',
@@ -204,17 +204,15 @@ class SuratKeputusanController extends Controller
             ],
         ]);
 
-        $file = $validated['file'];
+        $kategori = KategoriDokumen::findOrFail($validated['kategori_id']);
 
-        $path = $file->store('surat-keputusan', 'public');
-
-        if (! $path) {
-            return back()
-                ->withInput()
-                ->withErrors([
-                    'file' => 'Gagal mengunggah file SK.',
-                ]);
+        if (! $kategori->canReceiveDocuments()) {
+            throw ValidationException::withMessages([
+                'kategori_id' => 'Pilih kategori aktif yang tidak memiliki subkategori.',
+            ]);
         }
+
+        $file = $validated['file'];
 
         $originalName = preg_replace(
             '/[\x00-\x1F\x7F]/u',
@@ -228,29 +226,29 @@ class SuratKeputusanController extends Controller
             ''
         );
 
+        $storage = null;
+
         try {
-            DB::transaction(function () use (
-                $request,
-                $validated,
-                $file,
-                $path,
-                $originalName
-            ): void {
-                $sk = SuratKeputusan::create([
+            $storage = $this->skStorage->upload($kategori, $file, $originalName);
+
+            DB::transaction(function () use ($request, $validated, $storage, $originalName): void {
+                $kategori = KategoriDokumen::query()->lockForUpdate()->findOrFail($validated['kategori_id']);
+
+                if (! $kategori->canReceiveDocuments()) {
+                    throw new \RuntimeException('Kategori tidak lagi dapat menerima Surat Keputusan.');
+                }
+
+                $sk = SuratKeputusan::create(array_merge([
+                    'kategori_id' => $kategori->id,
                     'uploader_id' => $request->user()->id,
                     'nomor_sk' => $validated['nomor_sk'],
                     'judul' => $validated['judul'],
                     'tentang' => $validated['tentang'],
                     'tanggal_penetapan' => $validated['tanggal_penetapan'],
-                    'tahun' => date(
-                        'Y',
-                        strtotime($validated['tanggal_penetapan'])
-                    ),
+                    'tahun' => date('Y', strtotime($validated['tanggal_penetapan'])),
                     'nama_file' => $originalName,
-                    'path_file' => $path,
-                    'ukuran_kb' => (int) ceil($file->getSize() / 1024),
                     'status' => $validated['status'],
-                ]);
+                ], $storage));
 
                 LogAktivitas::create([
                     'user_id' => $request->user()->id,
@@ -260,13 +258,19 @@ class SuratKeputusanController extends Controller
                 ]);
             });
         } catch (Throwable $exception) {
-            if (! Storage::disk('public')->delete($path)) {
-                report(new \RuntimeException(
-                    'Gagal menghapus file SK setelah penyimpanan metadata gagal: '.$path
-                ));
+            report($exception);
+
+            if (filled($storage['google_drive_file_id'] ?? null)) {
+                try {
+                    $this->skStorage->trashUploadedFile($storage['google_drive_file_id']);
+                } catch (Throwable $cleanupException) {
+                    report($cleanupException);
+                }
             }
 
-            throw $exception;
+            return back()->withInput()->withErrors([
+                'file' => 'Surat Keputusan gagal disimpan ke Google Drive. Silakan coba kembali.',
+            ]);
         }
 
         return redirect()
@@ -274,58 +278,53 @@ class SuratKeputusanController extends Controller
             ->with('success', 'Surat Keputusan berhasil ditambahkan.');
     }
 
-    // ==========================================
-    // DETAIL SURAT KEPUTUSAN
-    // ==========================================
+
+
     public function show(
         Request $request,
         SuratKeputusan $suratKeputusan
     ): View {
         $this->authorizeSK($request);
 
-        $suratKeputusan->load('uploader');
+        $suratKeputusan->load(['uploader', 'kategori.parent']);
 
         $suratKeputusan->setAttribute(
             'file_available',
-            filled($suratKeputusan->path_file)
-                && Storage::disk('public')->exists($suratKeputusan->path_file)
+            $this->skStorage->exists($suratKeputusan)
         );
 
         return view('sk.show', compact('suratKeputusan'));
     }
 
-    // ==========================================
-    // UNDUH FILE PDF SURAT KEPUTUSAN
-    // ==========================================
+
+
     public function download(
         Request $request,
         SuratKeputusan $suratKeputusan
     ) {
         $this->authorizeSK($request);
 
-        if (
-            ! filled($suratKeputusan->path_file)
-            || ! Storage::disk('public')->exists($suratKeputusan->path_file)
-        ) {
-            return back()->with(
-                'error',
-                'File PDF Surat Keputusan tidak ditemukan.'
-            );
+        abort_unless($this->skStorage->exists($suratKeputusan), 404);
+
+        try {
+            $content = $this->skStorage->read($suratKeputusan);
+        } catch (Throwable $exception) {
+            report($exception);
+            abort(503, 'Surat Keputusan gagal diunduh.');
         }
 
-        $namaFile = $suratKeputusan->nama_file
-            ?: basename($suratKeputusan->path_file);
-
-        return Storage::disk('public')->download(
-            $suratKeputusan->path_file,
-            basename($namaFile)
-        );
+        return response()->streamDownload(function () use ($content): void {
+            echo $content;
+        }, $suratKeputusan->nama_file ?: 'surat-keputusan.pdf', [
+            'Content-Type' => 'application/pdf',
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store',
+        ]);
     }
 
-    // ==========================================
-    // UBAH STATUS SURAT KEPUTUSAN
-    // KHUSUS ADMIN
-    // ==========================================
+
+
+
     public function updateStatus(
         Request $request,
         SuratKeputusan $suratKeputusan
@@ -362,7 +361,7 @@ class SuratKeputusanController extends Controller
             LogAktivitas::create([
                 'user_id' => $request->user()->id,
                 'sk_id' => $sk->id,
-                'aksi' => 'ubah_status_sk_'.$statusLama.'_ke_'.$statusBaru,
+                'aksi' => 'ubah_status_sk_' . $statusLama . '_ke_' . $statusBaru,
                 'ip_address' => $request->ip(),
             ]);
 
@@ -385,14 +384,13 @@ class SuratKeputusanController extends Controller
             ->route('sk.index')
             ->with(
                 'success',
-                'Status Surat Keputusan berhasil diubah menjadi '.$pesanStatus[$validated['status']].'.'
+                'Status Surat Keputusan berhasil diubah menjadi ' . $pesanStatus[$validated['status']] . '.'
             );
     }
 
-    // ==========================================
-    // ARSIPKAN SURAT KEPUTUSAN
-    // KHUSUS ADMIN
-    // ==========================================
+
+
+
     public function simpanArsip(
         Request $request,
         SuratKeputusan $suratKeputusan
@@ -420,7 +418,7 @@ class SuratKeputusanController extends Controller
             LogAktivitas::create([
                 'user_id' => $request->user()->id,
                 'sk_id' => $sk->id,
-                'aksi' => 'ubah_status_sk_'.$statusLama.'_ke_arsip',
+                'aksi' => 'ubah_status_sk_' . $statusLama . '_ke_arsip',
                 'ip_address' => $request->ip(),
             ]);
 
@@ -442,9 +440,8 @@ class SuratKeputusanController extends Controller
             );
     }
 
-    // ==========================================
-    // HALAMAN ARSIP SURAT KEPUTUSAN
-    // ==========================================
+
+
     public function arsip(Request $request): View
     {
         $this->authorizeSK($request);
@@ -461,8 +458,7 @@ class SuratKeputusanController extends Controller
         $suratKeputusan->getCollection()->each(function (SuratKeputusan $item): void {
             $item->setAttribute(
                 'file_available',
-                filled($item->path_file)
-                    && Storage::disk('public')->exists($item->path_file)
+                $this->skStorage->exists($item)
             );
         });
 
@@ -482,9 +478,6 @@ class SuratKeputusanController extends Controller
         ]);
     }
 
-    /**
-     * Ekspor daftar arsip SK ke Excel sesuai filter.
-     */
     public function exportArsip(Request $request)
     {
         $this->authorizeSK($request);
@@ -492,7 +485,7 @@ class SuratKeputusanController extends Controller
         $filters = $this->validateArsipFilters($request);
         $query = $this->queryArsipSK($filters);
 
-        $namaFile = 'arsip-surat-keputusan-'.now()->format('Y-m-d-His').'.xlsx';
+        $namaFile = 'arsip-surat-keputusan-' . now()->format('Y-m-d-His') . '.xlsx';
 
         return Excel::download(
             new SuratKeputusanExport($query),
@@ -500,9 +493,6 @@ class SuratKeputusanController extends Controller
         );
     }
 
-    /**
-     * Unduh semua PDF SK arsip yang tersedia dalam satu ZIP.
-     */
     public function downloadBundle(Request $request)
     {
         $this->authorizeSK($request);
@@ -525,26 +515,52 @@ class SuratKeputusanController extends Controller
         }
 
         $jumlahFile = 0;
-        $disk = Storage::disk('public');
+        $temporaryFiles = [];
 
-        foreach ($suratKeputusan as $item) {
-            if (
-                ! filled($item->path_file)
-                || ! $disk->exists($item->path_file)
-            ) {
-                continue;
-            }
+        try {
+            foreach ($suratKeputusan as $item) {
+                if (! $item->hasStorageReference()) {
+                    continue;
+                }
 
-            $namaAsli = $item->nama_file ?: basename($item->path_file);
-            $namaAman = preg_replace('/[^A-Za-z0-9._-]/', '_', basename($namaAsli));
-            $namaDalamZip = $item->id.'_'.$namaAman;
+                if (! $this->skStorage->exists($item)) {
+                    throw new \RuntimeException('File arsip SK tidak tersedia: ' . $item->id);
+                }
 
-            if ($zip->addFile($disk->path($item->path_file), $namaDalamZip)) {
+                $namaAsli = $item->nama_file ?: 'surat-keputusan.pdf';
+                $namaAman = preg_replace('/[^A-Za-z0-9._-]/', '_', basename($namaAsli));
+                $tempFile = tempnam(sys_get_temp_dir(), 'sidokspi_sk_file_');
+
+                if ($tempFile === false) {
+                    throw new \RuntimeException('File sementara gagal dibuat.');
+                }
+
+                $temporaryFiles[] = $tempFile;
+
+                if (
+                    file_put_contents($tempFile, $this->skStorage->read($item)) === false
+                    || ! $zip->addFile($tempFile, $item->id . '_' . $namaAman)
+                ) {
+                    throw new \RuntimeException('File gagal dimasukkan ke ZIP.');
+                }
+
                 $jumlahFile++;
             }
-        }
 
-        $zip->close();
+            if (! $zip->close()) {
+                throw new \RuntimeException('File ZIP gagal diselesaikan.');
+            }
+        } catch (Throwable $exception) {
+            report($exception);
+            unset($zip);
+            @unlink($zipPath);
+
+            return back()->with('error', 'Bundel arsip SK gagal dibuat.');
+        } finally {
+            foreach ($temporaryFiles as $temporaryFile) {
+                @unlink($temporaryFile);
+            }
+        }
 
         if ($jumlahFile === 0) {
             @unlink($zipPath);
@@ -555,10 +571,37 @@ class SuratKeputusanController extends Controller
             );
         }
 
-        $namaZip = 'bundel-arsip-sk-'.now()->format('Y-m-d-His').'.zip';
+        $namaZip = 'bundel-arsip-sk-' . now()->format('Y-m-d-His') . '.zip';
 
         return response()
             ->download($zipPath, $namaZip)
             ->deleteFileAfterSend(true);
+    }
+
+    public function edit(Request $request, SuratKeputusan $suratKeputusan)
+    {
+        $this->authorizeSK($request);
+        abort_unless(in_array($suratKeputusan->status, ['draft', 'final'], true), 403);
+        return view('file-explorer.edit', ['record' => $suratKeputusan, 'isSk' => true]);
+    }
+
+    public function update(Request $request, SuratKeputusan $suratKeputusan)
+    {
+        $this->authorizeSK($request);
+        $data = $request->validate([
+            'nomor_sk' => ['required', 'string', 'max:100', \Illuminate\Validation\Rule::unique('surat_keputusan', 'nomor_sk')->ignore($suratKeputusan->id)],
+            'judul' => ['required', 'string', 'min:10', 'max:255'],
+            'tentang' => ['required', 'string', 'min:20', 'max:500'],
+            'tanggal_penetapan' => ['required', 'date'],
+        ]);
+        $data['tahun'] = \Illuminate\Support\Carbon::parse($data['tanggal_penetapan'])->year;
+        \Illuminate\Support\Facades\DB::transaction(function () use ($request, $suratKeputusan, $data) {
+            $record = SuratKeputusan::query()->lockForUpdate()->findOrFail($suratKeputusan->id);
+            abort_unless(in_array($record->status, ['draft', 'final'], true), 403);
+            $record->update($data);
+            LogAktivitas::create(['user_id' => $request->user()->id, 'sk_id' => $record->id, 'aksi' => 'edit_sk', 'ip_address' => $request->ip()]);
+        });
+        $category = $suratKeputusan->kategori;
+        return redirect()->route('file-explorer.index', ['kategori' => $category->parent_id ?? $category->id, 'subkategori' => $category->parent_id ? $category->id : null])->with('success', 'Metadata berhasil diperbarui.');
     }
 }

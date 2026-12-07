@@ -1,0 +1,18 @@
+.upload-heading h1, .sk-page .sk-title { font-family: var(--sid-font-family); font-size: var(--sid-font-title); font-weight: var(--sid-weight-bold); letter-spacing: normal; line-height: var(--sid-line-tight); color: #17243b; }
+.upload-context .eyebrow, .sk-page .sk-breadcrumb { color: #2168d6; font-size: var(--sid-font-sm); font-weight: var(--sid-weight-semibold); letter-spacing: normal; }
+.upload-heading .page-description, .sk-page .sk-subtitle { font-size: var(--sid-font-base); color: #78839a; line-height: var(--sid-line-normal); }
+.upload-form, .sk-page .sk-card { border: 1px solid #e8edf6; border-radius: 14px; box-shadow: 0 4px 18px rgba(35,55,90,.035); }
+.upload-form .card-title h2, .sk-page .sk-card-title { font-size: var(--sid-font-lg); font-weight: var(--sid-weight-semibold); }
+.upload-form .field label, .sk-page .sk-label { font-size: var(--sid-font-base); font-weight: var(--sid-weight-semibold); }
+.upload-form .field :is(input:not([type=file]):not([type=radio]),select,textarea), .sk-page :is(.sk-input,.sk-select,.sk-textarea) { font-family: var(--sid-font-family); font-size: var(--sid-font-base); min-height: 40px; border: 1px solid #e0e5ef; border-radius: 8px; background: #f7f8fa; }
+.upload-form :is(.field-help,.field-error,.required-note,.optional-note,[data-category-help]), .sk-page :is(.sk-help,.sk-validation,.sk-card-description,[data-category-help]) { font-size: var(--sid-font-sm); line-height: var(--sid-line-normal); }
+.upload-form .button, .sk-page .sk-btn { font-family: var(--sid-font-family); font-size: var(--sid-font-base); font-weight: var(--sid-weight-semibold); min-height: 40px; border-radius: 9px; padding: 10px 16px; }
+.upload-form .button.primary, .sk-page .sk-btn-primary { background: #2168d6; border-color: #2168d6; }
+.upload-form .button.primary:hover, .sk-page .sk-btn-primary:hover { background: #0753c5; }
+.upload-form :is(.file-dropzone strong,.file-dropzone > span:not(.cloud-icon),.protection-heading,.selected-file-info strong), .sk-page :is(.sk-upload-title,.sk-file-name) { font-size: var(--sid-font-base); }
+.upload-form :is(.file-dropzone small,.protection-card p,.selected-file-info small,.upload-footer p,.process-steps small,.protection-tag,.ready-label), .sk-page :is(.sk-upload-text,.sk-file-size) { font-size: var(--sid-font-sm); }
+.upload-form select:disabled, .sk-page select:disabled { opacity: .7; cursor: not-allowed; }
+.upload-form [data-category-help], .sk-page [data-category-help] { display: block; margin-top: 5px; color: #78839a; }
+.sk-page .sk-header { background: transparent; border: 0; padding: 0; }
+.sk-page .sk-breadcrumb { text-transform: uppercase; }
+@media (max-width: 560px) { .upload-heading h1, .sk-page .sk-title { font-size: var(--sid-font-xl); } }

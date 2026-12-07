@@ -1,45 +1,19 @@
-
 @extends('layouts.app')
 
 @section('title', 'Rekap SK - SIDOKSPI')
 @section('active-menu', 'laporan')
 @section('breadcrumb', 'Laporan / Rekap SK')
 
+
+
 @push('styles')
-<link rel="stylesheet" href="{{ asset('asset/css/laporan.css') }}">
-
-<style>
-    .laporan-page .filter-actions {
-        display: flex;
-        align-items: flex-end;
-        justify-content: flex-start;
-    }
-
-    .laporan-page .filter-actions .btn-reset {
-        min-height: 42px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 0 22px;
-        white-space: nowrap;
-    }
-
-    .laporan-page .filter-control {
-        width: 100%;
-    }
-
-    .laporan-page .filter-control:focus {
-        outline: none;
-        border-color: #2168d6;
-        box-shadow: 0 0 0 3px rgba(33, 104, 214, 0.10);
-    }
-</style>
+<link rel="stylesheet" href="{{ asset('css/sidokspi-register.css') }}?v=2">
 @endpush
 
 @section('content')
 <div class="laporan-page">
 
-    {{-- HEADER --}}
+
     <div class="laporan-header">
         <div class="laporan-heading">
             <div class="laporan-breadcrumb">LAPORAN / SURAT KEPUTUSAN</div>
@@ -48,12 +22,12 @@
         </div>
 
         <button type="button" onclick="window.print()" class="btn-cetak">
-            <i class="bi bi-printer"></i>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 8V3h12v5M6 17H3V9h18v8h-3M6 14h12v7H6z"/></svg>
             Cetak Laporan
         </button>
     </div>
 
-    {{-- STATISTIK --}}
+
     <div class="laporan-stats">
 
         <div class="stat-card stat-blue">
@@ -98,15 +72,15 @@
 
     </div>
 
-    {{-- FILTER --}}
-    <div class="laporan-panel filter-panel">
+
+    <div class="laporan-panel">
 
         <div class="panel-heading">
             <h3>
-                <i class="bi bi-funnel"></i>
-                Filter Data Surat Keputusan
+                <i class="bi bi-table"></i>
+                Data Rekap Surat Keputusan
             </h3>
-            <p>Pencarian dan filter akan diterapkan secara otomatis.</p>
+            <p>Daftar Surat Keputusan berdasarkan filter yang dipilih.</p>
         </div>
 
         <div class="panel-body">
@@ -116,7 +90,7 @@
 
                 <div class="filter-grid">
 
-                    {{-- PENCARIAN --}}
+
                     <div class="filter-field">
                         <label for="search">Cari Surat Keputusan</label>
                         <input
@@ -131,7 +105,7 @@
                         >
                     </div>
 
-                    {{-- FILTER TAHUN --}}
+
                     <div class="filter-field">
                         <label for="tahun">Tahun</label>
                         <select
@@ -152,7 +126,7 @@
                         </select>
                     </div>
 
-                    {{-- FILTER STATUS --}}
+
                     <div class="filter-field">
                         <label for="status">Status</label>
                         <select
@@ -185,11 +159,11 @@
                         </select>
                     </div>
 
-                    {{-- RESET --}}
+
                     <div class="filter-actions">
                         <a href="{{ route('laporan.sk') }}"
                            class="btn-reset">
-                            <i class="bi bi-arrow-counterclockwise"></i>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 9"/></svg>
                             Reset
                         </a>
                     </div>
@@ -197,20 +171,7 @@
                 </div>
             </form>
         </div>
-    </div>
-
-    {{-- TABEL --}}
-    <div class="laporan-panel">
-
-        <div class="panel-heading">
-            <h3>
-                <i class="bi bi-table"></i>
-                Data Rekap Surat Keputusan
-            </h3>
-            <p>Daftar Surat Keputusan berdasarkan filter yang dipilih.</p>
-        </div>
-
-        <div class="table-wrapper">
+    <div class="table-wrapper">
             <table class="laporan-table">
 
                 <thead>
@@ -299,7 +260,7 @@
             </table>
         </div>
 
-        {{-- FOOTER TABEL --}}
+
         <div class="table-footer">
 
             <div class="table-info">
@@ -318,7 +279,7 @@
 </div>
 @endsection
 
-{{-- LIVE SEARCH DAN FILTER --}}
+
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
@@ -333,7 +294,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     let searchTimer = null;
 
-    // Pencarian otomatis dengan jeda 400 milidetik
+
     searchInput.addEventListener('input', function () {
         clearTimeout(searchTimer);
 
@@ -342,13 +303,13 @@ document.addEventListener('DOMContentLoaded', function () {
         }, 400);
     });
 
-    // Filter tahun otomatis
+
     tahunSelect.addEventListener('change', function () {
         clearTimeout(searchTimer);
         form.requestSubmit();
     });
 
-    // Filter status otomatis
+
     statusSelect.addEventListener('change', function () {
         clearTimeout(searchTimer);
         form.requestSubmit();

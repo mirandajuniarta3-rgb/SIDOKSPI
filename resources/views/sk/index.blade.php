@@ -141,7 +141,7 @@
                     stroke="currentColor" stroke-width="2">
                     <path d="M12 5v14m-7-7h14"/>
                 </svg>
-                Tambah SK
+                Unggah SK
             </a>
 
         </div>

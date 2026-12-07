@@ -1,0 +1,240 @@
+.unified-file .uf-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 20px;
+    padding: 20px;
+}
+.unified-file .uf-section {
+    border: 1px solid #e8edf6;
+    border-radius: 10px;
+    padding: 18px;
+    min-width: 0;
+}
+.unified-file h3 {
+    margin: 0 0 16px;
+}
+.unified-file .uf-field {
+    display: grid;
+    gap: 7px;
+    margin-bottom: 16px;
+    min-width: 0;
+}
+.unified-file .uf-field label {
+    font-weight: 600;
+    color: #263650;
+}
+.unified-file .uf-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+.unified-file textarea {
+    width: 100%;
+    border: 1px solid #dce3ef;
+    border-radius: 9px;
+    background: #f8f9fc;
+    padding: 12px;
+    resize: vertical;
+    color: #263650;
+}
+.unified-file .uf-side {
+    display: grid;
+    align-content: start;
+    gap: 16px;
+    min-width: 0;
+}
+.unified-file .uf-drop {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding: 24px 12px;
+    background: #f5f6fc;
+    border: 1px dashed #b8c8e5;
+    border-radius: 10px;
+    color: #2168d6;
+    text-align: center;
+}
+.unified-file .uf-drop label {
+    cursor: pointer;
+    text-decoration: underline;
+}
+.unified-file .uf-drop input {
+    max-width: 100%;
+    min-height: 0;
+    padding: 8px;
+}
+.unified-file .uf-drop.is-dragging {
+    background: #e6efff;
+}
+.unified-file .uf-existing {
+    display: grid;
+    gap: 8px;
+    padding: 16px;
+    background: #f8f9fc;
+    border-radius: 9px;
+    overflow-wrap: anywhere;
+}
+.unified-file [hidden] {
+    display: none !important;
+}
+.unified-file .uf-protection {
+    background: #eef2fc;
+    border-radius: 10px;
+    padding: 18px;
+}
+.unified-file .uf-protection p,
+.unified-file .uf-muted,
+.unified-file .uf-footer span {
+    color: #78839a;
+    line-height: 1.6;
+}
+.unified-file .uf-footer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 20px;
+    border-top: 1px solid #edf0f8;
+    flex-wrap: wrap;
+}
+.unified-file .uf-footer span {
+    flex: 1;
+}
+.unified-file .uf-errors {
+    margin: 16px 20px;
+    padding: 12px;
+    background: #fff0f0;
+    color: #a52b35;
+    border-radius: 8px;
+}
+.unified-file .uf-error {
+    color: #a52b35;
+}
+.unified-file button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+@media (max-width: 900px) {
+    .unified-file .uf-layout {
+        grid-template-columns: 1fr;
+    }
+}
+@media (max-width: 560px) {
+    .unified-file .uf-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+    .unified-file .uf-layout {
+        padding: 12px;
+    }
+}
+
+.unified-file .uf-section h3,
+.unified-file .uf-protection h3,
+.unified-detail .pengguna-panel-heading h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 650;
+}
+.uf-icon,
+.ud-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    flex: none;
+    border-radius: 9px;
+    background: #eaf0fc;
+    color: #2165cf;
+}
+.uf-private,
+.ud-format {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 600;
+    background: #e5f5ee;
+    color: #187451;
+    padding: 5px 9px;
+    border-radius: 6px;
+}
+.unified-file .uf-section {
+    box-shadow: 0 2px 8px #17243b06;
+}
+.unified-file .uf-drop {
+    position: relative;
+    padding: 28px 16px;
+    gap: 12px;
+    background: #f4f7fd;
+    border-color: #b6c9e9;
+    transition:
+        background 0.15s,
+        border-color 0.15s;
+}
+.unified-file .uf-drop:hover,
+.unified-file .uf-drop:focus-within {
+    background: #eaf1ff;
+    border-color: #2165cf;
+}
+.unified-file .uf-drop > svg {
+    box-sizing: content-box;
+    padding: 12px;
+    background: #e2ebfc;
+    border-radius: 50%;
+}
+.unified-file .uf-drop label {
+    display: inline-flex;
+    background: #2165cf;
+    color: white;
+    padding: 9px 17px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+}
+.unified-file .uf-drop input[type="file"] {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    opacity: 0;
+    overflow: hidden;
+}
+.unified-file .uf-drop small {
+    color: #69788f;
+}
+.unified-file .uf-field input:focus,
+.unified-file .uf-field select:focus,
+.unified-file textarea:focus {
+    outline: 2px solid #a9c7f5;
+    outline-offset: 1px;
+}
+.unified-file .uf-footer {
+    background: #f8f9fc;
+    border-radius: 0 0 12px 12px;
+}
+.unified-file .pengguna-btn,
+.unified-detail .pengguna-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition:
+        filter 0.15s,
+        box-shadow 0.15s;
+}
+.unified-file .pengguna-btn:hover,
+.unified-detail .pengguna-btn:hover {
+    filter: brightness(0.96);
+    box-shadow: 0 2px 6px #17243b12;
+}
+.unified-file .uf-existing {
+    border: 1px solid #dce5f2;
+}
+.unified-file .uf-protection {
+    border: 1px solid #e1e8f7;
+}
+.unified-file .uf-field input[readonly] {
+    color: #778399;
+    background: #f0f2f6;
+}

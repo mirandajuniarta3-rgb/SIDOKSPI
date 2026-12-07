@@ -526,3 +526,187 @@ th[aria-sort="descending"] .kategori-sort-icon {
     background-repeat: no-repeat;
     background-position: right 10px center;
 }
+
+.kategori-page .kategori-hierarchy-table {
+    min-width: 1050px;
+}
+
+.kategori-page .kategori-hierarchy-table th:first-child {
+    width: 76px;
+}
+
+.kategori-page .kategori-hierarchy-table th:last-child {
+    width: 150px;
+}
+
+.kategori-page .kategori-hierarchy-table td {
+    padding: 14px 15px;
+}
+
+.kategori-tree-number {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+}
+
+.kategori-tree-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 25px;
+    height: 25px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: #edf3ff;
+    color: #2168d6;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.kategori-tree-toggle:hover {
+    background: #dce8fc;
+}
+
+.kategori-tree-toggle svg {
+    transition: transform 0.2s;
+}
+
+.kategori-tree-toggle[aria-expanded="true"] svg {
+    transform: rotate(90deg);
+}
+
+.kategori-tree-spacer {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 25px;
+}
+
+.kategori-tree-code {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.kategori-folder-icon {
+    flex-shrink: 0;
+    color: #d19a2b;
+}
+
+.kategori-tree-code .kategori-inline {
+    min-width: 75px;
+}
+
+.kategori-tree-caption {
+    margin: 1px 8px 0;
+    color: #8b97aa;
+    font-size: var(--sid-font-xs, 11px);
+}
+
+.kategori-page .kategori-child-row {
+    background: #f8faff;
+}
+
+.kategori-page .kategori-child-row:hover {
+    background: #f0f5ff !important;
+}
+
+.kategori-page .kategori-child-row[hidden] {
+    display: none !important;
+}
+
+.kategori-child-row .kategori-tree-code {
+    padding-left: 14px;
+}
+
+.kategori-child-row .kategori-folder-icon {
+    color: #8a9cba;
+}
+
+.kategori-child-connector {
+    display: block;
+    padding-left: 24px;
+    color: #8a9cba;
+    font-size: 19px;
+}
+
+.kategori-page .kategori-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.kategori-page .kategori-action {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 7px;
+    flex-shrink: 0;
+}
+
+.kategori-action.action-add-child {
+    background: #eaf1ff;
+    color: #2168d6;
+}
+
+.kategori-action.action-add-child:hover {
+    background: #dce8fc;
+}
+
+.kategori-page .kategori-action.action-edit {
+    background: #fff5df;
+    color: #b98516;
+}
+
+.kategori-page .kategori-action.action-edit:hover {
+    background: #ffebbd;
+}
+
+.kategori-page .kategori-action:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.kategori-parent-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 13px 15px;
+    margin-bottom: 20px;
+    border: 1px solid #dce8fc;
+    border-radius: 9px;
+    background: #f4f7ff;
+    color: #34435c;
+}
+
+.kategori-parent-info-label {
+    color: #78839a;
+    font-size: var(--sid-font-xs, 11px);
+}
+
+.kategori-parent-info strong {
+    color: #2168d6;
+    font-weight: var(--sid-weight-semibold, 600);
+}
+
+.kategori-parent-name {
+    color: #52627a;
+    overflow-wrap: anywhere;
+}
+
+.kategori-tree-toggle:focus-visible {
+    outline: 2px solid #2168d6;
+    outline-offset: 2px;
+}
+
+.kategori-form-footer button:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+
+#kategoriResults[aria-busy="true"] {
+    cursor: progress;
+}

@@ -74,13 +74,15 @@ class DashboardController extends Controller
         // ==========================================
 
         $kategori = KategoriDokumen::query()
-            ->withCount('dokumen')
-            ->orderByDesc('dokumen_count')
+            ->whereNull('parent_id')
+            ->withBerkasCount()
+            ->orderByDesc('berkas_count')
+            ->orderBy('kode_kategori')
             ->get();
 
         $kategoriTerbanyak = max(
             1,
-            (int) $kategori->max('dokumen_count')
+            (int) $kategori->max('berkas_count')
         );
 
         // ==========================================

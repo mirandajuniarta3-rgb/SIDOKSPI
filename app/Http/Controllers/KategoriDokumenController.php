@@ -9,14 +9,18 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\Rule;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
+use App\Services\GoogleDrive\GoogleDriveKategoriService;
+use App\Services\GoogleDrive\GoogleDriveService;
+use Throwable;
 
 class KategoriDokumenController extends Controller
 {
-    /**
-     * Menampilkan kategori utama beserta subkategori.
-     * Pagination dilakukan berdasarkan kategori utama,
-     * sehingga subkategori tidak terpisah dari induknya.
-     */
+
+    public function __construct(
+        private GoogleDriveKategoriService $googleDriveKategoriService,
+        private GoogleDriveService $googleDriveService
+    ) {}
+
     public function index(Request $request): View
     {
         $search = trim((string) $request->input('search', ''));
@@ -45,12 +49,12 @@ class KategoriDokumenController extends Controller
             ->whereNull('parent_id')
             ->with([
                 'children' => function ($query) {
-                    $query->withCount('dokumen')
+                    $query->withBerkasCount()
                         ->orderBy('kode_kategori', 'asc')
                         ->orderBy('id', 'asc');
                 },
             ])
-            ->withCount('dokumen')
+            ->withBerkasCount()
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     // Pencarian pada kategori utama.
@@ -66,7 +70,7 @@ class KategoriDokumenController extends Controller
                         });
                 });
             })
-            ->orderBy($sort, $direction)
+            ->orderBy($sort === 'dokumen_count' ? 'berkas_count' : $sort, $direction)
             ->orderBy('id', 'asc')
             ->paginate(10)
             ->withQueryString();
@@ -137,7 +141,20 @@ class KategoriDokumenController extends Controller
             }
         }
 
-        KategoriDokumen::create($validated);
+        $kategori = KategoriDokumen::create($validated);
+
+        try {
+            $this->googleDriveKategoriService->syncFolder($kategori);
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return redirect()
+                ->route('kategori.index')
+                ->with(
+                    'warning',
+                    'Kategori tersimpan, tetapi sinkronisasi Google Drive gagal. Jalankan sinkronisasi ulang untuk kategori ID ' . $kategori->id . '.'
+                );
+        }
 
         return redirect()
             ->route('kategori.index')
@@ -241,6 +258,26 @@ class KategoriDokumenController extends Controller
 
         $kategori->update($validated);
 
+        try {
+            $this->googleDriveKategoriService->syncFolder($kategori);
+        } catch (Throwable $exception) {
+            report($exception);
+
+            $message = 'Perubahan kategori tersimpan, tetapi sinkronisasi Google Drive gagal.';
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $message,
+                    'kategori' => $kategori->fresh()->loadCount('dokumen'),
+                ], 503);
+            }
+
+            return redirect()
+                ->route('kategori.index')
+                ->with('warning', $message);
+        }
+
         if ($request->expectsJson()) {
             return response()->json([
                 'success' => true,
@@ -262,8 +299,8 @@ class KategoriDokumenController extends Controller
     ): RedirectResponse|JsonResponse {
 
         // Kategori tidak boleh dihapus jika masih memiliki dokumen.
-        if ($kategori->dokumen()->exists()) {
-            $message = 'Kategori tidak dapat dihapus karena masih digunakan oleh dokumen.';
+        if ($kategori->hasStoredDocuments()) {
+            $message = 'Kategori tidak dapat dihapus karena masih digunakan oleh dokumen atau SK.';
 
             if (request()->expectsJson()) {
                 return response()->json([
@@ -281,6 +318,52 @@ class KategoriDokumenController extends Controller
         // mempunyai subkategori.
         if ($kategori->children()->exists()) {
             $message = 'Kategori tidak dapat dihapus karena masih memiliki subkategori.';
+
+            if (request()->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $message,
+                ], 422);
+            }
+
+            return redirect()
+                ->route('kategori.index')
+                ->with('error', $message);
+        }
+
+        try {
+            $folder = $this->googleDriveService
+                ->findCategoryFolder($kategori->storage_uuid);
+
+            if ($kategori->hasGoogleDriveFolder()) {
+                $referencedFolder = $this->googleDriveService
+                    ->assertCategoryFolder(
+                        $kategori->google_drive_folder_id,
+                        $kategori->storage_uuid
+                    );
+
+                if (
+                    $folder !== null
+                    && $folder->getId() !== $referencedFolder->getId()
+                ) {
+                    throw new \RuntimeException(
+                        'Referensi folder kategori tidak sesuai.'
+                    );
+                }
+
+                $folder = $referencedFolder;
+            }
+
+            if ($folder !== null) {
+                $this->googleDriveService->trashFolder(
+                    $folder->getId(),
+                    $kategori->storage_uuid
+                );
+            }
+        } catch (Throwable $exception) {
+            report($exception);
+
+            $message = 'Kategori gagal dihapus. Periksa kondisi folder Google Drive.';
 
             if (request()->expectsJson()) {
                 return response()->json([
