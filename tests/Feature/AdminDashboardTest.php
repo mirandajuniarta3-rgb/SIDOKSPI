@@ -8,9 +8,31 @@ use App\Models\User;
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\get;
 
+test('administrators are redirected to the administration dashboard', function () {
+    $admin = User::factory()->createOne([
+        'role' => 'admin',
+    ]);
+
+    actingAs($admin)
+        ->get(route('dashboard'))
+        ->assertRedirect(route('dashboard.admin'));
+});
+
+test('spi staff are redirected to the staff dashboard', function () {
+    $staf = User::factory()->createOne([
+        'role' => 'staf_spi',
+    ]);
+
+    actingAs($staf)
+        ->get(route('dashboard'))
+        ->assertRedirect(route('dashboard.staf'));
+});
+
 test('administrators can view the operational dashboard', function () {
-    /** @var User $admin */
-    $admin = User::factory()->createOne(['role' => 'admin']);
+    $admin = User::factory()->createOne([
+        'role' => 'admin',
+    ]);
+
     $kategori = KategoriDokumen::create([
         'kode_kategori' => 'LHA',
         'nama_kategori' => 'Laporan Hasil Audit',
@@ -38,69 +60,81 @@ test('administrators can view the operational dashboard', function () {
     ]);
 
     actingAs($admin)
-        ->get(route('dashboard'))
+        ->get(route('dashboard.admin'))
         ->assertOk()
+        ->assertViewIs('dashboard.index')
         ->assertSee('Dashboard Utama SPI')
-        ->assertSee('Daftar Dokumen')
-        ->assertSee('Unggah Dokumen')
-        ->assertSee('Arsip')
-        ->assertSee('Surat Keputusan (SK)')
-        ->assertSee('Daftar SK')
-        ->assertSee('Tambah SK')
-        ->assertSee('Arsip SK')
-        ->assertSee('href="'.route('dokumen.index').'"', false)
-        ->assertSee('DOK/SPI/001')
+        ->assertSee('Total Dokumen')
+        ->assertSee('Total SK Direksi')
+        ->assertSee('Dokumen Bulan Ini')
+        ->assertSee('Dokumen Diarsipkan')
+        ->assertSee('Unggahan per Bulan')
+        ->assertSee('Dokumen per Kategori')
         ->assertSee('Laporan Hasil Audit')
-        ->assertSee('SK/001')
-        ->assertSee('Laporan Audit Tahunan')
-        ->assertSee('Penetapan Tim Audit');
+        ->assertViewHas('totalDokumen', 1)
+        ->assertViewHas('totalSk', 1)
+        ->assertViewHas('dokumenDiarsipkan', 1)
+        ->assertViewHas('dokumenBulanIni', 1)
+        ->assertViewHas('dokumenFinal', 0)
+        ->assertViewHas('dokumenDraft', 0)
+        ->assertViewHas('skArsip', 0)
+        ->assertViewHas('uploadsPerBulan', function ($uploads) {
+            return $uploads->count() === 12
+                && $uploads->sum('total') === 2;
+        });
 });
 
-test('non-administrators cannot view the administration dashboard', function () {
-    /** @var User $user */
-    $user = User::factory()->createOne(['role' => 'auditee']);
+test('spi staff cannot access the administration dashboard', function () {
+    $staf = User::factory()->createOne([
+        'role' => 'staf_spi',
+    ]);
+
+    actingAs($staf)
+        ->get(route('dashboard.admin'))
+        ->assertForbidden();
+});
+
+test('administrators cannot access the staff dashboard', function () {
+    $admin = User::factory()->createOne([
+        'role' => 'admin',
+    ]);
+
+    actingAs($admin)
+        ->get(route('dashboard.staf'))
+        ->assertForbidden();
+});
+
+test('unsupported roles cannot access the dashboard', function () {
+    $user = User::factory()->createOne([
+        'role' => 'auditee',
+    ]);
 
     actingAs($user)
         ->get(route('dashboard'))
         ->assertForbidden();
 });
 
-test('administrators can search recent documents and decisions', function () {
-    /** @var User $admin */
-    $admin = User::factory()->createOne(['role' => 'admin']);
-    $kategori = KategoriDokumen::create([
-        'kode_kategori' => 'PKPT',
-        'nama_kategori' => 'Program Kerja Pengawasan',
+test('unsupported roles cannot access the administration dashboard', function () {
+    $user = User::factory()->createOne([
+        'role' => 'auditee',
     ]);
 
-    Dokumen::create([
-        'kategori_id' => $kategori->id,
-        'uploader_id' => $admin->id,
-        'nomor_dokumen' => 'SPI-TAHUNAN-DOK',
-        'judul' => 'Dokumen Rencana Audit',
-        'status' => 'final',
-    ]);
-
-    SuratKeputusan::create([
-        'uploader_id' => $admin->id,
-        'nomor_sk' => 'SPI-TAHUNAN-SK',
-        'judul' => 'Surat Keputusan Tim Audit',
-        'nama_file' => 'sk-tahunan.pdf',
-        'path_file' => 'sk/sk-tahunan.pdf',
-        'status' => 'final',
-    ]);
-
-    actingAs($admin)
-        ->get(route('dashboard', ['search' => 'SPI-TAHUNAN']))
-        ->assertOk()
-        ->assertSee('Hasil pencarian dokumen')
-        ->assertSee('SPI-TAHUNAN-DOK')
-        ->assertSee('SPI-TAHUNAN-SK')
-        ->assertSee('Dokumen Rencana Audit')
-        ->assertSee('Surat Keputusan Tim Audit');
+    actingAs($user)
+        ->get(route('dashboard.admin'))
+        ->assertForbidden();
 });
 
 test('guests are redirected from the dashboard route to login', function () {
     get(route('dashboard'))
+        ->assertRedirect(route('login'));
+});
+
+test('guests cannot access the administration dashboard', function () {
+    get(route('dashboard.admin'))
+        ->assertRedirect(route('login'));
+});
+
+test('guests cannot access the staff dashboard', function () {
+    get(route('dashboard.staf'))
         ->assertRedirect(route('login'));
 });
