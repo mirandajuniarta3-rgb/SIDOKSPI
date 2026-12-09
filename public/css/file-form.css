@@ -482,6 +482,7 @@
     object-fit: contain;
     background: #17243b;
     border-radius: 10px;
+    transform: scaleX(-1) !important;
 }
 
 .uf-scanner-body video[hidden] {

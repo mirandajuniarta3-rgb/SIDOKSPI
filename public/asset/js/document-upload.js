@@ -1,4 +1,3 @@
-
 document.addEventListener('DOMContentLoaded', function () {
     const fileInput = document.getElementById('document-file');
     const dropzone = document.getElementById('file-dropzone');
@@ -383,6 +382,10 @@ document.addEventListener('DOMContentLoaded', function () {
             cameraStream = stream;
 
             video.srcObject = cameraStream;
+
+            // Mencegah elemen video ditampilkan terbalik oleh CSS.
+            video.style.transform = 'none';
+
             video.hidden = false;
 
             await video.play();
