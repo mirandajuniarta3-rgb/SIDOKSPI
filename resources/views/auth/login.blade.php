@@ -1,11 +1,10 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f1f3ff">
-    <title>Masuk - SIDOKSPI | PDAM Tirta Pinang</title>
+    <title>Masuk - SIDOKSPI | Perumda Tirta Pinang</title>
 
     <style>
         :root {
@@ -91,7 +90,6 @@
             gap: 14px;
         }
 
-        /* KOTAK LOGO PDAM BERWARNA PUTIH */
         .brand-mark {
             display: grid;
             width: 56px;
@@ -103,7 +101,6 @@
             background: #ffffff;
         }
 
-        /* LOGO PDAM */
         .login-logo {
             display: block;
             width: 43px;
@@ -557,18 +554,82 @@
                 font-size: 22px;
             }
         }
+
+        .login-shell { grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); }
+        .brand-panel { padding: clamp(32px, 4.5vw, 76px); }
+        .brand-mark { width: 64px; height: 64px; border-radius: 14px; }
+        .login-logo { width: 50px; height: 50px; }
+        .brand-tag { font-size: 11px; }
+        .brand-organization { font-size: 14px; }
+        .brand-content {
+    margin: 48px 0 auto;
+    padding: 0;
+}
+        .brand-content h1 { font-size: clamp(42px, 4.5vw, 64px); margin-bottom: 16px; }
+        .brand-description { max-width: 470px; font-size: 17px; line-height: 1.65; }
+        .feature-list {
+    max-width: 540px;
+    gap: 12px;
+    margin-top: 28px;
+}
+        .feature-item { padding: 15px; gap: 14px; border-color: rgb(255 255 255 / 15%); border-radius: 12px; }
+        .feature-icon { width: 40px; height: 40px; border-radius: 10px; }
+        .feature-icon svg { width: 22px; height: 22px; }
+        .feature-copy strong { font-size: 14px; font-weight: 650; }
+        .feature-copy span { font-size: 13px; }
+        .brand-footer { font-size: 12px; }
+        .form-panel { padding: 48px clamp(28px, 5vw, 90px); background: #fff; }
+        .form-content { width: min(100%, 500px); }
+        .portal-badge { font-size: 12px; padding: 8px 13px; margin-bottom: 22px; }
+        .portal-badge svg { width: 16px; height: 16px; }
+        .form-content h2 { font-size: 36px; line-height: 1.2; margin-bottom: 12px; }
+        .intro { font-size: 15px; line-height: 1.7; margin-bottom: 34px; }
+        .field { margin-bottom: 24px; }
+        .field label { font-size: 14px; font-weight: 650; margin-bottom: 10px; }
+        .field input { min-height: 56px; font-size: 15px; padding: 14px 16px 14px 46px; border: 1px solid #e4e7ef; border-radius: 10px; background: #f7f8fc; }
+        .field input::placeholder { color: #758196; }
+        .input-icon { left: 16px; width: 20px; height: 20px; }
+        .toggle-password { width: 36px; height: 36px; right: 10px; }
+        .toggle-password svg { width: 20px; height: 20px; }
+        .password-input { padding-right: 54px !important; }
+        .form-options { font-size: 14px; margin: 0 0 28px; }
+        .remember-option input { width: 18px; height: 18px; }
+        .submit-button { min-height: 56px; font-size: 15px; border-radius: 10px; font-weight: 650; }
+        .submit-button svg { width: 19px; height: 19px; }
+        .alert, .field-error { font-size: 13px; }
+        .copyright { font-size: 12px; line-height: 1.6; margin-top: 42px; }
+        button:focus-visible, .remember-option input:focus-visible { outline: 3px solid #77a8f3; outline-offset: 3px; }
+        @media (max-width: 900px) {
+            .login-shell { grid-template-columns: 1fr; }
+            .brand-panel { min-height: auto; padding: 28px; }
+            .brand-content { padding: 28px 0 0; margin: 0; }
+            .brand-content h1 { font-size: 36px; }
+            .brand-description { font-size: 15px; }
+            .feature-list { display: none; }
+            .brand-footer { padding-top: 22px; }
+            .form-panel { padding: 44px 28px; }
+        }
+        @media (max-width: 480px) {
+            .brand-panel { padding: 24px; }
+            .brand-mark { width: 48px; height: 48px; }
+            .login-logo { width: 37px; height: 37px; }
+            .brand-organization { font-size: 12px; }
+            .brand-content h1 { font-size: 32px; }
+            .form-panel { padding: 36px 24px; }
+            .form-content h2 { font-size: 30px; }
+            .field input { font-size: 16px; }
+            .copyright { margin-top: 30px; }
+        }
     </style>
 </head>
 
 <body>
     <main class="login-shell">
 
-        {{-- PANEL INFORMASI SIDOKSPI --}}
         <section class="brand-panel" aria-label="Informasi SIDOKSPI">
 
             <header class="brand-header">
 
-                {{-- LOGO PDAM TIRTA PINANG --}}
                 <div class="brand-mark">
                     <img
                         src="{{ asset('asset/img/logo-pdam.png') }}"
@@ -579,7 +640,7 @@
 
                 <div>
                     <span class="brand-tag">SISTEM INFORMASI SPI</span>
-                    <div class="brand-organization">PDAM Tirta Pinang</div>
+                    <div class="brand-organization">Perumda Tirta Pinang</div>
                 </div>
 
             </header>
@@ -589,64 +650,31 @@
                 <h1>SIDOKSPI<span>.</span></h1>
 
                 <p class="brand-description">
-                    Sistem Penyimpanan Dokumen dan SK Satuan Pengawas Internal PDAM Tirta Pinang
+                    Sistem Penyimpanan Dokumen dan SK Satuan Pengawas Internal Perumda Air Minum Tirta Pinang
                 </p>
-
                 <ul class="feature-list">
-
                     <li class="feature-item">
-                        <span class="feature-icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                                <rect x="5" y="10" width="14" height="11" rx="2"/>
-                                <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>
-                            </svg>
-                        </span>
-
-                        <span class="feature-copy">
-                            <strong>Arsip Digital Terenkripsi</strong>
-                            <span>Proteksi repositori Surat Keputusan (SK) dan Berita Acara tingkat tinggi.</span>
-                        </span>
+                        <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3Z"/><path d="M8 12h8m-8 4h5"/></svg></span>
+                        <span class="feature-copy"><strong>Arsip Digital Terpusat</strong><span>Kelola dokumen dan surat keputusan dalam satu sistem.</span></span>
                     </li>
-
                     <li class="feature-item">
-                        <span class="feature-icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                                <rect x="4" y="3" width="16" height="18" rx="2"/>
-                                <path d="M8 8h8M8 12h3m2 0 1.2 1.2L17 11m-9 5h8"/>
-                            </svg>
-                        </span>
-
-                        <span class="feature-copy">
-                            <strong>Pengawasan Internal Akuntabel</strong>
-                            <span>Jejak audit digital komprehensif bagi auditor dan manajemen perusahaan.</span>
-                        </span>
+                        <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M3 12h18"/><path d="M8 7h8v10H8z"/></svg></span>
+                        <span class="feature-copy"><strong>Pemindaian Dokumen</strong><span>Digitalisasi berkas melalui fitur pemindaian kamera.</span></span>
                     </li>
-
                     <li class="feature-item">
-                        <span class="feature-icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                                <path d="m12 3 8 3v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-3Z"/>
-                                <path d="m9 12 2 2 4-4"/>
-                            </svg>
-                        </span>
-
-                        <span class="feature-copy">
-                            <strong>Integritas &amp; Tata Kelola Perusahaan</strong>
-                            <span>Standardisasi Good Corporate Governance (GCG) sektor air minum daerah.</span>
-                        </span>
+                        <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 3v5c0 5-4 8-8 10-4-2-8-5-8-10V6z"/><path d="m8 12 3 3 5-5"/></svg></span>
+                        <span class="feature-copy"><strong>Pengawasan Internal</strong><span>Dukung penelusuran dokumen dan pencatatan aktivitas SPI.</span></span>
                     </li>
-
                 </ul>
+
             </div>
 
             <footer class="brand-footer">
-                <span>v2.4.0 SPI Production Environment</span>
-                <span>ID-PKP</span>
+                <span>Version 1.0</span>
             </footer>
 
         </section>
 
-        {{-- PANEL FORM LOGIN --}}
         <section class="form-panel" aria-labelledby="login-title">
 
             <div class="form-content">
@@ -674,7 +702,6 @@
                 <form method="POST" action="{{ route('login.store') }}">
                     @csrf
 
-                    {{-- EMAIL / NIK --}}
                     <div class="field">
 
                         <label for="identifier">Email / NIK Pegawai</label>
@@ -706,7 +733,6 @@
 
                     </div>
 
-                    {{-- PASSWORD --}}
                     <div class="field">
 
                         <label for="password">Kata Sandi</label>
@@ -750,7 +776,6 @@
 
                     </div>
 
-                    {{-- INGAT SAYA --}}
                     <div class="form-options">
 
                         <label class="remember-option" for="remember">
@@ -767,7 +792,6 @@
 
                     </div>
 
-                    {{-- TOMBOL LOGIN --}}
                     <button class="submit-button" type="submit">
 
                         Masuk ke Sistem
@@ -780,25 +804,8 @@
 
                 </form>
 
-                {{-- INFORMASI KEAMANAN --}}
-                <div class="security-note">
-
-                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                        <path d="m12 2 2.3 1.6 2.8-.1 1.2 2.5 2.4 1.4-.5 2.8 1 2.6-2 2-1 2.6-2.8.2L12 21l-2.4-1.6-2.8.1-1.2-2.5-2.4-1.4.5-2.8-1-2.6 2-2 1-2.6 2.8-.2L12 2Zm-1 13.6 5-5-1.4-1.4-3.6 3.6-1.6-1.6L8 12.6l3 3Z"/>
-                    </svg>
-
-                    Dilindungi Enkripsi 256-bit SSL Satuan Pengawas Internal
-
-                </div>
-
-                {{-- INFORMASI HELPDESK TETAP ADA --}}
-                <p class="help-copy">
-                    Kendala akses atau akun baru? Hubungi Helpdesk SPI atau ekst.
-                    <strong>1402</strong>
-                </p>
-
                 <p class="copyright">
-                    &copy; PDAM Tirta Pinang. Hak Cipta Dilindungi.
+                    &copy; Perumda Air Minum Tirta Pinang. Hak Cipta Dilindungi.
                 </p>
 
             </div>
@@ -807,7 +814,6 @@
 
     </main>
 
-    {{-- JAVASCRIPT TAMPIL / SEMBUNYIKAN PASSWORD --}}
     <script>
         document.querySelector('[data-password-toggle]')?.addEventListener('click', function () {
 

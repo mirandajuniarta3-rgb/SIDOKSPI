@@ -35,9 +35,6 @@
 
 <script>
     try {
-        if (localStorage.getItem('sidokspi_sidebar_open') === 'true') {
-            document.body.classList.add('sidebar-open');
-        }
 
         if (
             window.innerWidth > 620 &&
@@ -90,13 +87,18 @@
             </svg>
         </button>
 
+        <button type="button" class="sidebar-hamburger" id="sidebarMenuToggle" aria-expanded="false" aria-controls="sidebarNavigation" aria-label="Buka menu navigasi">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <path d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+        </button>
     </div>
 
     <div class="sidebar-navigation" id="sidebarNavigation">
 
         <nav aria-label="Menu navigasi">
 
-            {{-- 1. MENU UTAMA --}}
+
             <p class="nav-label">MENU UTAMA</p>
 
             <ul class="nav-list">
@@ -192,7 +194,7 @@
 
             </ul>
 
-            {{-- 2. MASTER DATA --}}
+
             <p class="nav-label">MASTER DATA</p>
 
             <ul class="nav-list">
@@ -344,7 +346,7 @@
 
             </ul>
 
-            {{-- 3. LAINNYA --}}
+
             @if ($isAdmin)
                 <p class="nav-label">LAINNYA</p>
 
@@ -451,151 +453,77 @@
     </div>
 
 </aside>
+<div class="sidebar-mobile-overlay" aria-hidden="true"></div>
 
 <script>
 (function () {
+    const desktopKey = 'sidokspi_sidebar_collapsed';
+    const mobile = window.matchMedia('(max-width: 620px)');
+    const desktopButton = document.getElementById('sidebarDesktopToggle');
+    const mobileButton = document.getElementById('sidebarMenuToggle');
+    const body = document.body;
 
-    const DESKTOP_KEY = 'sidokspi_sidebar_collapsed';
-    const MOBILE_KEY = 'sidokspi_sidebar_open';
-
-    function syncButtons() {
-
-        const desktopButton = document.getElementById(
-            'sidebarDesktopToggle'
-        );
-
-        const mobileButton = document.getElementById(
-            'sidebarMenuToggle'
-        );
-
-        const desktopCollapsed = document.body.classList.contains(
-            'sidebar-collapsed'
-        );
-
-        const mobileOpen = document.body.classList.contains(
-            'sidebar-open'
-        );
-
-        if (desktopButton) {
-
-            desktopButton.setAttribute(
-                'aria-expanded',
-                String(!desktopCollapsed)
-            );
-
-            desktopButton.setAttribute(
-                'aria-label',
-                desktopCollapsed
-                    ? 'Buka menu navigasi'
-                    : 'Tutup menu navigasi'
-            );
-
-            desktopButton.setAttribute(
-                'title',
-                desktopCollapsed
-                    ? 'Buka menu navigasi'
-                    : 'Tutup menu navigasi'
-            );
-        }
-
-        if (mobileButton) {
-
-            mobileButton.setAttribute(
-                'aria-expanded',
-                String(mobileOpen)
-            );
-
-            mobileButton.setAttribute(
-                'aria-label',
-                mobileOpen
-                    ? 'Tutup menu navigasi'
-                    : 'Buka menu navigasi'
-            );
-        }
+    function sync() {
+        const collapsed = body.classList.contains('sidebar-collapsed');
+        const opened = body.classList.contains('sidebar-open');
+        desktopButton?.setAttribute('aria-expanded', String(!collapsed));
+        desktopButton?.setAttribute('aria-label', collapsed ? 'Buka menu navigasi' : 'Tutup menu navigasi');
+        desktopButton?.setAttribute('title', collapsed ? 'Buka menu navigasi' : 'Tutup menu navigasi');
+        mobileButton?.setAttribute('aria-expanded', String(opened));
+        mobileButton?.setAttribute('aria-label', opened ? 'Tutup menu navigasi' : 'Buka menu navigasi');
     }
 
+    function closeMobile() {
+        body.classList.remove('sidebar-open');
+        sync();
+    }
+
+    desktopButton?.addEventListener('click', function () {
+        if (mobile.matches) return;
+        const collapsed = body.classList.toggle('sidebar-collapsed');
+        try { localStorage.setItem(desktopKey, String(collapsed)); } catch (error) {}
+        sync();
+    });
+
+    mobileButton?.addEventListener('click', function () {
+        if (!mobile.matches) return;
+        body.classList.toggle('sidebar-open');
+        sync();
+    });
+
     document.addEventListener('click', function (event) {
+        if (!mobile.matches || !body.classList.contains('sidebar-open')) return;
+        if (event.target.closest('.sidebar a') || !event.target.closest('.sidebar')) closeMobile();
+    });
 
-        const desktopButton = event.target.closest(
-            '#sidebarDesktopToggle'
-        );
-
-        if (desktopButton) {
-
-            const collapsed = document.body.classList.toggle(
-                'sidebar-collapsed'
-            );
-
-            try {
-                localStorage.setItem(
-                    DESKTOP_KEY,
-                    String(collapsed)
-                );
-            } catch (error) {}
-
-            syncButtons();
-
-            return;
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && mobile.matches && body.classList.contains('sidebar-open')) {
+            closeMobile();
+            mobileButton?.focus();
         }
-
-        const mobileButton = event.target.closest(
-            '#sidebarMenuToggle'
-        );
-
-        if (mobileButton) {
-
-            const opened = document.body.classList.toggle(
-                'sidebar-open'
-            );
-
-            try {
-                localStorage.setItem(
-                    MOBILE_KEY,
-                    String(opened)
-                );
-            } catch (error) {}
-
-            syncButtons();
-        }
-
     });
 
     document.addEventListener('submit', function (event) {
-
-        const action = (
-            event.target.getAttribute('action') || ''
-        ).toLowerCase();
-
-        if (action.includes('logout')) {
-
+        if ((event.target.getAttribute('action') || '').toLowerCase().includes('logout')) {
             try {
-                localStorage.removeItem(DESKTOP_KEY);
-                localStorage.removeItem(MOBILE_KEY);
+                localStorage.removeItem(desktopKey);
+                localStorage.removeItem('sidokspi_sidebar_open');
             } catch (error) {}
         }
-
     });
 
-    window.addEventListener('resize', function () {
-
-        if (window.innerWidth <= 620) {
-
-            document.body.classList.remove(
-                'sidebar-collapsed'
-            );
-
+    function resize() {
+        closeMobile();
+        if (mobile.matches) {
+            body.classList.remove('sidebar-collapsed');
         } else {
-
-            document.body.classList.remove(
-                'sidebar-open'
-            );
+            try { body.classList.toggle('sidebar-collapsed', localStorage.getItem(desktopKey) === 'true'); } catch (error) {}
         }
+        sync();
+    }
 
-        syncButtons();
-
-    });
-
-    syncButtons();
-
+    if (mobile.addEventListener) mobile.addEventListener('change', resize);
+    else mobile.addListener(resize);
+    resize();
 })();
 </script>

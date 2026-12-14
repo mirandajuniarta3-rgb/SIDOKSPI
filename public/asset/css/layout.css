@@ -1,9 +1,3 @@
-
-/* =========================================
-   SIDOKSPI - APP LAYOUT
-   PDAM TIRTA PINANG
-========================================= */
-
 @import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap");
 
 :root {
@@ -27,10 +21,6 @@
 
     --transition: 0.25s ease;
 }
-
-/* =========================================
-   1. RESET DAN DASAR
-========================================= */
 
 *,
 *::before,
@@ -67,10 +57,6 @@ button {
     min-height: 100vh;
 }
 
-/* =========================================
-   2. SIDEBAR
-========================================= */
-
 .sidebar {
     position: fixed;
     inset: 0 auto 0 0;
@@ -95,10 +81,6 @@ button {
         padding var(--transition),
         border var(--transition);
 }
-
-/* =========================================
-   3. IDENTITAS SIDOKSPI
-========================================= */
 
 .sidebar-brand-row {
     display: flex;
@@ -176,10 +158,6 @@ button {
     font-weight: 600;
 }
 
-/* =========================================
-   4. TOMBOL HAMBURGER
-========================================= */
-
 .sidebar-desktop-toggle,
 .sidebar-hamburger {
     display: inline-flex;
@@ -227,15 +205,9 @@ button {
     height: 20px;
 }
 
-/* Hamburger mobile tidak tampil di desktop */
-
 .sidebar-hamburger {
     display: none;
 }
-
-/* =========================================
-   5. NAVIGASI
-========================================= */
 
 .sidebar-navigation {
     display: flex;
@@ -279,10 +251,6 @@ body.sidebar-open .sidebar-navigation {
 
     list-style: none;
 }
-
-/* =========================================
-   6. MENU UTAMA DAN IKON
-========================================= */
 
 .nav-link,
 .nav-dropdown-toggle {
@@ -344,10 +312,6 @@ body.sidebar-open .sidebar-navigation {
     color: var(--blue-hover);
 }
 
-/* =========================================
-   7. DROPDOWN
-========================================= */
-
 .nav-dropdown {
     position: relative;
 }
@@ -378,10 +342,6 @@ body.sidebar-open .sidebar-navigation {
 .nav-dropdown[open] > .nav-dropdown-toggle .nav-chevron {
     transform: rotate(180deg);
 }
-
-/* =========================================
-   8. SUBMENU
-========================================= */
 
 .nav-sublist {
     display: grid;
@@ -444,10 +404,6 @@ body.sidebar-open .sidebar-navigation {
     transform: translateX(2px);
 }
 
-/* =========================================
-   9. STATUS SISTEM
-========================================= */
-
 .sidebar-bottom {
     margin-top: auto;
     padding-top: 18px;
@@ -495,10 +451,6 @@ body.sidebar-open .sidebar-navigation {
     color: #8a94a8;
 }
 
-/* =========================================
-   10. AREA UTAMA
-========================================= */
-
 .main-area {
     display: flex;
     flex: 1 1 auto;
@@ -515,14 +467,7 @@ body.sidebar-open .sidebar-navigation {
         margin-left var(--transition);
 }
 
-/* =========================================
-   11. SIDEBAR COLLAPSED DESKTOP
-   IKON MENU TETAP TERLIHAT
-========================================= */
-
 @media (min-width: 621px) {
-
-    /* Sidebar mode ikon */
     body.sidebar-collapsed .sidebar {
         position: fixed;
         top: 0;
@@ -550,7 +495,6 @@ body.sidebar-open .sidebar-navigation {
         z-index: 30;
     }
 
-    /* Baris logo dan hamburger */
     body.sidebar-collapsed .sidebar-brand-row {
         display: flex !important;
         align-items: center !important;
@@ -566,7 +510,6 @@ body.sidebar-open .sidebar-navigation {
         padding: 0 !important;
     }
 
-    /* Logo PDAM */
     body.sidebar-collapsed .sidebar-brand-row .brand {
         display: flex !important;
         align-items: center !important;
@@ -612,12 +555,10 @@ body.sidebar-open .sidebar-navigation {
         opacity: 1 !important;
     }
 
-    /* Tulisan merek disembunyikan */
     body.sidebar-collapsed .brand-text {
         display: none !important;
     }
 
-    /* Tombol hamburger */
     body.sidebar-collapsed .sidebar-desktop-toggle {
         display: inline-flex !important;
         align-items: center !important;
@@ -650,7 +591,6 @@ body.sidebar-open .sidebar-navigation {
         height: 21px !important;
     }
 
-    /* Navigasi tetap ditampilkan */
     body.sidebar-collapsed .sidebar-navigation {
         display: flex !important;
         flex: 1 0 auto !important;
@@ -667,12 +607,10 @@ body.sidebar-open .sidebar-navigation {
         overflow: visible !important;
     }
 
-    /* Sembunyikan judul kelompok */
     body.sidebar-collapsed .nav-label {
         display: none !important;
     }
 
-    /* Daftar menu */
     body.sidebar-collapsed .nav-list {
         display: grid !important;
         gap: 5px !important;
@@ -682,7 +620,6 @@ body.sidebar-open .sidebar-navigation {
         padding: 0 !important;
     }
 
-    /* Menu utama hanya ikon */
     body.sidebar-collapsed .nav-link,
     body.sidebar-collapsed .nav-dropdown-toggle {
         display: flex !important;
@@ -698,13 +635,11 @@ body.sidebar-open .sidebar-navigation {
         border-radius: 8px !important;
     }
 
-    /* Sembunyikan tulisan menu */
     body.sidebar-collapsed .nav-link > span,
     body.sidebar-collapsed .nav-dropdown-toggle > span {
         display: none !important;
     }
 
-    /* Ikon menu utama */
     body.sidebar-collapsed .nav-link > svg:first-child,
     body.sidebar-collapsed .nav-dropdown-toggle > svg:first-child {
         display: block !important;
@@ -716,12 +651,10 @@ body.sidebar-open .sidebar-navigation {
         flex: 0 0 22px !important;
     }
 
-    /* Sembunyikan panah dropdown */
     body.sidebar-collapsed .nav-chevron {
         display: none !important;
     }
 
-    /* Submenu ikon tetap ditampilkan */
     body.sidebar-collapsed .nav-dropdown > .nav-sublist {
         display: flex !important;
         flex-direction: column !important;
@@ -734,7 +667,6 @@ body.sidebar-open .sidebar-navigation {
         padding: 0 !important;
     }
 
-    /* Submenu ikon saja */
     body.sidebar-collapsed .nav-sublink {
         display: flex !important;
         align-items: center !important;
@@ -749,12 +681,10 @@ body.sidebar-open .sidebar-navigation {
         border-radius: 8px !important;
     }
 
-    /* Sembunyikan tulisan submenu */
     body.sidebar-collapsed .nav-sublink > span {
         display: none !important;
     }
 
-    /* Ikon submenu */
     body.sidebar-collapsed .nav-sublink > svg {
         display: block !important;
 
@@ -765,7 +695,6 @@ body.sidebar-open .sidebar-navigation {
         flex: 0 0 21px !important;
     }
 
-    /* Hover dan menu aktif */
     body.sidebar-collapsed .nav-link:hover,
     body.sidebar-collapsed .nav-sublink:hover,
     body.sidebar-collapsed .nav-dropdown-toggle:hover {
@@ -780,12 +709,10 @@ body.sidebar-open .sidebar-navigation {
         color: var(--blue-hover) !important;
     }
 
-    /* Status sistem disembunyikan */
     body.sidebar-collapsed .sidebar-bottom {
         display: none !important;
     }
 
-    /* Dashboard menggunakan sisa lebar layar */
     body.sidebar-collapsed .main-area {
         display: flex !important;
         flex: 1 1 auto !important;
@@ -800,7 +727,6 @@ body.sidebar-open .sidebar-navigation {
         margin-left: var(--sidebar-collapsed-width) !important;
     }
 
-    /* Konten halaman */
     body.sidebar-collapsed .page-content {
         display: block !important;
 
@@ -814,7 +740,6 @@ body.sidebar-open .sidebar-navigation {
         box-sizing: border-box;
     }
 
-    /* Dashboard admin */
     body.sidebar-collapsed .admin-dashboard {
         display: block !important;
 
@@ -859,10 +784,6 @@ body.sidebar-open .sidebar-navigation {
     }
 }
 
-/* =========================================
-   12. TOPBAR
-========================================= */
-
 .topbar {
     position: sticky;
     top: 0;
@@ -902,10 +823,6 @@ body.sidebar-open .sidebar-navigation {
     color: #0753c5;
     font-weight: 700;
 }
-
-/* =========================================
-   13. SEARCH
-========================================= */
 
 .search-form {
     display: flex;
@@ -954,10 +871,6 @@ body.sidebar-open .sidebar-navigation {
     flex: 1 1 auto;
 }
 
-/* =========================================
-   14. ICON BUTTON
-========================================= */
-
 .icon-button {
     position: relative;
 
@@ -1002,10 +915,6 @@ body.sidebar-open .sidebar-navigation {
     background: #e44b58;
 }
 
-/* =========================================
-   15. ROLE BADGE
-========================================= */
-
 .role-badge {
     padding: 6px 9px;
 
@@ -1019,10 +928,6 @@ body.sidebar-open .sidebar-navigation {
 
     white-space: nowrap;
 }
-
-/* =========================================
-   16. ACCOUNT
-========================================= */
 
 .account-switcher {
     position: relative;
@@ -1129,10 +1034,6 @@ body.sidebar-open .sidebar-navigation {
     transform: rotate(180deg);
 }
 
-/* =========================================
-   17. ACCOUNT DROPDOWN
-========================================= */
-
 .account-switch-dropdown {
     position: absolute;
     top: calc(100% + 9px);
@@ -1233,10 +1134,6 @@ body.sidebar-open .sidebar-navigation {
     color: #c32e2e;
 }
 
-/* =========================================
-   18. KONTEN HALAMAN
-========================================= */
-
 .page-content {
     display: block;
 
@@ -1248,10 +1145,6 @@ body.sidebar-open .sidebar-navigation {
 
     box-sizing: border-box;
 }
-
-/* =========================================
-   19. DASHBOARD ADMIN
-========================================= */
 
 body .admin-dashboard {
     width: 100%;
@@ -1319,12 +1212,7 @@ body .admin-dashboard .admin-donut-name {
     font-weight: 500;
 }
 
-/* =========================================
-   20. TABLET
-========================================= */
-
 @media (max-width: 1000px) and (min-width: 621px) {
-
     .sidebar {
         width: var(--sidebar-tablet-width);
     }
@@ -1367,12 +1255,7 @@ body .admin-dashboard .admin-donut-name {
     }
 }
 
-/* =========================================
-   21. LAYAR KECIL DESKTOP
-========================================= */
-
 @media (max-width: 850px) and (min-width: 621px) {
-
     body.sidebar-collapsed .page-content {
         padding-right: 18px !important;
         padding-left: 18px !important;
@@ -1387,23 +1270,13 @@ body .admin-dashboard .admin-donut-name {
     }
 }
 
-/* =========================================
-   22. RESPONSIVE BREADCRUMB
-========================================= */
-
 @media (max-width: 1200px) {
-
     .breadcrumb {
         display: none;
     }
 }
 
-/* =========================================
-   23. MOBILE
-========================================= */
-
 @media (max-width: 620px) {
-
     body {
         min-width: 320px;
     }
@@ -1440,21 +1313,15 @@ body .admin-dashboard .admin-donut-name {
         margin: 0 4px 12px;
     }
 
-    /* Tombol desktop disembunyikan */
-
     .sidebar-desktop-toggle {
         display: none !important;
     }
-
-    /* Tombol mobile ditampilkan */
 
     .sidebar-hamburger {
         display: inline-flex;
         position: static;
         flex: 0 0 36px;
     }
-
-    /* Navigasi tertutup secara default */
 
     .sidebar-navigation {
         display: none;
@@ -1463,8 +1330,6 @@ body .admin-dashboard .admin-donut-name {
     body.sidebar-open .sidebar-navigation {
         display: flex;
     }
-
-    /* Reset collapsed untuk mobile */
 
     body.sidebar-collapsed .sidebar {
         position: relative;
@@ -1508,8 +1373,6 @@ body .admin-dashboard .admin-donut-name {
         display: flex !important;
     }
 
-    /* Area utama mobile */
-
     .main-area {
         display: flex;
 
@@ -1518,8 +1381,6 @@ body .admin-dashboard .admin-donut-name {
 
         margin-left: 0;
     }
-
-    /* Topbar mobile */
 
     .topbar {
         min-height: 52px;
@@ -1545,8 +1406,6 @@ body .admin-dashboard .admin-donut-name {
         display: none;
     }
 
-    /* Account mobile */
-
     .account-switch-trigger {
         gap: 4px;
         padding: 3px;
@@ -1566,18 +1425,65 @@ body .admin-dashboard .admin-donut-name {
         width: 245px;
     }
 
-    /* Konten mobile */
-
     .page-content {
         width: 100%;
         padding: 16px 12px 24px;
     }
 }
 
-/* =========================================
-   24. PAGINATION
-========================================= */
-
 nav[role="navigation"] svg {
     display: none !important;
+}
+
+.sidebar-mobile-overlay {
+    display: none;
+}
+
+@media (max-width: 620px) {
+    .app-layout > .sidebar {
+        position: sticky;
+        top: 0;
+        z-index: 101;
+        padding: 10px 16px;
+    }
+
+    .sidebar-brand-row .brand {
+        margin: 0;
+    }
+
+    .sidebar-brand-row .sidebar-hamburger {
+        display: inline-flex;
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        flex: 0 0 44px;
+        touch-action: manipulation;
+    }
+
+    body.sidebar-open .sidebar-navigation {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        max-height: calc(100vh - 80px);
+        max-height: calc(100dvh - 80px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 8px 16px 20px;
+        background: #fff;
+        border-bottom: 1px solid #eef0f7;
+        box-shadow: 0 12px 24px rgba(20, 40, 70, 0.12);
+    }
+
+    body.sidebar-open .sidebar-mobile-overlay {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        background: rgba(23, 36, 59, 0.35);
+    }
+
+    body.sidebar-open {
+        overflow: hidden;
+    }
 }
