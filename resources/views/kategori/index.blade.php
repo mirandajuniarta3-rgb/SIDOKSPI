@@ -5,7 +5,7 @@
 @section('breadcrumb', 'Master Data / Kategori Dokumen')
 
 @push('styles')
-<link rel="stylesheet" href="{{ asset('css/kategori.css') }}?v=5">
+<link rel="stylesheet" href="{{ asset('css/kategori.css') }}?v=6">
 @include('partials.sidokspi-feedback')
 @endpush
 
@@ -561,5 +561,5 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('js/kategori.js') }}?v=5" defer></script>
+<script src="{{ asset('js/kategori.js') }}?v=6" defer></script>
 @endpush

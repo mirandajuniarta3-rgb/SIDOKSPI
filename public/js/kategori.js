@@ -172,9 +172,10 @@ function initKategori() {
 
         updateModalType(parentId, parentName);
 
+        document.body.appendChild(modal);
         modal.classList.add("show");
 
-        modal.querySelector('input[name="kode_kategori"]')?.focus();
+        modal.querySelector('input[name="kode_kategori"]')?.focus({ preventScroll: true });
     }
 
     function closeModal() {
