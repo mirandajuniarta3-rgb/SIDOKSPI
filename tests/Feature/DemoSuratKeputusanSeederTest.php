@@ -11,23 +11,19 @@ test('database seeder creates an idempotent SK register matching the sample desi
     seed(DatabaseSeeder::class);
 
     expect(SuratKeputusan::count())->toBe(432)
-        ->and(SuratKeputusan::where('status', 'final')->count())->toBe(398)
+        ->and(SuratKeputusan::where('status', 'aktif')->count())->toBe(398)
         ->and(SuratKeputusan::where('status', 'arsip')->count())->toBe(34);
 
     $admin = User::where('email', 'test@example.com')->firstOrFail();
     actingAs($admin)
-        ->get(route('sk.index'))
+        ->get(route('file-explorer.index', ['jenis' => 'sk', 'search' => '188.4/045/SK-DIR/2024']))
         ->assertOk()
-        ->assertSee('432')
-        ->assertSee('398')
-        ->assertSee('34')
         ->assertSee('188.4/045/SK-DIR/2024')
-        ->assertSee('188.4/088/SK-DIR/2022')
-        ->assertSee('188.4/004/SK-DIR/2021');
+        ->assertDontSee('188.4/088/SK-DIR/2022');
 
     seed(DatabaseSeeder::class);
 
     expect(SuratKeputusan::count())->toBe(432)
-        ->and(SuratKeputusan::where('status', 'final')->count())->toBe(398)
+        ->and(SuratKeputusan::where('status', 'aktif')->count())->toBe(398)
         ->and(SuratKeputusan::where('status', 'arsip')->count())->toBe(34);
 });

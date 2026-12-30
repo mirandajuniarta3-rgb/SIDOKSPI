@@ -5,11 +5,12 @@
 
     $dashboardRoute = match ($role) {
         'admin' => 'dashboard.admin',
-        'staf_spi' => 'dashboard.staf',
+        'staf_spi' => 'file-explorer.index',
         default => 'dashboard',
     };
 
     $isAdmin = $role === 'admin';
+    $canManage = $user->canManageFiles();
 
     $nama = $user->nama_lengkap
         ?? $user->name
@@ -103,6 +104,7 @@
 
             <ul class="nav-list">
 
+                @if($isAdmin)
                 <li>
                     <a
                         class="nav-link {{ request()->routeIs('dashboard', 'dashboard.admin', 'dashboard.staf', 'home') ? 'active' : '' }}"
@@ -118,6 +120,7 @@
                         <span>Dashboard</span>
                     </a>
                 </li>
+                @endif
 
                 <li>
                     <a
@@ -133,6 +136,7 @@
                     </a>
                 </li>
 
+                @if($canManage)
                 <li>
                     <details
                         class="nav-dropdown"
@@ -191,6 +195,7 @@
                         </ul>
                     </details>
                 </li>
+                @endif
 
             </ul>
 
@@ -199,7 +204,7 @@
 
             <ul class="nav-list">
 
-                @if ($isAdmin)
+                @if ($canManage)
                     <li>
                         <a
                             href="{{ route('kategori.index') }}"
@@ -237,6 +242,7 @@
 
                         <ul class="nav-sublist">
 
+                            @if($canManage)
                             <li>
                                 <a
                                     class="nav-sublink {{ request()->routeIs('dokumen.create') ? 'active' : '' }}"
@@ -251,6 +257,7 @@
                                     <span>Unggah Dokumen</span>
                                 </a>
                             </li>
+                            @endif
 
                             <li>
                                 <a
@@ -293,6 +300,7 @@
 
                         <ul class="nav-sublist">
 
+                            @if($canManage)
                             <li>
                                 <a
                                     class="nav-sublink {{ request()->routeIs('sk.create') ? 'active' : '' }}"
@@ -306,6 +314,7 @@
                                     <span>Unggah SK</span>
                                 </a>
                             </li>
+                            @endif
 
                             <li>
                                 <a
@@ -347,7 +356,7 @@
             </ul>
 
 
-            @if ($isAdmin)
+            @if ($user->canViewActivityLog())
                 <p class="nav-label">LAINNYA</p>
 
                 <ul class="nav-list">

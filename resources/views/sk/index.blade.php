@@ -135,6 +135,7 @@
                 Ekspor Data SK
             </button>
 
+            @if(auth()->user()?->canManageFiles())
             <a href="{{ route('sk.create') }}"
                 class="button primary">
                 <svg viewBox="0 0 24 24" fill="none"
@@ -143,6 +144,7 @@
                 </svg>
                 Unggah SK
             </a>
+            @endif
 
         </div>
     </section>
@@ -275,19 +277,14 @@
                 <select name="status" aria-label="Filter status">
                     <option value="">Semua Status</option>
 
-                    <option value="final"
-                        @selected($selectedStatus === 'final')>
+                    <option value="aktif"
+                        @selected($selectedStatus === 'aktif')>
                         Aktif
                     </option>
 
                     <option value="arsip"
                         @selected($selectedStatus === 'arsip')>
                         Arsip
-                    </option>
-
-                    <option value="draft"
-                        @selected($selectedStatus === 'draft')>
-                        Draf
                     </option>
                 </select>
             </label>
@@ -339,14 +336,13 @@
                                 ->implode('');
 
                             $statusLabel = [
-                                'final' => 'Aktif',
+                                'aktif' => 'Aktif',
                                 'arsip' => 'Arsip',
-                                'draft' => 'Draf',
                             ][$item->status] ?? ucfirst($item->status);
 
                             $statusClass = $item->status === 'arsip'
                                 ? 'archived'
-                                : ($item->status === 'draft' ? 'draft' : '');
+                                : '';
 
                             $isAdmin = auth()->user()->role === 'admin';
                         @endphp
@@ -385,102 +381,9 @@
 
                             {{-- STATUS SK --}}
                             <td>
-                                @if ($isAdmin)
-
-                                    <details class="status-menu">
-                                        <summary
-                                            class="status status-clickable {{ $statusClass }}"
-                                            title="Klik untuk mengubah status SK"
-                                            aria-label="Status {{ $statusLabel }}. Klik untuk mengubah status">
-
-                                            {{ $statusLabel }}
-
-                                        </summary>
-
-                                        <div class="status-options">
-
-                                            {{-- DRAF --}}
-                                            <form
-                                                method="POST"
-                                                action="{{ route('sk.updateStatus', $item->id) }}"
-                                                onsubmit="return confirm('Apakah Anda yakin ingin mengubah status SK ini menjadi Draf?')">
-
-                                                @csrf
-                                                @method('PATCH')
-
-                                                <input type="hidden" name="status" value="draft">
-
-                                                <button
-                                                    type="submit"
-                                                    class="status-option"
-                                                    @disabled($item->status === 'draft')>
-
-                                                    <span>Draf</span>
-
-                                                    @if ($item->status === 'draft')
-                                                        <small>Status saat ini</small>
-                                                    @endif
-                                                </button>
-                                            </form>
-
-                                            {{-- AKTIF --}}
-                                            <form
-                                                method="POST"
-                                                action="{{ route('sk.updateStatus', $item->id) }}"
-                                                onsubmit="return confirm('Apakah Anda yakin ingin mengubah status SK ini menjadi Aktif?')">
-
-                                                @csrf
-                                                @method('PATCH')
-
-                                                <input type="hidden" name="status" value="final">
-
-                                                <button
-                                                    type="submit"
-                                                    class="status-option"
-                                                    @disabled($item->status === 'final')>
-
-                                                    <span>Aktif</span>
-
-                                                    @if ($item->status === 'final')
-                                                        <small>Status saat ini</small>
-                                                    @endif
-                                                </button>
-                                            </form>
-
-                                            {{-- ARSIP --}}
-                                            <form
-                                                method="POST"
-                                                action="{{ route('sk.updateStatus', $item->id) }}"
-                                                onsubmit="return confirm('Apakah Anda yakin ingin mengubah status SK ini menjadi Arsip?')">
-
-                                                @csrf
-                                                @method('PATCH')
-
-                                                <input type="hidden" name="status" value="arsip">
-
-                                                <button
-                                                    type="submit"
-                                                    class="status-option"
-                                                    @disabled($item->status === 'arsip')>
-
-                                                    <span>Arsip</span>
-
-                                                    @if ($item->status === 'arsip')
-                                                        <small>Status saat ini</small>
-                                                    @endif
-                                                </button>
-                                            </form>
-
-                                        </div>
-                                    </details>
-
-                                @else
-
-                                    <span class="status {{ $statusClass }}">
+                                <span class="status {{ $statusClass }}">
                                         {{ $statusLabel }}
                                     </span>
-
-                                @endif
                             </td>
 
                             {{-- TIGA TOMBOL AKSI --}}
@@ -515,32 +418,7 @@
                                     </a>
 
                                     {{-- ARSIPKAN KHUSUS ADMIN --}}
-                                    @if ($isAdmin && $item->status !== 'arsip')
-
-                                        <form
-                                            action="{{ route('sk.simpanArsip', $item->id) }}"
-                                            method="POST"
-                                            style="display:inline"
-                                            onsubmit="return confirm('Apakah Anda yakin ingin mengarsipkan Surat Keputusan ini?')">
-
-                                            @csrf
-
-                                            <button
-                                                class="action-button"
-                                                type="submit"
-                                                aria-label="Arsipkan Surat Keputusan"
-                                                title="Arsipkan SK">
-
-                                                <svg viewBox="0 0 24 24" fill="none"
-                                                    stroke="currentColor" stroke-width="1.8">
-                                                    <path d="M4 7h16M7 4h10M6 7l1 14h10l1-14"/>
-                                                    <path d="M10 11v6m4-6v6"/>
-                                                </svg>
-                                            </button>
-
-                                        </form>
-
-                                    @endif
+                                    @include('partials.file-actions', ['prefix' => 'sk', 'fileId' => $item->id, 'fileStatus' => $item->status])
 
                                 </span>
                             </td>

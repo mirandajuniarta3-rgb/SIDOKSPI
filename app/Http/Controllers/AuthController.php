@@ -72,7 +72,7 @@ class AuthController extends Controller
         }
 
         if ($role === 'staf_spi') {
-            return redirect()->route('dashboard.staf');
+            return redirect()->route('file-explorer.index');
         }
 
         if ($role === 'auditee') {

@@ -19,7 +19,7 @@ class FileExplorerController extends Controller
             'kategori' => ['nullable', 'integer', 'exists:kategori_dokumen,id'],
             'subkategori' => ['nullable', 'integer', 'exists:kategori_dokumen,id'],
             'tahun' => ['nullable', 'integer', 'min:1900', 'max:9999'],
-            'status' => ['nullable', Rule::in(['draft', 'final'])],
+            'status' => ['nullable', Rule::in(['aktif'])],
             'sort' => ['nullable', Rule::in(['nomor', 'judul', 'jenis', 'tahun', 'status', 'tanggal', 'nama_file'])],
             'direction' => ['nullable', Rule::in(['asc', 'desc'])],
         ]);
@@ -55,6 +55,7 @@ class FileExplorerController extends Controller
                 id,
                 kategori_id,
                 nomor_dokumen as nomor,
+                deskripsi as keterangan,
                 judul,
                 nama_file,
                 tahun,
@@ -62,13 +63,14 @@ class FileExplorerController extends Controller
                 tanggal_dokumen as tanggal,
                 'dokumen' as jenis
             ")
-            ->whereIn('status', ['draft', 'final']);
+            ->where('status', 'aktif');
 
         $decisions = SuratKeputusan::query()
             ->selectRaw("
                 id,
                 kategori_id,
                 nomor_sk as nomor,
+                tentang as keterangan,
                 judul,
                 nama_file,
                 tahun,
@@ -76,7 +78,7 @@ class FileExplorerController extends Controller
                 tanggal_penetapan as tanggal,
                 'sk' as jenis
             ")
-            ->whereIn('status', ['draft', 'final']);
+            ->where('status', 'aktif');
 
         $union = $documents->toBase()->unionAll($decisions->toBase());
 
@@ -107,7 +109,8 @@ class FileExplorerController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->where('nomor', 'like', $search)
                     ->orWhere('judul', 'like', $search)
-                    ->orWhere('nama_file', 'like', $search);
+                    ->orWhere('nama_file', 'like', $search)
+                    ->orWhere('keterangan', 'like', $search);
             });
         }
 
@@ -117,7 +120,7 @@ class FileExplorerController extends Controller
         $showFolders = $child === null
             && ($parent === null || $parent->children->isNotEmpty());
 
-        $showFiles = !$showFolders || $isSearching;
+        $showFiles = !$showFolders || $isSearching || collect($filters)->only(['jenis', 'tahun', 'status'])->filter()->isNotEmpty();
 
         $files = $showFiles
             ? (clone $query)

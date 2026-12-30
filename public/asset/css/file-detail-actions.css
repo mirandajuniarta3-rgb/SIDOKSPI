@@ -1,0 +1,131 @@
+/* Detail reading area: give the PDF priority; retain complete metadata. */
+.unified-detail .ud-layout {
+    display:grid; grid-template-columns: minmax(0, 2.5fr) minmax(275px, 1fr);
+    gap: 15px; align-items: start;
+}
+.unified-detail .ud-side { min-width: 0; gap: 14px; }
+.unified-detail .ud-side .pengguna-panel-heading { padding: 14px 15px; }
+.unified-detail .ud-side .pengguna-panel-heading h3 { font-size: 14px; gap: 7px; }
+.unified-detail .ud-side .pengguna-panel-heading p { font-size: 11px; margin-top: 5px; }
+.unified-detail .ud-meta { padding: 12px 14px; gap: 7px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.unified-detail .ud-meta > div { min-width: 0; padding: 8px 9px; border-radius: 7px; }
+.unified-detail .ud-meta dt { font-size: 10px; line-height: 1.35; margin-bottom: 4px; }
+.unified-detail .ud-meta dd { font-size: 12px; line-height: 1.45; margin: 0; overflow-wrap: anywhere; }
+.unified-detail .ud-meta .ud-wide { grid-column: 1/-1; }
+.unified-detail .ud-audit { padding: 14px; overflow-wrap: anywhere; font-size: 12px; }
+.unified-detail .ud-audit code { white-space: normal; overflow-wrap: anywhere; }
+.sid-detail-preview { min-width:0; overflow: hidden; }
+.sid-detail-preview .sid-detail-preview-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; padding:15px; }
+.sid-detail-preview-title { min-width:0; }
+.sid-detail-preview-title p { overflow-wrap:anywhere; font-size:12px; }
+.sid-detail-preview-tools { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:7px; flex:none; }
+.sid-detail-preview-tools .ud-format { margin:0; }
+.sid-detail-fullscreen { display:inline-flex; align-items:center; gap:6px; padding:8px 10px; border:1px solid #c9daf6; border-radius:8px; background:#eef5ff; color:var(--blue,#2168d6); cursor:pointer; font:inherit; font-size:12px; font-weight:650; }
+.sid-detail-fullscreen:hover { border-color:var(--blue,#2168d6); }
+.sid-detail-preview .ud-frame { padding:9px; }
+.sid-detail-preview .ud-preview { display:block; width:100%; height: min(82vh, 980px); min-height:530px; max-height:none; border:0; }
+.sid-detail-preview:fullscreen,.sid-detail-preview.sid-detail-expanded { background:#fff; padding:0; margin:0; display:flex; flex-direction:column; width:100%; height:100%; max-width:none; max-height:none; border:0; border-radius:0; }
+.sid-detail-preview.sid-detail-expanded { position:fixed; inset:0; z-index:9999; }
+.sid-detail-fullscreen-active,.sid-detail-fullscreen-active body { overflow:hidden; }
+.sid-detail-preview:fullscreen .ud-frame,.sid-detail-preview.sid-detail-expanded .ud-frame { flex:1; min-height:0; padding:6px; display:flex; }
+.sid-detail-preview:fullscreen .ud-preview,.sid-detail-preview.sid-detail-expanded .ud-preview { min-height:0; height:100%; flex:1; }
+.sid-detail-preview:fullscreen .sid-detail-preview-heading,.sid-detail-preview.sid-detail-expanded .sid-detail-preview-heading { flex:none; }
+.unified-detail .ud-actions { display:flex; align-items:center; flex-wrap:wrap; justify-content:flex-end; gap:8px; }
+.sid-file-action-form { display:inline-flex; margin:0; }
+.sid-file-action.sid-file-action-labelled { width:auto; min-width:0; min-height:34px; padding:7px 10px; display:inline-flex; align-items:center; justify-content:center; gap:5px; white-space:nowrap; font:inherit; font-size:12px; font-weight:650; }
+.sid-file-action svg { width:16px; height:16px; flex:none; }
+.sid-file-action.sid-action-archive { background:#fff4db; border:1px solid #f1d69c; color:#98600d; }
+.sid-file-action.sid-action-delete { background:#fff0f0; border:1px solid #f1cecb; color:#b42318; }
+.sid-file-action.sid-action-archive:hover { background:#ffe9b7; }
+.sid-file-action.sid-action-delete:hover { background:#ffe0dc; }
+.sid-table-actions { display:flex; flex-wrap:nowrap; align-items:center; gap:6px; min-width:max-content; }
+.sid-table-actions .sid-file-action, .sid-archive-column .sid-file-action {
+    box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center;
+    flex:0 0 36px; width:36px; height:36px; min-width:36px; min-height:36px;
+    padding:0; border-radius:8px;
+}
+.explorer-page .sid-archive-column { border-left:1px solid #e2e8f1; text-align:center; min-width:68px; padding:8px 12px; }
+.unified-detail .sid-metadata-actions {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;
+    padding:12px 14px 15px; border-top:1px solid #e5e9f0; margin:0;
+}
+.unified-detail .sid-metadata-actions .sid-detail-download { grid-column:1/-1; width:100%; }
+.unified-detail .sid-metadata-actions .sid-file-action-form { width:100%; min-width:0; }
+.unified-detail .sid-metadata-actions .sid-file-action-labelled,
+.unified-detail .sid-metadata-actions .sid-detail-download {
+    box-sizing:border-box; display:flex; justify-content:center; align-items:center;
+    width:100%; min-width:0; min-height:39px; height:auto; padding:8px 10px;
+    white-space:normal; font-weight:650; font-size:12px; gap:6px; border-radius:8px;
+}
+.unified-detail .sid-metadata-actions .sid-file-locked { grid-column:1/-1; text-align:center; }
+.unified-detail .sid-metadata-actions:empty { display:none; }
+.sid-file-locked { color:#667085; font-size:12px; }
+a[data-sid-downloading="true"] { opacity:.65; cursor:wait; }
+.sid-flash-fallback { padding:12px; border:1px solid #dbe2ee; border-radius:9px; background:white; margin-bottom:12px; }
+.sid-flash-fallback[hidden] { display:none!important; }
+/* Shared confirmation/result popup. */
+.sid-action-dialog {
+    --sid-tone: #2168d6; --sid-tint:#eef5ff;
+    width:min(420px,calc(100vw - 30px)); box-sizing:border-box; border:1px solid #e4e8f0;
+    border-radius:17px; padding:25px; margin:auto; color:#25354d; background:#fff;
+    text-align:center; font:inherit; box-shadow:0 18px 55px #15284035;
+}
+.sid-action-dialog::backdrop { background:rgb(38 54 80 / 48%); }
+.sid-action-dialog[data-tone="success"] { --sid-tone:#168447; --sid-tint:#eaf8ef; }
+.sid-action-dialog[data-tone="warning"] { --sid-tone:#98600d; --sid-tint:#fff4db; }
+.sid-action-dialog[data-tone="error"] { --sid-tone:#b42318; --sid-tint:#fff0ef; }
+.sid-dialog-icon { margin:0 auto 15px; display:grid; place-items:center; width:64px; height:64px; border-radius:50%; color:var(--sid-tone); background:var(--sid-tint); }
+.sid-dialog-icon svg { width:31px; height:31px; }
+.sid-action-dialog h2 { margin:0 0 8px; font-size:20px; color:var(--sid-tone); font-weight:750; }
+.sid-dialog-file { padding:9px 10px; border-radius:8px; background:#f3f6fb; margin:10px 0; font-size:13px; font-weight:650; overflow-wrap:anywhere; }
+.sid-dialog-message { font-size:13px; line-height:1.7; color:#56637a; margin:8px 0 20px; overflow-wrap:anywhere; white-space:pre-line; }
+.sid-dialog-buttons { display:flex; justify-content:center; gap:9px; flex-wrap:wrap; }
+.sid-dialog-buttons button { min-width:105px; border:1px solid #dbe2ee; border-radius:8px; padding:10px 15px; background:white; color:#344054; cursor:pointer; font:inherit; font-size:13px; font-weight:650; }
+.sid-dialog-buttons .sid-dialog-primary { background:var(--sid-tone); border-color:var(--sid-tone); color:#fff; }
+.sid-dialog-buttons button:focus-visible { outline:2px solid var(--blue,#2168d6); outline-offset:2px; }
+@media(max-width: 900px) {
+    .unified-detail .ud-layout { grid-template-columns:minmax(0,1fr); }
+    .sid-detail-preview .ud-preview { height:70vh; min-height:350px; }
+    .unified-detail .ud-actions { justify-content:flex-start; }
+}
+@media(max-width: 480px) {
+    .sid-detail-preview .sid-detail-preview-heading { flex-wrap:wrap; }
+}
+
+/* A true modal lock while a write request is in flight. */
+.sid-mutation-overlay {
+    box-sizing:border-box; position:fixed; inset:0; margin:auto;
+    width:min(380px,calc(100vw - 36px)); max-width:100%; height:fit-content;
+    padding:28px 24px; border:1px solid #e0e7f1; border-radius:18px;
+    color:#25354d; background:#fff; text-align:center; font:inherit;
+    box-shadow:0 20px 64px #17294340; z-index:2147483646;
+}
+.sid-mutation-overlay:not([open]) { display:none; }
+.sid-mutation-overlay::backdrop { background:rgb(32 49 76 / 52%); backdrop-filter:blur(2px); }
+.sid-mutation-overlay.sid-mutation-fallback { display:block; box-shadow:0 0 0 100vmax rgb(32 49 76 / 52%),0 20px 64px #17294340; }
+.sid-mutation-spinner {
+    display:block; width:50px; height:50px; box-sizing:border-box; margin:0 auto 18px;
+    border:4px solid #e2edfc; border-top-color:var(--blue,#2168d6); border-radius:50%;
+    animation:sid-mutation-spin .8s linear infinite;
+}
+.sid-mutation-overlay h2 { margin:0 0 8px; font-size:19px; font-weight:750; }
+.sid-mutation-overlay p { margin:0; font-size:13px; line-height:1.65; color:#58677d; }
+html.sid-mutation-busy, html.sid-mutation-busy body { overflow:hidden; cursor:wait; }
+@keyframes sid-mutation-spin { to { transform:rotate(360deg); } }
+@media(prefers-reduced-motion:reduce) { .sid-mutation-spinner { animation-duration:2s; } }
+
+
+/* SIDOKSPI professional metadata v1 */
+.sid-meta-pro{min-width:0;overflow:hidden}.sid-meta-pro .smp-body{padding:20px;display:grid;gap:18px;color:#243247}.sid-meta-pro .smp-file{display:flex;align-items:center;gap:14px;padding:14px;background:#f7f9fc;border:1px solid #e5eaf1;border-radius:12px}.smp-file-icon{position:relative;display:grid;place-items:center;flex:0 0 54px;height:64px;border-radius:10px;background:#e8eef7;color:#475569}.smp-file-icon span{position:absolute;bottom:9px;font-size:9px;font-weight:800;background:currentColor;line-height:1}.smp-file-icon span{background:transparent}.smp-pdf{color:#c62828;background:#fce8e8}.smp-doc,.smp-docx{color:#2059b5;background:#e5edff}.smp-xls,.smp-xlsx{color:#167348;background:#e3f4e9}.smp-file-info{min-width:0;display:grid;gap:5px}.smp-file-info strong,.smp-grid dd{overflow-wrap:anywhere}.smp-file-info small,.smp-person small{display:block;color:#64748b;font-size:12px}.smp-status{justify-self:start;border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700}.smp-active{background:#dcfce7;color:#166534}.smp-archive{background:#fef3c7;color:#92400e}.smp-group{border-top:1px solid #e5eaf1;padding-top:15px}.smp-group h4{font-size:13px;margin:0 0 12px;font-weight:750;color:#334155}.smp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 16px;margin:0}.smp-grid:empty{display:none}.smp-grid dt{font-size:11px;color:#64748b;margin:0 0 4px}.smp-grid dd{font-size:13px;font-weight:550;margin:0;line-height:1.5}.smp-wide{grid-column:1/-1}.smp-path{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px;background:#eff5ff;border-radius:8px;color:#245cb2;font-size:13px;font-weight:600;margin-bottom:12px;overflow-wrap:anywhere}.smp-person{display:flex;align-items:center;gap:10px;font-size:13px}.smp-avatar{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#e8effc;color:#245cb2;font-weight:700}.smp-history{margin-top:14px}.smp-description{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}.smp-technical{border:1px solid #e5eaf1;border-radius:9px;padding:12px}.smp-technical summary{cursor:pointer;font-size:13px;font-weight:650}.smp-technical[open] summary{margin-bottom:14px}.smp-technical summary:focus-visible{outline:2px solid #2563eb;outline-offset:3px}@media(max-width:480px){.sid-meta-pro .smp-body{padding:14px}.smp-grid{gap:12px}.smp-history{grid-template-columns:1fr}}
+
+/* SIDOKSPI metadata vertical v2 */
+.sid-meta-pro .smp-identity{grid-template-columns:minmax(0,1fr);gap:12px}
+.sid-meta-pro .smp-identity>div{min-width:0}
+.sid-meta-pro .smp-file-icon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.sid-meta-pro .smp-file-icon svg{display:block;width:27px;height:32px;flex:none}
+.sid-meta-pro .smp-file-icon span{position:static;display:block;background:transparent;font-size:9px;line-height:1.2;font-weight:800;letter-spacing:.3px}
+/* Detail actions only: leave explorer icon buttons untouched. */
+.unified-detail .sid-metadata-actions{grid-template-columns:minmax(0,1fr);gap:9px}
+.unified-detail .sid-metadata-actions .sid-file-action-form{display:block;margin:0}
+.unified-detail .sid-metadata-actions .sid-file-action-labelled,.unified-detail .sid-metadata-actions .sid-detail-download{width:100%;min-height:42px;justify-content:center;box-sizing:border-box}
+.unified-detail .sid-metadata-actions .sid-action-delete{margin-top:4px}

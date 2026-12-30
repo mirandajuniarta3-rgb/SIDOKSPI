@@ -29,7 +29,7 @@ test('administrators can view document details and preview and download an activ
         'tanggal_dokumen' => '2026-11-25',
         'tahun' => 2026,
         'tingkat_kerahasiaan' => 'terbatas',
-        'status' => 'final',
+        'status' => 'aktif',
         'nama_file' => 'laporan.pdf',
         'path_file' => 'dokumen/2026/laporan.pdf',
         'ukuran_kb' => 1,
@@ -39,8 +39,8 @@ test('administrators can view document details and preview and download an activ
         ->get(route('dokumen.show', $dokumen))
         ->assertOk()
         ->assertSee('<aside class="sidebar"', false)
-        ->assertSee('Informasi &amp; Metadata Dokumen', false)
-        ->assertSee('Integritas Dokumen &amp; Jejak Audit', false)
+        ->assertSee('Informasi Berkas', false)
+        ->assertSee('Integritas &amp; Audit', false)
         ->assertSee(route('dokumen.preview', $dokumen), false);
 
     $preview = actingAs($admin)

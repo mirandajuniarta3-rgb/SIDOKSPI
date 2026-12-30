@@ -20,6 +20,7 @@
             <p>Telusuri dokumen dan surat keputusan dalam penyimpanan SIDOKSPI.</p>
         </div>
 
+        @if(auth()->user()?->canManageFiles())
         <details class="explorer-upload">
             <summary class="pengguna-btn pengguna-btn-primary">+ Unggah File</summary>
             <div class="explorer-upload-menu">
@@ -27,12 +28,13 @@
                 <a href="{{ route('sk.create') }}">Unggah SK</a>
             </div>
         </details>
+        @endif
     </header>
 
     <section class="pengguna-panel">
 
         <div class="pengguna-panel-heading">
-            <h3>Penyimpanan Berkas</h3>
+            <h3>Penyimpanan Berkas Aktif</h3>
 
             <div class="explorer-breadcrumb">
                 <a class="explorer-all-files-btn"
@@ -120,14 +122,7 @@
                 @endforeach
             </select>
 
-            <select name="status" aria-label="Status">
-                <option value="">Semua Status</option>
-                @foreach(['draft' => 'Draft', 'final' => 'Final'] as $key => $label)
-                    <option value="{{ $key }}" @selected(request('status') === $key)>
-                        {{ $label }}
-                    </option>
-                @endforeach
-            </select>
+            <input type="hidden" name="status" value="aktif">
 
             <input type="hidden" name="sort" value="{{ $sort }}">
             <input type="hidden" name="direction" value="{{ $direction }}">
@@ -218,6 +213,9 @@
 
                                 <th>Kategori / Subkategori</th>
                                 <th>Aksi</th>
+                                @if(auth()->user()?->canManageFiles())
+                                    <th class="sid-archive-column">Arsip</th>
+                                @endif
                             </tr>
                         </thead>
 
@@ -249,7 +247,7 @@
                                     <td>{{ $file->tahun }}</td>
 
                                     <td>
-                                        <span class="pengguna-status {{ $file->status === 'final' ? 'status-aktif' : 'status-nonaktif' }}">
+                                        <span class="pengguna-status {{ $file->status === 'aktif' ? 'status-aktif' : 'status-nonaktif' }}">
                                             {{ ucfirst($file->status) }}
                                         </span>
                                     </td>
@@ -265,8 +263,8 @@
                                     </td>
 
                                     <td>
-                                        <div class="pengguna-actions">
-                                            <a class="pengguna-action action-edit"
+                                        <div class="pengguna-actions sid-table-actions">
+                                            <a class="pengguna-action action-edit sid-file-action"
                                                href="{{ route($prefix . '.show', $file->id) }}"
                                                title="Detail" aria-label="Detail">
                                                 <svg viewBox="0 0 24 24" fill="none"
@@ -276,16 +274,9 @@
                                                 </svg>
                                             </a>
 
-                                            <a class="pengguna-action action-edit"
-                                               href="{{ route($prefix . '.edit', $file->id) }}"
-                                               title="Edit" aria-label="Edit">
-                                                <svg viewBox="0 0 24 24" fill="none"
-                                                     stroke="currentColor" stroke-width="1.7">
-                                                    <path d="m4 16-1 5 5-1L20 8l-4-4zM14 6l4 4"/>
-                                                </svg>
-                                            </a>
 
-                                            <a class="pengguna-action action-edit"
+
+                                            <a class="pengguna-action action-edit sid-file-action"
                                                href="{{ route($prefix . '.download', $file->id) }}"
                                                title="Unduh" aria-label="Unduh">
                                                 <svg viewBox="0 0 24 24" fill="none"
@@ -293,12 +284,18 @@
                                                     <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>
                                                 </svg>
                                             </a>
+                                            @include('partials.file-actions', ['fileId' => $file->id, 'fileStatus' => $file->status, 'actionGroup' => 'regular', 'showLabels' => false, 'fileLabel' => $file->judul])
                                         </div>
                                     </td>
+                                    @if(auth()->user()?->canManageFiles())
+                                        <td class="sid-archive-column">
+                                            @include('partials.file-actions', ['fileId' => $file->id, 'fileStatus' => $file->status, 'actionGroup' => 'archive', 'showLabels' => false, 'fileLabel' => $file->judul])
+                                        </td>
+                                    @endif
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="8" class="pengguna-empty">
+                                    <td colspan="{{ auth()->user()?->canManageFiles() ? 9 : 8 }}" class="pengguna-empty">
                                         Tidak ada berkas yang ditemukan.
                                     </td>
                                 </tr>

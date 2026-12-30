@@ -42,23 +42,15 @@
 
         <div class="stat-card stat-green">
             <div class="stat-top">
-                <span class="stat-label">SK Final</span>
+                <span class="stat-label">SK Aktif</span>
                 <span class="stat-icon">
                     <i class="bi bi-check-circle"></i>
                 </span>
             </div>
-            <div class="stat-number">{{ $skFinal }}</div>
+            <div class="stat-number">{{ $skAktif }}</div>
         </div>
 
-        <div class="stat-card stat-orange">
-            <div class="stat-top">
-                <span class="stat-label">SK Draft</span>
-                <span class="stat-icon">
-                    <i class="bi bi-pencil-square"></i>
-                </span>
-            </div>
-            <div class="stat-number">{{ $skDraft }}</div>
-        </div>
+
 
         <div class="stat-card stat-gray">
             <div class="stat-top">
@@ -137,17 +129,10 @@
                             <option value="">Semua Status</option>
 
                             <option
-                                value="final"
-                                {{ $selectedStatus === 'final' ? 'selected' : '' }}
+                                value="aktif"
+                                {{ $selectedStatus === 'aktif' ? 'selected' : '' }}
                             >
-                                Final
-                            </option>
-
-                            <option
-                                value="draft"
-                                {{ $selectedStatus === 'draft' ? 'selected' : '' }}
-                            >
-                                Draft
+                                Aktif
                             </option>
 
                             <option
@@ -226,13 +211,9 @@
                             </td>
 
                             <td>
-                                @if ($item->status === 'final')
+                                @if ($item->status === 'aktif')
                                     <span class="status-badge status-final">
-                                        Final
-                                    </span>
-                                @elseif ($item->status === 'draft')
-                                    <span class="status-badge status-draft">
-                                        Draft
+                                        Aktif
                                     </span>
                                 @elseif ($item->status === 'arsip')
                                     <span class="status-badge status-arsip">

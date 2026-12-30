@@ -82,7 +82,7 @@
             </strong>
 
             <div class="admin-stat-foot">
-                <strong>Seluruh data</strong>
+                <strong>{{ number_format($dokumenAktif, 0, ',', '.') }} Aktif</strong>
                 <span>dokumen terdaftar</span>
             </div>
         </article>
@@ -135,7 +135,7 @@
 
         <article class="admin-stat-card">
             <div class="admin-stat-top">
-                <span class="admin-stat-label">Diarsipkan</span>
+                <span class="admin-stat-label">Berkas Diarsipkan</span>
 
                 <span class="admin-stat-icon purple">
                     <svg viewBox="0 0 24 24" fill="none"
@@ -147,12 +147,12 @@
             </div>
 
             <strong class="admin-stat-value">
-                {{ number_format($dokumenDiarsipkan, 0, ',', '.') }}
+                {{ number_format($dokumenDiarsipkan + $skArsip, 0, ',', '.') }}
             </strong>
 
             <div class="admin-stat-foot">
                 <strong>Status arsip</strong>
-                <span>dokumen tersimpan</span>
+                <span>dokumen dan SK</span>
             </div>
         </article>
 

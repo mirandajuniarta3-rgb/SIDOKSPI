@@ -34,7 +34,7 @@
 
             <p class="archive-description">
                 Koleksi dokumen audit internal, laporan kepatuhan, dan berkas pengawasan
-                yang telah berstatus arsip. Cari, tinjau, unduh, atau aktifkan kembali
+                yang telah berstatus arsip. Cari, tinjau, dan unduh
                 dokumen sesuai kewenangan.
             </p>
         </div>
@@ -428,30 +428,7 @@
 
 
 
-                                    <form
-                                        method="POST"
-                                        action="{{ route('dokumen.restore', $item) }}"
-                                        onsubmit="return confirm('Apakah Anda yakin ingin mengaktifkan kembali dokumen ini?')"
-                                    >
-
-                                        @csrf
-
-                                        <button
-                                            class="archive-restore-button"
-                                            type="submit"
-                                            aria-label="Aktifkan kembali {{ $item->judul }}"
-                                        >
-
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                                                <path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/>
-                                                <path d="M3 3v5h5m4-1v5l3 2"/>
-                                            </svg>
-
-                                            Aktifkan
-
-                                        </button>
-
-                                    </form>
+                                    <span title="Arsip terkunci">Terkunci</span>
 
                                 </div>
 
@@ -532,13 +509,11 @@
         <span>
 
             <strong>
-                Ketentuan Tata Kelola & Pengaktifan Kembali Arsip
+                Ketentuan Tata Kelola Arsip
             </strong>
 
             <span>
-                Dokumen yang diaktifkan kembali akan berubah ke status Dokumen Aktif
-                dan tercatat pada Log Aktivitas. Masa retensi yang ditampilkan
-                mengikuti data yang tercatat pada dokumen.
+                Dokumen arsip tetap tersimpan sebagai riwayat. Tidak dapat diedit, dihapus, atau diaktifkan kembali melalui aplikasi.
             </span>
 
         </span>

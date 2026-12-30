@@ -75,9 +75,9 @@ test('administrators can view the document upload form', function () {
     actingAs($admin)
         ->get(route('dokumen.create'))
         ->assertOk()
-        ->assertSee('Unggah Dokumen Pengawasan')
-        ->assertSee('Metadata &amp; Identitas Dokumen', false)
-        ->assertSee('Berkas Lampiran Dokumen')
+        ->assertSee('Unggah Dokumen')
+        ->assertSee('Metadata &amp; Identitas', false)
+        ->assertSee('Berkas Lampiran')
         ->assertSee('Simpan Dokumen')
         ->assertDontSee('Tingkat Kerahasiaan Berkas');
 });
@@ -117,7 +117,7 @@ test('administrators can upload a supported document to google drive', function 
 
     expect($dokumen->uploader_id)->toBe($admin->id)
         ->and($dokumen->kategori_id)->toBe($category->id)
-        ->and($dokumen->status)->toBe('draft')
+        ->and($dokumen->status)->toBe('aktif')
         ->and($dokumen->tingkat_kerahasiaan)->toBe('terbatas')
         ->and($dokumen->nama_file)->toBe('laporan.pdf')
         ->and($dokumen->storage_provider)->toBe(
@@ -167,7 +167,7 @@ test('spi staff can upload documents to google drive', function () {
         'uploader_id' => $staff->id,
         'kategori_id' => $category->id,
         'storage_provider' => Dokumen::STORAGE_GOOGLE_DRIVE,
-        'status' => 'draft',
+        'status' => 'aktif',
     ]);
 });
 
@@ -318,7 +318,10 @@ test('upload form only provides categories that can receive documents', function
             $child,
             $standalone
         ) {
-            return $categories->pluck('id')->sort()->values()->all()
+            return $categories
+                ->flatMap(fn ($category) => collect([$category])->concat($category->children))
+                ->filter(fn ($category) => $category->canReceiveDocuments())
+                ->pluck('id')->sort()->values()->all()
                 === collect([
                     $child->id,
                     $standalone->id,

@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\SuratKeputusan;
+use App\Models\KategoriDokumen;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
@@ -57,7 +58,7 @@ class DemoSuratKeputusanSeeder extends Seeder
                 $about,
                 $date,
                 $uploader,
-                'final',
+                'aktif',
                 $size,
                 $uploaderIds
             );
@@ -109,7 +110,7 @@ class DemoSuratKeputusanSeeder extends Seeder
                 $topics[($sequence - 7) % count($topics)],
                 $date,
                 $uploader,
-                'final',
+                'aktif',
                 500 + (($sequence * 43) % 4000),
                 $uploaderIds
             );
@@ -146,9 +147,15 @@ class DemoSuratKeputusanSeeder extends Seeder
         $sequence = abs(crc32($number)) % 100000;
         $filename = sprintf('SK-%05d.pdf', $sequence);
 
+        $category = KategoriDokumen::query()->where('status', 'aktif')->whereDoesntHave('children')->orderBy('id')->first();
+        if (!$category) {
+            throw new \RuntimeException('Demo SK requires an active leaf category.');
+        }
+
         SuratKeputusan::firstOrCreate(
             ['nomor_sk' => $number],
             [
+                'kategori_id' => $category->id,
                 'uploader_id' => $uploaderIds[$uploader],
                 'judul' => $title,
                 'tentang' => $about,
@@ -158,6 +165,7 @@ class DemoSuratKeputusanSeeder extends Seeder
                 'path_file' => 'sk/demo/'.$filename,
                 'ukuran_kb' => $size,
                 'status' => $status,
+                'archived_at' => $status === 'arsip' ? $date : null,
                 'created_at' => $date,
                 'updated_at' => $date,
             ]

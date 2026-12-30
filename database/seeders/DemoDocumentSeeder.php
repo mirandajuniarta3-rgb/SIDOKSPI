@@ -59,16 +59,16 @@ class DemoDocumentSeeder extends Seeder
         }
 
         $examples = [
-            ['DOK/SPI/2024/11-042', 'LHA Operasional Izin Perdagangan Air Bersih', 'LHA', '2024-11-10 16:45:00', 'budi.prasetyo@example.test', 'final', 'LHA-Izin-Perdagangan.pdf', 4300],
-            ['DOK/SPI/2024/11-039', 'Nota Audit Kepatuhan Pengadaan Barang dan Jasa', 'NOTA', '2024-11-08 10:20:00', 'siti.aminah@example.test', 'final', 'Nota-Audit-Pengadaan.pdf', 1800],
-            ['DOK/SPI/2024/10-112', 'KKP Evaluasi Efisiensi Distribusi Air', 'KKP', '2024-11-05 13:15:00', 'hendra.setiawan@example.test', 'final', 'KKP-Efisiensi-Distribusi.xlsx', 3700],
+            ['DOK/SPI/2024/11-042', 'LHA Operasional Izin Perdagangan Air Bersih', 'LHA', '2024-11-10 16:45:00', 'budi.prasetyo@example.test', 'aktif', 'LHA-Izin-Perdagangan.pdf', 4300],
+            ['DOK/SPI/2024/11-039', 'Nota Audit Kepatuhan Pengadaan Barang dan Jasa', 'NOTA', '2024-11-08 10:20:00', 'siti.aminah@example.test', 'aktif', 'Nota-Audit-Pengadaan.pdf', 1800],
+            ['DOK/SPI/2024/10-112', 'KKP Evaluasi Efisiensi Distribusi Air', 'KKP', '2024-11-05 13:15:00', 'hendra.setiawan@example.test', 'aktif', 'KKP-Efisiensi-Distribusi.xlsx', 3700],
             ['DOK/SPI/2024/10-098', 'Laporan Hasil Tindak Lanjut Temuan Audit', 'TL', '2024-11-01 09:00:00', 'budi.prasetyo@example.test', 'arsip', 'Laporan-Tindak-Lanjut.pdf', 5500],
-            ['DOK/SPI/2024/10-076', 'Verifikasi Fisik Meteran Induk Wilayah Utara', 'PEM', '2024-10-28 15:10:00', 'rian.hidayat@example.test', 'final', 'Verifikasi-Meteran.pdf', 3400],
-            ['DOK/SPI/2024/10-062', 'Audit Kepatuhan SOP Layanan Pelanggan', 'LHA', '2024-10-24 11:25:00', 'dewi.kartika@example.test', 'final', 'Audit-SOP-Layanan.pdf', 2400],
-            ['DOK/SPI/2024/10-045', 'Laporan Audit Khusus Billing dan Penagihan', 'LHA', '2024-10-19 08:40:00', 'budi.prasetyo@example.test', 'final', 'Audit-Billing.pdf', 5900],
+            ['DOK/SPI/2024/10-076', 'Verifikasi Fisik Meteran Induk Wilayah Utara', 'PEM', '2024-10-28 15:10:00', 'rian.hidayat@example.test', 'aktif', 'Verifikasi-Meteran.pdf', 3400],
+            ['DOK/SPI/2024/10-062', 'Audit Kepatuhan SOP Layanan Pelanggan', 'LHA', '2024-10-24 11:25:00', 'dewi.kartika@example.test', 'aktif', 'Audit-SOP-Layanan.pdf', 2400],
+            ['DOK/SPI/2024/10-045', 'Laporan Audit Khusus Billing dan Penagihan', 'LHA', '2024-10-19 08:40:00', 'budi.prasetyo@example.test', 'aktif', 'Audit-Billing.pdf', 5900],
             ['DOK/SPI/2024/10-022', 'KKP Review Pajak Air Permukaan', 'KKP', '2024-10-12 14:30:00', 'siti.aminah@example.test', 'arsip', 'KKP-Pajak-Air.xlsx', 3700],
-            ['DOK/SPI/2024/09-094', 'Audit Keselamatan Kerja dan K3', 'PEM', '2024-09-29 10:05:00', 'rian.hidayat@example.test', 'final', 'Audit-Keselamatan-Kerja.pdf', 4000],
-            ['DOK/SPI/2024/09-081', 'Nota Rekomendasi SPI atas Pengendalian Internal', 'NOTA', '2024-09-15 09:35:00', 'dewi.kartika@example.test', 'final', 'Nota-Rekomendasi-SPI.pdf', 1200],
+            ['DOK/SPI/2024/09-094', 'Audit Keselamatan Kerja dan K3', 'PEM', '2024-09-29 10:05:00', 'rian.hidayat@example.test', 'aktif', 'Audit-Keselamatan-Kerja.pdf', 4000],
+            ['DOK/SPI/2024/09-081', 'Nota Rekomendasi SPI atas Pengendalian Internal', 'NOTA', '2024-09-15 09:35:00', 'dewi.kartika@example.test', 'aktif', 'Nota-Rekomendasi-SPI.pdf', 1200],
         ];
 
         foreach ($examples as [$number, $title, $category, $createdAt, $uploader, $status, $filename, $size]) {
@@ -107,7 +107,7 @@ class DemoDocumentSeeder extends Seeder
                 $category,
                 $date,
                 $uploaders[($sequence - 11) % count($uploaders)],
-                $sequence <= 30 ? 'arsip' : 'final',
+                $sequence <= 30 ? 'arsip' : 'aktif',
                 $filename,
                 1000 + ($sequence * 37) % 5000,
                 $categoryIds,

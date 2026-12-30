@@ -31,7 +31,7 @@
 
             <p>
                 {{ $editing
-                    ? 'Perbarui metadata berkas yang tersimpan.'
+                    ? 'Perbarui metadata atau ganti lampiran berkas.'
                     : 'Tambahkan berkas ke penyimpanan privat SIDOKSPI.' }}
             </p>
         </div>
@@ -200,23 +200,10 @@
 
                 </div>
 
-                @if($isSk && !$editing)
-
-                    <div class="uf-field">
-                        <label for="status">Status *</label>
-
-                        <select id="status" name="status" required>
-                            <option value="final" @selected(old('status', 'final') === 'final')>
-                                Final
-                            </option>
-
-                            <option value="draft" @selected(old('status') === 'draft')>
-                                Draft
-                            </option>
-                        </select>
-                    </div>
-
-                @endif
+                <div class="uf-field">
+                    <label>Status</label>
+                    <input value="Aktif" readonly>
+                </div>
 
                 <div class="uf-field">
                     <label for="description">
@@ -273,10 +260,10 @@
                         </div>
 
                         <p class="uf-muted">
-                            Lampiran dan kategori tidak diubah pada form edit ini.
+                            Kategori tetap. Jika tidak memilih file baru, lampiran sebelumnya dipertahankan.
                         </p>
 
-                    @else
+                    @endif
 
                         <div id="file-dropzone" class="uf-drop">
 
@@ -285,9 +272,9 @@
                                 <path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/>
                             </svg>
 
-                            <strong>Tarik &amp; lepas berkas di sini</strong>
+                            <strong>{{ $editing ? "Ganti dengan berkas baru (opsional)" : "Upload File" }}</strong>
 
-                            <label for="document-file">Pilih berkas</label>
+                            <label for="document-file">Pilih file dari perangkat</label>
 
                             <input
                                 id="document-file"
@@ -295,7 +282,7 @@
                                 name="file"
                                 accept="{{ $isSk ? '.pdf' : '.pdf,.docx,.xlsx' }}"
                                 data-max-size="{{ $isSk ? 10 : 20 }}"
-                                required
+                                @required(!$editing)
                             >
 
                             {{-- SCAN BERKAS: DOKUMEN DAN SK --}}
@@ -305,7 +292,7 @@
                                     <strong>Atau pindai dokumen</strong>
 
                                     <small>
-                                        Pindai dokumen menggunakan kamera dan gabungkan
+                                        Pindai dari printer/scanner yang terhubung dan gabungkan
                                         hasilnya menjadi PDF.
                                     </small>
                                 </div>
@@ -363,8 +350,6 @@
                             </button>
 
                         </div>
-
-                    @endif
 
                 </section>
 

@@ -40,12 +40,14 @@
             Ekspor Data
         </a>
 
+        @if(auth()->user()?->canManageFiles())
         <a class="button primary" href="{{ route('dokumen.create') }}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/>
             </svg>
             Unggah Dokumen
         </a>
+        @endif
     </div>
 </section>
 
@@ -180,8 +182,7 @@
         <label class="filter-control">
             <select name="status" aria-label="Filter status">
                 <option value="">Semua Status</option>
-                <option value="final" @selected($selectedStatus === 'final')>Aktif</option>
-                <option value="draft" @selected($selectedStatus === 'draft')>Draf</option>
+                <option value="aktif" @selected($selectedStatus === 'aktif')>Aktif</option>
                 <option value="arsip" @selected($selectedStatus === 'arsip')>Arsip</option>
             </select>
         </label>
@@ -226,13 +227,11 @@
 
                         $statusClass = match ($item->status) {
                             'arsip' => 'archived',
-                            'draft' => 'draft',
                             default => '',
                         };
 
                         $statusLabel = match ($item->status) {
-                            'final' => 'Aktif',
-                            'draft' => 'Draf',
+                            'aktif' => 'Aktif',
                             'arsip' => 'Arsip',
                             default => ucfirst($item->status),
                         };
@@ -283,85 +282,9 @@
                         </td>
 
                         <td>
-                            @if ($isAdmin)
-                                <details class="status-menu">
-                                    <summary
-                                        class="status status-clickable {{ $statusClass }}"
-                                        title="Klik untuk mengubah status dokumen"
-                                        aria-label="Status {{ $statusLabel }}. Klik untuk mengubah status."
-                                    >
-                                        {{ $statusLabel }}
-                                    </summary>
-
-                                    <div class="status-menu-list">
-                                        <span class="status-menu-hint">Ubah status dokumen</span>
-
-                                        <form
-                                            action="{{ route('dokumen.updateStatus', $item->id) }}"
-                                            method="POST"
-                                            onsubmit="return confirm('Apakah Anda yakin ingin mengubah status dokumen ini menjadi Draf?');"
-                                        >
-                                            @csrf
-                                            @method('PATCH')
-
-                                            <button
-                                                type="submit"
-                                                name="status"
-                                                value="draft"
-                                                class="status-menu-option {{ $item->status === 'draft' ? 'current' : '' }}"
-                                                {{ $item->status === 'draft' ? 'disabled' : '' }}
-                                            >
-                                                Draf
-                                                @if ($item->status === 'draft') ✓ @endif
-                                            </button>
-                                        </form>
-
-                                        <form
-                                            action="{{ route('dokumen.updateStatus', $item->id) }}"
-                                            method="POST"
-                                            onsubmit="return confirm('Apakah Anda yakin ingin mengubah status dokumen ini menjadi Aktif?');"
-                                        >
-                                            @csrf
-                                            @method('PATCH')
-
-                                            <button
-                                                type="submit"
-                                                name="status"
-                                                value="final"
-                                                class="status-menu-option {{ $item->status === 'final' ? 'current' : '' }}"
-                                                {{ $item->status === 'final' ? 'disabled' : '' }}
-                                            >
-                                                Aktif
-                                                @if ($item->status === 'final') ✓ @endif
-                                            </button>
-                                        </form>
-
-                                        <form
-                                            action="{{ route('dokumen.updateStatus', $item->id) }}"
-                                            method="POST"
-                                            onsubmit="return confirm('Apakah Anda yakin ingin mengubah status dokumen ini menjadi Arsip?');"
-                                        >
-                                            @csrf
-                                            @method('PATCH')
-
-                                            <button
-                                                type="submit"
-                                                name="status"
-                                                value="arsip"
-                                                class="status-menu-option {{ $item->status === 'arsip' ? 'current' : '' }}"
-                                                {{ $item->status === 'arsip' ? 'disabled' : '' }}
-                                            >
-                                                Arsip
-                                                @if ($item->status === 'arsip') ✓ @endif
-                                            </button>
-                                        </form>
-                                    </div>
-                                </details>
-                            @else
-                                <span class="status {{ $statusClass }}">
+                            <span class="status {{ $statusClass }}">
                                     {{ $statusLabel }}
                                 </span>
-                            @endif
                         </td>
 
                         <td>
@@ -389,52 +312,7 @@
                                     </svg>
                                 </a>
 
-                                @if ($isAdmin && $item->status !== 'arsip')
-                                    <form
-                                        action="{{ route('dokumen.archive', $item->id) }}"
-                                        method="POST"
-                                        onsubmit="return confirm('Apakah Anda yakin ingin mengarsipkan dokumen ini?');"
-                                    >
-                                        @csrf
-
-                                        <button
-                                            class="action-button archive-button"
-                                            type="submit"
-                                            aria-label="Arsipkan dokumen"
-                                            title="Arsipkan dokumen"
-                                        >
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                                                <path d="M3 5h18v4H3z"/>
-                                                <path d="M5 9v11h14V9"/>
-                                                <path d="M9 13h6"/>
-                                                <path d="M9 16h6"/>
-                                            </svg>
-                                        </button>
-                                    </form>
-                                @endif
-
-                                <form
-                                    action="{{ route('dokumen.destroy', $item->id) }}"
-                                    method="POST"
-                                    onsubmit="return confirm('Apakah Anda yakin ingin menghapus dokumen ini? Data dan file dokumen akan dihapus secara permanen.');"
-                                >
-                                    @csrf
-                                    @method('DELETE')
-
-                                    <button
-                                        class="action-button delete-button"
-                                        type="submit"
-                                        aria-label="Hapus dokumen"
-                                        title="Hapus dokumen"
-                                    >
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                                            <path d="M3 6h18"/>
-                                            <path d="M8 6V4h8v2"/>
-                                            <path d="m19 6-1 14H6L5 6"/>
-                                            <path d="M10 11v5m4-5v5"/>
-                                        </svg>
-                                    </button>
-                                </form>
+                                @include('partials.file-actions', ['prefix' => 'dokumen', 'fileId' => $item->id, 'fileStatus' => $item->status])
                             </span>
                         </td>
                     </tr>

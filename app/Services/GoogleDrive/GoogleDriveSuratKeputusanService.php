@@ -279,4 +279,16 @@ class GoogleDriveSuratKeputusanService
 
         $this->trashUploadedFile($file->getId());
     }
+
+    public function restoreTrashed(SuratKeputusan $record): void
+    {
+        $file = $this->assertSuratKeputusan($record);
+        if ($file->getTrashed()) {
+            $this->googleDriveService->getDrive()->files->update(
+                $file->getId(),
+                new DriveFile(['trashed' => false]),
+                ['fields' => 'id,trashed']
+            );
+        }
+    }
 }

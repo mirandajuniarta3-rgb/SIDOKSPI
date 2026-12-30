@@ -15,10 +15,34 @@ class SuratKeputusan extends Model
 
     public const STORAGE_GOOGLE_DRIVE = 'google_drive';
 
+    public const STATUS_AKTIF = 'aktif';
+    public const STATUS_ARSIP = 'arsip';
+
+    public function isAktif(): bool
+    {
+        return $this->status === self::STATUS_AKTIF;
+    }
+
+    public function isArsip(): bool
+    {
+        return $this->status === self::STATUS_ARSIP;
+    }
+
+    public function canBeEdited(): bool
+    {
+        return $this->isAktif();
+    }
+
+    public function canBeDeleted(): bool
+    {
+        return $this->isAktif();
+    }
+
     protected $table = 'surat_keputusan';
 
     protected $attributes = [
         'storage_provider' => self::STORAGE_LOCAL,
+        'status' => self::STATUS_AKTIF,
     ];
 
     protected $fillable = [
@@ -36,11 +60,13 @@ class SuratKeputusan extends Model
         'mime_type',
         'checksum_sha256',
         'ukuran_kb',
+        'archived_at',
         'status',
     ];
 
     protected $casts = [
         'tanggal_penetapan' => 'date',
+        'archived_at' => 'datetime',
         'tahun' => 'integer',
         'ukuran_kb' => 'integer',
     ];

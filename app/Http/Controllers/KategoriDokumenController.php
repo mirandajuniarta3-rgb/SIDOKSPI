@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\KategoriDokumen;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\Rule;
@@ -298,96 +299,100 @@ class KategoriDokumenController extends Controller
         KategoriDokumen $kategori
     ): RedirectResponse|JsonResponse {
 
-        // Kategori tidak boleh dihapus jika masih memiliki dokumen.
-        if ($kategori->hasStoredDocuments()) {
-            $message = 'Kategori tidak dapat dihapus karena masih digunakan oleh dokumen atau SK.';
+        return DB::transaction(function () use ($kategori) {
+            $kategori = KategoriDokumen::query()->lockForUpdate()->findOrFail($kategori->id);
 
-            if (request()->expectsJson()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => $message,
-                ], 422);
-            }
+            // Kategori tidak boleh dihapus jika masih memiliki dokumen.
+            if ($kategori->hasStoredDocuments()) {
+                $message = 'Kategori tidak dapat dihapus karena masih digunakan oleh dokumen atau SK.';
 
-            return redirect()
-                ->route('kategori.index')
-                ->with('error', $message);
-        }
-
-        // Kategori utama tidak boleh dihapus jika masih
-        // mempunyai subkategori.
-        if ($kategori->children()->exists()) {
-            $message = 'Kategori tidak dapat dihapus karena masih memiliki subkategori.';
-
-            if (request()->expectsJson()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => $message,
-                ], 422);
-            }
-
-            return redirect()
-                ->route('kategori.index')
-                ->with('error', $message);
-        }
-
-        try {
-            $folder = $this->googleDriveService
-                ->findCategoryFolder($kategori->storage_uuid);
-
-            if ($kategori->hasGoogleDriveFolder()) {
-                $referencedFolder = $this->googleDriveService
-                    ->assertCategoryFolder(
-                        $kategori->google_drive_folder_id,
-                        $kategori->storage_uuid
-                    );
-
-                if (
-                    $folder !== null
-                    && $folder->getId() !== $referencedFolder->getId()
-                ) {
-                    throw new \RuntimeException(
-                        'Referensi folder kategori tidak sesuai.'
-                    );
+                if (request()->expectsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $message,
+                    ], 422);
                 }
 
-                $folder = $referencedFolder;
+                return redirect()
+                    ->route('kategori.index')
+                    ->with('error', $message);
             }
 
-            if ($folder !== null) {
-                $this->googleDriveService->trashFolder(
-                    $folder->getId(),
-                    $kategori->storage_uuid
-                );
-            }
-        } catch (Throwable $exception) {
-            report($exception);
+            // Kategori utama tidak boleh dihapus jika masih
+            // mempunyai subkategori.
+            if ($kategori->children()->exists()) {
+                $message = 'Kategori tidak dapat dihapus karena masih memiliki subkategori.';
 
-            $message = 'Kategori gagal dihapus. Periksa kondisi folder Google Drive.';
+                if (request()->expectsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $message,
+                    ], 422);
+                }
+
+                return redirect()
+                    ->route('kategori.index')
+                    ->with('error', $message);
+            }
+
+            try {
+                $folder = $this->googleDriveService
+                    ->findCategoryFolder($kategori->storage_uuid);
+
+                if ($kategori->hasGoogleDriveFolder()) {
+                    $referencedFolder = $this->googleDriveService
+                        ->assertCategoryFolder(
+                            $kategori->google_drive_folder_id,
+                            $kategori->storage_uuid
+                        );
+
+                    if (
+                        $folder !== null
+                        && $folder->getId() !== $referencedFolder->getId()
+                    ) {
+                        throw new \RuntimeException(
+                            'Referensi folder kategori tidak sesuai.'
+                        );
+                    }
+
+                    $folder = $referencedFolder;
+                }
+
+                if ($folder !== null) {
+                    $this->googleDriveService->trashFolder(
+                        $folder->getId(),
+                        $kategori->storage_uuid
+                    );
+                }
+            } catch (Throwable $exception) {
+                report($exception);
+
+                $message = 'Kategori gagal dihapus. Periksa kondisi folder Google Drive.';
+
+                if (request()->expectsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $message,
+                    ], 422);
+                }
+
+                return redirect()
+                    ->route('kategori.index')
+                    ->with('error', $message);
+            }
+
+            $kategori->delete();
 
             if (request()->expectsJson()) {
                 return response()->json([
-                    'success' => false,
-                    'message' => $message,
-                ], 422);
+                    'success' => true,
+                    'message' => 'Kategori dokumen berhasil dihapus.',
+                ]);
             }
 
             return redirect()
                 ->route('kategori.index')
-                ->with('error', $message);
-        }
-
-        $kategori->delete();
-
-        if (request()->expectsJson()) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Kategori dokumen berhasil dihapus.',
-            ]);
-        }
-
-        return redirect()
-            ->route('kategori.index')
-            ->with('success', 'Kategori dokumen berhasil dihapus.');
+                ->with('success', 'Kategori dokumen berhasil dihapus.');
+        });
     }
 }

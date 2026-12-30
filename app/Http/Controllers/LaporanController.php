@@ -36,7 +36,7 @@ class LaporanController extends Controller
                 'min:1900',
                 'max:'.(now()->year + 1),
             ],
-            'status' => ['nullable', 'in:draft,final,arsip'],
+            'status' => ['nullable', 'in:aktif,arsip'],
         ]);
 
         $search = trim($filters['search'] ?? '');
@@ -74,8 +74,7 @@ class LaporanController extends Controller
             'dokumen' => $dokumen,
 
             'totalDokumen' => Dokumen::count(),
-            'dokumenFinal' => Dokumen::where('status', 'final')->count(),
-            'dokumenDraft' => Dokumen::where('status', 'draft')->count(),
+            'dokumenAktif' => Dokumen::where('status', 'aktif')->count(),
             'dokumenArsip' => Dokumen::where('status', 'arsip')->count(),
 
             'tahun' => Dokumen::whereNotNull('tahun')
@@ -104,7 +103,7 @@ class LaporanController extends Controller
                 'min:1900',
                 'max:'.(now()->year + 1),
             ],
-            'status' => ['nullable', 'in:draft,final,arsip'],
+            'status' => ['nullable', 'in:aktif,arsip'],
         ]);
 
         $search = trim($filters['search'] ?? '');
@@ -142,8 +141,7 @@ class LaporanController extends Controller
             'suratKeputusan' => $suratKeputusan,
 
             'totalSk' => SuratKeputusan::count(),
-            'skFinal' => SuratKeputusan::where('status', 'final')->count(),
-            'skDraft' => SuratKeputusan::where('status', 'draft')->count(),
+            'skAktif' => SuratKeputusan::where('status', 'aktif')->count(),
             'skArsip' => SuratKeputusan::where('status', 'arsip')->count(),
 
             'tahun' => SuratKeputusan::whereNotNull('tahun')

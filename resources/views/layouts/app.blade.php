@@ -20,6 +20,9 @@
 
     <link rel="stylesheet" href="{{ asset('asset/css/layout.css') }}?v=15">
     <link rel="stylesheet" href="{{ asset('css/typography.css') }}?v=1">
+    @if(request()->routeIs('file-explorer.*', 'dokumen.*', 'sk.*', 'kategori.*'))
+        <link rel="stylesheet" href="{{ asset('asset/css/file-detail-actions.css') }}?v=2">
+    @endif
 </head>
 
 <body class="@yield('body-class')">
@@ -34,7 +37,16 @@
 
             <main class="page-content">
 
-                @unless(request()->routeIs('kategori.*', 'pengguna.*'))
+                @if(request()->routeIs('file-explorer.*', 'dokumen.*', 'sk.*', 'kategori.*'))
+                    @foreach(['error','warning','success','info'] as $sidTone)
+                        @if(session($sidTone))
+                            <div class="sid-flash-fallback" data-sid-flash="{{ $sidTone }}" role="status">{{ session($sidTone) }}</div>
+                        @endif
+                    @endforeach
+                    @if(request()->routeIs('kategori.*') && $errors->any() && !session('error'))
+                        <div class="sid-flash-fallback" data-sid-flash="error" role="alert">{{ implode(' · ', $errors->all()) }}</div>
+                    @endif
+                @elseif(!request()->routeIs('pengguna.*'))
 
                     @if(session('success'))
                         <div class="notice" role="status">
@@ -48,7 +60,7 @@
                         </div>
                     @endif
 
-                @endunless
+                @endif
 
                 @yield('content')
 
@@ -57,6 +69,11 @@
         </div>
 
     </div>
+
+    @if(request()->routeIs('file-explorer.*', 'dokumen.*', 'sk.*', 'kategori.*'))
+        <script src="{{ asset('asset/js/sid-mutation-overlay.js') }}?v=1" defer></script>
+        <script src="{{ asset('asset/js/file-detail-actions.js') }}?v=1" defer></script>
+    @endif
 
     <script src="{{ asset('asset/js/page-transition.js') }}?v=1" defer></script>
 
