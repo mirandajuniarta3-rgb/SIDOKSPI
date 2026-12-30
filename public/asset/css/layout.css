@@ -1487,3 +1487,57 @@ nav[role="navigation"] svg {
         overflow: hidden;
     }
 }
+
+/* =========================================
+   PAGE TRANSITION - SIDOKSPI
+   ========================================= */
+
+@keyframes sidokspiPageEnter {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes sidokspiPageLeave {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    to {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+}
+
+/* Animasi saat halaman dibuka */
+.page-content {
+    animation: sidokspiPageEnter 0.4s ease both;
+    will-change: opacity, transform;
+}
+
+/* Animasi saat berpindah halaman */
+body.page-leaving .page-content {
+    animation: sidokspiPageLeave 0.18s ease forwards;
+    pointer-events: none;
+}
+
+/* Sidebar tetap stabil */
+.sidebar {
+    animation: none;
+}
+
+/* Menghormati pengaturan pengurangan animasi */
+@media (prefers-reduced-motion: reduce) {
+    .page-content,
+    body.page-leaving .page-content {
+        animation: none !important;
+        transform: none !important;
+    }
+}

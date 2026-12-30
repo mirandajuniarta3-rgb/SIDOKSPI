@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -8,16 +9,16 @@
 
     <title>@yield('title', 'SIDOKSPI')</title>
 
+    <link rel="icon" type="image/png" href="{{ asset('asset/img/logo-pdam.png') }}">
+    <link rel="shortcut icon" type="image/png" href="{{ asset('asset/img/logo-pdam.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('asset/img/logo-pdam.png') }}">
 
     <link rel="stylesheet" href="{{ asset('asset/css/app.css') }}">
     <link rel="stylesheet" href="{{ asset('asset/css/app2.css') }}">
 
     @stack('styles')
 
-
-    <link rel="stylesheet" href="{{ asset('asset/css/layout.css') }}?v=14">
-
-
+    <link rel="stylesheet" href="{{ asset('asset/css/layout.css') }}?v=15">
     <link rel="stylesheet" href="{{ asset('css/typography.css') }}?v=1">
 </head>
 
@@ -25,20 +26,13 @@
 
     <div class="app-layout">
 
-
         @include('layouts.partials.sidebar', [
             'activeMenu' => trim($__env->yieldContent('active-menu')),
         ])
 
-
         <div class="main-area">
 
-
-
-
-
             <main class="page-content">
-
 
                 @unless(request()->routeIs('kategori.*', 'pengguna.*'))
 
@@ -64,6 +58,7 @@
 
     </div>
 
+    <script src="{{ asset('asset/js/page-transition.js') }}?v=1" defer></script>
 
     @stack('scripts')
 
