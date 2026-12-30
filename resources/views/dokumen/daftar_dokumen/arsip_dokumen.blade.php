@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', 'Arsip Dokumen - SIDOKSPI')
@@ -9,15 +8,17 @@
 
 @section('search-action', route('dokumen.arsip'))
 
+
+
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('asset/css/arsip-dokumen.css') }}">
+<link rel="stylesheet" href="{{ asset('css/sidokspi-register.css') }}?v=2">
 @endpush
 
 @section('content')
 
 <div class="archive-page">
 
-    {{-- HEADER --}}
+
     <section class="archive-heading" aria-labelledby="archive-title">
 
         <div>
@@ -26,14 +27,14 @@
                     <path d="M4 7h16v13H4zM3 4h18v3H3z"/>
                     <path d="M9 11h6"/>
                 </svg>
-                Repositori Arsip Dokumen SPI
+                KELOLA DOKUMEN / ARSIP DOKUMEN
             </div>
 
             <h1 id="archive-title">Arsip Dokumen Pengawasan</h1>
 
             <p class="archive-description">
                 Koleksi dokumen audit internal, laporan kepatuhan, dan berkas pengawasan
-                yang telah berstatus arsip. Cari, tinjau, unduh, atau aktifkan kembali
+                yang telah berstatus arsip. Cari, tinjau, dan unduh
                 dokumen sesuai kewenangan.
             </p>
         </div>
@@ -68,7 +69,7 @@
     </section>
 
 
-    {{-- STATISTIK ARSIP --}}
+
     <section class="archive-stats" aria-label="Ringkasan arsip">
 
         <article class="archive-stat-card">
@@ -101,7 +102,7 @@
                 <div class="archive-stat-value archive-stat-value-teal">
 
                     {{ $retensiRataRata === null
-                        ? '—'
+                        ? '-'
                         : number_format((float) $retensiRataRata, 0, ',', '.') }}
 
                     @if ($retensiRataRata !== null)
@@ -155,7 +156,7 @@
     </section>
 
 
-    {{-- DAFTAR ARSIP --}}
+
     <section class="archive-panel" aria-label="Daftar arsip dokumen">
 
         <div class="archive-audit-strip">
@@ -176,13 +177,13 @@
             </span>
 
             <span class="archive-audit-note">
-                Dokumen berstatus arsip · Retensi tercatat
+                Dokumen berstatus arsip / Retensi tercatat
             </span>
 
         </div>
 
 
-        {{-- FILTER --}}
+
         <form class="archive-filter-bar"
               method="GET"
               action="{{ route('dokumen.arsip') }}">
@@ -256,9 +257,7 @@
             </button>
 
 
-            <a class="archive-reset-link" href="{{ route('dokumen.arsip') }}">
-                Reset
-            </a>
+            <a class="archive-reset-link" href="{{ route('dokumen.arsip') }}" title="Reset filter" aria-label="Reset filter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 9"/></svg></a>
 
 
             <span class="archive-scope-badge">
@@ -269,7 +268,7 @@
         </form>
 
 
-        {{-- TABEL --}}
+
         <div class="archive-table-scroll">
 
             <table class="archive-table">
@@ -316,7 +315,7 @@
 
                             <td>
                                 <span class="archive-doc-number">
-                                    {{ $item->nomor_dokumen ?: '—' }}
+                                    {{ $item->nomor_dokumen ?: '-' }}
                                 </span>
                             </td>
 
@@ -334,11 +333,11 @@
                                     </span>
 
                                     @if ($item->ukuran_kb)
-                                        · {{ number_format($item->ukuran_kb / 1024, 1, ',', '.') }} MB
+                                        / {{ number_format($item->ukuran_kb / 1024, 1, ',', '.') }} MB
                                     @endif
 
                                     @if ($item->retensi_tahun)
-                                        · Retensi {{ $item->retensi_tahun }} th
+                                        / Retensi {{ $item->retensi_tahun }} th
                                     @endif
 
                                 </span>
@@ -354,7 +353,7 @@
 
 
                             <td>
-                                {{ $item->archived_at?->locale('id')->translatedFormat('d M Y') ?? '—' }}
+                                {{ $item->archived_at?->locale('id')->translatedFormat('d M Y') ?? '-' }}
                             </td>
 
 
@@ -378,12 +377,12 @@
                             </td>
 
 
-                            {{-- AKSI DOKUMEN --}}
+
                             <td>
 
                                 <div class="archive-actions">
 
-                                    {{-- TOMBOL LIHAT DETAIL --}}
+
                                     <a
                                         class="archive-action-button"
                                         href="{{ route('dokumen.show', $item->id) }}"
@@ -397,7 +396,7 @@
                                     </a>
 
 
-                                    {{-- TOMBOL UNDUH --}}
+
                                     @if ($item->file_available)
 
                                         <a
@@ -428,31 +427,8 @@
                                     @endif
 
 
-                                    {{-- TOMBOL AKTIFKAN KEMBALI --}}
-                                    <form
-                                        method="POST"
-                                        action="{{ route('dokumen.restore', $item) }}"
-                                        onsubmit="return confirm('Apakah Anda yakin ingin mengaktifkan kembali dokumen ini?')"
-                                    >
 
-                                        @csrf
-
-                                        <button
-                                            class="archive-restore-button"
-                                            type="submit"
-                                            aria-label="Aktifkan kembali {{ $item->judul }}"
-                                        >
-
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                                                <path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/>
-                                                <path d="M3 3v5h5m4-1v5l3 2"/>
-                                            </svg>
-
-                                            Aktifkan
-
-                                        </button>
-
-                                    </form>
+                                    <span title="Arsip terkunci">Terkunci</span>
 
                                 </div>
 
@@ -482,7 +458,7 @@
         </div>
 
 
-        {{-- FOOTER DAN PAGINATION --}}
+
         <div class="archive-table-footer">
 
             <span>
@@ -491,7 +467,7 @@
 
                     Menampilkan
                     <strong>
-                        {{ $dokumen->firstItem() }}–{{ $dokumen->lastItem() }}
+                        {{ $dokumen->firstItem() }}-{{ $dokumen->lastItem() }}
                     </strong>
                     dari
                     <strong>
@@ -517,7 +493,7 @@
     </section>
 
 
-    {{-- KETERANGAN PENGELOLAAN ARSIP --}}
+
     <aside class="archive-policy-note" aria-label="Keterangan pengelolaan arsip">
 
         <span class="archive-policy-icon">
@@ -533,13 +509,11 @@
         <span>
 
             <strong>
-                Ketentuan Tata Kelola & Pengaktifan Kembali Arsip
+                Ketentuan Tata Kelola Arsip
             </strong>
 
             <span>
-                Dokumen yang diaktifkan kembali akan berubah ke status Dokumen Aktif
-                dan tercatat pada Log Aktivitas. Masa retensi yang ditampilkan
-                mengikuti data yang tercatat pada dokumen.
+                Dokumen arsip tetap tersimpan sebagai riwayat. Tidak dapat diedit, dihapus, atau diaktifkan kembali melalui aplikasi.
             </span>
 
         </span>

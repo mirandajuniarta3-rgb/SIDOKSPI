@@ -1,0 +1,613 @@
+:is(.arsip-page, .archive-page, .laporan-page) {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    color: #17243b;
+    font-family: Montserrat, sans-serif;
+    padding-bottom: 24px;
+    min-width: 0;
+    font-size: 13px;
+}
+:is(.arsip-page, .archive-page, .laporan-page) * {
+    box-sizing: border-box;
+}
+:is(.arsip-header, .archive-heading, .laporan-header) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    margin: 0;
+}
+.arsip-header {
+    display: block;
+}
+.register-eyebrow,
+.archive-eyebrow,
+.laporan-breadcrumb {
+    color: #2168d6;
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 0.04em;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+}
+.archive-eyebrow svg {
+    display: none;
+}
+:is(.arsip-title, .archive-heading h1, .laporan-header h2) {
+    font-size: clamp(22px, 2.4vw, 30px);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    color: #17243b;
+    margin: 0;
+}
+:is(
+    .arsip-subtitle,
+    .archive-description,
+    .laporan-heading p,
+    .panel-heading p
+) {
+    color: #78839a;
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 7px 0 0;
+}
+.archive-stats,
+.laporan-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+.laporan-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+:is(
+    .arsip-card,
+    .archive-stat-card,
+    .stat-card,
+    .arsip-table-card,
+    .archive-panel,
+    .laporan-panel
+) {
+    background: #fff;
+    border: 1px solid #e8edf6;
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(35, 55, 90, 0.035);
+}
+:is(.arsip-card, .archive-stat-card, .stat-card) {
+    padding: 18px;
+    min-height: 112px;
+}
+.archive-stat-card,
+.stat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.arsip-card-label,
+.archive-stat-label,
+.stat-label {
+    color: #78839a;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+.arsip-card-number,
+.archive-stat-value,
+.stat-number {
+    font-size: 28px;
+    font-weight: 800;
+    color: #17243b;
+    margin: 7px 0;
+}
+.archive-stat-unit {
+    font-size: 12px;
+}
+.archive-stat-note,
+.arsip-card small {
+    font-size: 11px;
+    color: #78839a;
+}
+:is(.arsip-icon, .archive-stat-icon, .stat-icon) {
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #edf2ff;
+    color: #2168d6;
+    flex-shrink: 0;
+    font-size: 19px;
+}
+.stat-green .stat-icon,
+.arsip-icon.green,
+.archive-stat-icon-teal {
+    background: #e3f8eb;
+    color: #16834c;
+}
+.stat-orange .stat-icon {
+    background: #fff3df;
+    color: #a66a13;
+}
+.stat-gray .stat-icon {
+    background: #edf0f7;
+    color: #64748b;
+}
+:is(.arsip-page, .archive-page, .laporan-page) svg {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+}
+.archive-stat-icon svg {
+    width: 22px;
+    height: 22px;
+}
+:is(.arsip-table-card, .archive-panel, .laporan-panel) {
+    overflow: hidden;
+    min-width: 0;
+}
+.arsip-table-header,
+.archive-audit-strip,
+.panel-heading {
+    padding: 20px;
+    border-bottom: 1px solid #edf0f8;
+}
+.archive-audit-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.archive-audit-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 750;
+    font-size: 15px;
+}
+.panel-heading h3,
+.arsip-table-header strong {
+    font-size: 15px;
+    font-weight: 750;
+    margin: 0;
+    color: #17243b;
+}
+.archive-audit-note {
+    font-size: 11px;
+    color: #78839a;
+}
+.arsip-filter,
+.archive-filter-bar,
+.panel-body {
+    padding: 15px 20px;
+    border-bottom: 1px solid #edf0f8;
+    margin: 0;
+}
+.archive-filter-bar,
+.filter-grid {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.archive-filter-control,
+.filter-field {
+    flex: 1;
+    min-width: 140px;
+}
+.archive-search-control,
+.filter-field:first-child {
+    flex: 2;
+    min-width: 240px;
+}
+.archive-filter-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.filter-field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 650;
+    margin-bottom: 7px;
+}
+.archive-filter-control svg {
+    color: #78839a;
+}
+:is(.arsip-page, .archive-page, .laporan-page) :is(input, select) {
+    width: 100%;
+    min-height: 42px;
+    background: #f8f9fc;
+    border: 1px solid #dce3ef;
+    border-radius: 9px;
+    padding: 10px 12px;
+    color: #263650;
+    font: inherit;
+    font-size: 12px;
+    outline: none;
+}
+:is(.arsip-page, .archive-page, .laporan-page) :is(input, select):focus {
+    border-color: #2168d6;
+    box-shadow: 0 0 0 3px #2168d61a;
+}
+:is(
+    .arsip-btn,
+    .archive-button,
+    .archive-reset-link,
+    .btn-cetak,
+    .btn-reset,
+    .archive-restore-button
+) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 40px;
+    padding: 10px 15px;
+    border: 0;
+    border-radius: 9px;
+    background: #edf0f7;
+    color: #4f5c72;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.archive-heading-actions,
+.archive-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+.archive-heading-actions .archive-button:first-child,
+.archive-apply-button,
+.arsip-btn-primary,
+.btn-cetak {
+    background: #2168d6;
+    color: #fff;
+}
+.archive-restore-button {
+    background: #e3f8eb;
+    color: #16834c;
+}
+.archive-actions form {
+    margin: 0;
+}
+.archive-action-button {
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 8px;
+    background: #edf2ff;
+    color: #2168d6;
+    text-decoration: none;
+}
+.archive-action-button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+:is(
+    .arsip-btn,
+    .archive-button,
+    .archive-action-button,
+    .archive-restore-button,
+    .btn-cetak,
+    .btn-reset,
+    .archive-reset-link
+):hover {
+    filter: brightness(0.95);
+}
+:is(.arsip-table-wrapper, .archive-table-scroll, .table-wrapper) {
+    overflow-x: auto;
+}
+:is(.arsip-table, .archive-table, .laporan-table) {
+    width: 100%;
+    min-width: 900px;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 12px;
+}
+:is(.arsip-table, .archive-table, .laporan-table) th {
+    background: #edf3ff;
+    color: #344e78;
+    padding: 14px 15px;
+    font-size: 11px;
+    font-weight: 750;
+    text-transform: uppercase;
+    white-space: nowrap;
+    border-bottom: 1px solid #e1e8f5;
+    text-align: left;
+}
+:is(.arsip-table, .archive-table, .laporan-table) td {
+    padding: 17px 15px;
+    border-bottom: 1px solid #edf0f8;
+    color: #53627a;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+:is(.arsip-table, .archive-table, .laporan-table) tbody tr:hover {
+    background: #f8faff;
+}
+.arsip-number,
+.archive-doc-number,
+.table-primary-text {
+    color: #2168d6 !important;
+    font-weight: 700;
+}
+.archive-doc-title {
+    display: block;
+    font-weight: 700;
+    color: #263650;
+}
+.archive-file-meta {
+    display: block;
+    color: #78839a;
+    font-size: 11px;
+    margin-top: 6px;
+}
+.archive-uploader {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.archive-uploader-avatar {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #edf2ff;
+    color: #2168d6;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+:is(
+    .arsip-status,
+    .archive-status,
+    .archive-count-badge,
+    .archive-category-badge,
+    .archive-scope-badge,
+    .archive-file-type,
+    .status-badge
+) {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border-radius: 999px;
+    padding: 6px 11px;
+    font-size: 10px;
+    font-weight: 700;
+    background: #edf0f7;
+    color: #64748b;
+}
+.archive-category-badge,
+.archive-count-badge,
+.archive-file-type {
+    background: #edf2ff;
+    color: #2168d6;
+}
+.status-final {
+    background: #e3f8eb;
+    color: #16834c;
+}
+.status-draft {
+    background: #fff3df;
+    color: #a66a13;
+}
+.status-arsip {
+    background: #edf0f7;
+    color: #64748b;
+}
+:is(.arsip-footer, .archive-table-footer, .table-footer) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 20px;
+    color: #78839a;
+    font-size: 12px;
+    flex-wrap: wrap;
+}
+.arsip-footer > div {
+    width: 100%;
+}
+:is(.arsip-footer, .archive-table-footer, .table-footer) nav a {
+    color: #2168d6;
+}
+.archive-empty-cell,
+.empty-data {
+    text-align: center;
+    padding: 36px !important;
+    color: #8792a6 !important;
+}
+.archive-policy-note,
+.arsip-info {
+    display: flex;
+    gap: 12px;
+    padding: 16px 20px;
+    border-radius: 10px;
+    background: #edf2ff;
+    color: #53627a;
+    font-size: 12px;
+    line-height: 1.6;
+}
+.arsip-info {
+    display: block;
+}
+.archive-policy-note strong,
+.archive-policy-note strong + span {
+    display: block;
+}
+.archive-policy-icon {
+    color: #2168d6;
+}
+@media (max-width: 850px) {
+    .archive-stats,
+    .laporan-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 560px) {
+    .archive-stats,
+    .laporan-stats {
+        grid-template-columns: 1fr;
+    }
+    .archive-filter-control,
+    .filter-field,
+    .archive-search-control,
+    .filter-field:first-child {
+        min-width: 100%;
+    }
+    .archive-heading-actions {
+        width: 100%;
+    }
+}
+@media print {
+    .laporan-header .btn-cetak,
+    .laporan-page .panel-body,
+    .laporan-page .table-footer nav {
+        display: none !important;
+    }
+    .laporan-page .table-wrapper {
+        overflow: visible;
+    }
+    .laporan-table {
+        min-width: 0 !important;
+        font-size: 9px !important;
+    }
+    .laporan-table td,
+    .laporan-table th {
+        padding: 5px !important;
+    }
+    .laporan-panel {
+        box-shadow: none;
+    }
+}
+
+:is(.archive-page, .laporan-page, .arsip-page) {
+    font-size: 13px;
+    gap: 20px;
+}
+:is(
+    .archive-page .archive-heading h1,
+    .laporan-page .laporan-header h2,
+    .arsip-page .arsip-title
+) {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.025em;
+}
+:is(.archive-eyebrow, .laporan-breadcrumb, .register-eyebrow) {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+.archive-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+}
+.archive-heading-actions {
+    justify-content: flex-end;
+    align-self: start;
+    margin-top: 20px;
+}
+.archive-description {
+    max-width: 850px;
+}
+:is(.archive-stat-card, .laporan-page .stat-card) {
+    position: relative;
+    min-height: 148px;
+    padding: 18px;
+    align-items: flex-start;
+}
+.archive-stat-card > div {
+    min-width: 0;
+    width: 100%;
+}
+:is(.archive-stat-label, .laporan-page .stat-label) {
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: none;
+    padding-right: 48px;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+}
+:is(.archive-stat-value, .laporan-page .stat-number) {
+    font-size: 25px;
+    font-weight: 700;
+    margin: 14px 0 7px;
+}
+:is(.archive-stat-icon, .laporan-page .stat-icon) {
+    position: absolute;
+    right: 18px;
+    top: 18px;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    border: 1px solid #dce6fa;
+}
+.archive-stat-icon-teal {
+    border-color: #c8ebd9;
+}
+:is(.archive-audit-title, .laporan-page .panel-heading h3) {
+    font-size: 15px;
+    font-weight: 600;
+}
+:is(.archive-table, .laporan-table) th {
+    font-size: 11px;
+    font-weight: 600;
+}
+:is(.archive-table, .laporan-table) td {
+    font-size: 12px;
+    font-weight: 400;
+}
+:is(.archive-button, .archive-reset-link, .btn-cetak, .btn-reset) {
+    font-weight: 600;
+    font-size: 12px;
+}
+.archive-filter-bar {
+    align-items: center;
+    gap: 10px;
+}
+.archive-reset-link {
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    flex: none;
+}
+.archive-filter-control {
+    min-width: 120px;
+}
+.archive-search-control {
+    min-width: 200px;
+}
+@media (max-width: 1050px) {
+    .archive-heading {
+        grid-template-columns: 1fr;
+    }
+    .archive-heading-actions {
+        justify-content: flex-start;
+        margin-top: 0;
+    }
+}
+@media (max-width: 560px) {
+    .archive-filter-control,
+    .archive-search-control {
+        min-width: 100%;
+    }
+}

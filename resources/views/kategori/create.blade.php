@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', 'Tambah Kategori - SIDOKSPI')
@@ -6,85 +5,18 @@
 @section('breadcrumb', 'Master Data / Tambah Kategori')
 
 @push('styles')
-<link rel="stylesheet" href="{{ asset('asset/css/laporan.css') }}">
-<style>
-    .kategori-form {
-        max-width: 760px;
-    }
-
-    .kategori-input {
-        width: 100%;
-        padding: 11px 13px;
-        border: 1px solid #e1e6f0;
-        border-radius: 8px;
-        outline: none;
-        font-size: 13px;
-        color: #263650;
-        background: #fff;
-    }
-
-    .kategori-input:focus {
-        border-color: #0753c5;
-        box-shadow: 0 0 0 3px rgb(7 83 197 / 10%);
-    }
-
-    .kategori-field {
-        margin-bottom: 18px;
-    }
-
-    .kategori-field label {
-        display: block;
-        margin-bottom: 7px;
-        color: #34435c;
-        font-size: 13px;
-        font-weight: 700;
-    }
-
-    .kategori-error {
-        margin-top: 5px;
-        color: #d43d4b;
-        font-size: 12px;
-    }
-
-    .kategori-form-actions {
-        display: flex;
-        gap: 9px;
-        margin-top: 22px;
-    }
-
-    .kategori-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 10px 16px;
-        border: 0;
-        border-radius: 7px;
-        text-decoration: none;
-        font-size: 13px;
-        font-weight: 700;
-        cursor: pointer;
-    }
-
-    .kategori-btn-simpan {
-        background: #0753c5;
-        color: #fff;
-    }
-
-    .kategori-btn-kembali {
-        background: #edf0f7;
-        color: #4f5c72;
-    }
-</style>
+<link rel="stylesheet" href="{{ asset('css/kategori.css') }}">
+@include('partials.sidokspi-feedback')
 @endpush
 
 @section('content')
-<div class="laporan-page">
+<div class="kategori-page kategori-form-page">
 
     <div class="laporan-header">
         <div class="laporan-heading">
             <div class="laporan-breadcrumb">MASTER DATA / KATEGORI</div>
             <h2>Tambah Kategori Dokumen</h2>
-            <p>Tambahkan kategori baru untuk pengelompokan dokumen SPI.</p>
+            <p>Tambahkan kategori utama atau subkategori dokumen SPI.</p>
         </div>
     </div>
 
@@ -92,7 +24,10 @@
 
         <div class="panel-heading">
             <h3>Form Tambah Kategori</h3>
-            <p>Lengkapi informasi kategori dokumen berikut.</p>
+            <p>
+                Pilih kategori utama atau buat subkategori di dalam
+                kategori utama yang sudah tersedia.
+            </p>
         </div>
 
         <div class="panel-body">
@@ -100,15 +35,52 @@
             <form action="{{ route('kategori.store') }}" method="POST">
                 @csrf
 
+                {{-- JENIS KATEGORI --}}
+                <div class="kategori-field">
+                    <label for="parent_id">Jenis Kategori</label>
+
+                    <select
+                        id="parent_id"
+                        name="parent_id"
+                        class="kategori-input"
+                    >
+                        <option value="">Kategori Utama</option>
+
+                        @foreach($kategoriInduk as $induk)
+                            <option
+                                value="{{ $induk->id }}"
+                                {{ old('parent_id') == $induk->id ? 'selected' : '' }}
+                            >
+                                Subkategori dari:
+                                {{ $induk->kode_kategori }} -
+                                {{ $induk->nama_kategori }}
+                            </option>
+                        @endforeach
+                    </select>
+
+                    <small>
+                        Pilih Kategori Utama untuk membuat folder A–G.
+                        Pilih salah satu kategori yang tersedia untuk
+                        membuat folder judul di dalamnya.
+                    </small>
+
+                    @error('parent_id')
+                        <div class="kategori-error">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                {{-- KODE KATEGORI --}}
                 <div class="kategori-field">
                     <label for="kode_kategori">Kode Kategori</label>
+
                     <input
                         type="text"
                         id="kode_kategori"
                         name="kode_kategori"
                         class="kategori-input"
+                        maxlength="10"
                         value="{{ old('kode_kategori') }}"
-                        placeholder="Contoh: KAT-001"
+                        placeholder="Contoh: A, A1, B, B1"
                         required
                     >
 
@@ -117,15 +89,18 @@
                     @enderror
                 </div>
 
+                {{-- NAMA KATEGORI --}}
                 <div class="kategori-field">
                     <label for="nama_kategori">Nama Kategori</label>
+
                     <input
                         type="text"
                         id="nama_kategori"
                         name="nama_kategori"
                         class="kategori-input"
+                        maxlength="100"
                         value="{{ old('nama_kategori') }}"
-                        placeholder="Masukkan nama kategori"
+                        placeholder="Contoh: NASKAH DINAS PENGATURAN"
                         required
                     >
 
@@ -134,14 +109,17 @@
                     @enderror
                 </div>
 
+                {{-- KETERANGAN --}}
                 <div class="kategori-field">
                     <label for="keterangan">Keterangan</label>
+
                     <textarea
                         id="keterangan"
                         name="keterangan"
                         class="kategori-input"
+                        maxlength="255"
                         rows="4"
-                        placeholder="Masukkan keterangan kategori"
+                        placeholder="Masukkan keterangan kategori (opsional)"
                     >{{ old('keterangan') }}</textarea>
 
                     @error('keterangan')
@@ -149,21 +127,58 @@
                     @enderror
                 </div>
 
+                {{-- STATUS --}}
+                <div class="kategori-field">
+                    <label for="status">Status Kategori</label>
+
+                    <select
+                        id="status"
+                        name="status"
+                        class="kategori-input"
+                        required
+                    >
+                        <option
+                            value="aktif"
+                            {{ old('status', 'aktif') === 'aktif' ? 'selected' : '' }}
+                        >
+                            Aktif
+                        </option>
+
+                        <option
+                            value="nonaktif"
+                            {{ old('status') === 'nonaktif' ? 'selected' : '' }}
+                        >
+                            Nonaktif
+                        </option>
+                    </select>
+
+                    @error('status')
+                        <div class="kategori-error">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                {{-- TOMBOL --}}
                 <div class="kategori-form-actions">
-                    <button type="submit" class="kategori-btn kategori-btn-simpan">
+
+                    <a
+                        href="{{ route('kategori.index') }}"
+                        class="kategori-btn kategori-btn-cancel"
+                    >
+                        Kembali
+                    </a>
+
+                    <button
+                        type="submit"
+                        class="kategori-btn kategori-btn-primary"
+                    >
                         Simpan Kategori
                     </button>
 
-                    <a href="{{ route('kategori.index') }}"
-                       class="kategori-btn kategori-btn-kembali">
-                        Kembali
-                    </a>
                 </div>
 
             </form>
 
         </div>
     </div>
-
 </div>
 @endsection

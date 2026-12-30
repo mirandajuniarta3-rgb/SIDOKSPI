@@ -1,7 +1,7 @@
-
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\FileExplorerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DokumenController;
 use App\Http\Controllers\SuratKeputusanController;
@@ -10,6 +10,10 @@ use App\Http\Controllers\KategoriDokumenController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\LogAktivitasController;
 use App\Http\Controllers\ProfilController;
+use App\Http\Controllers\NotifikasiController;
+use App\Http\Controllers\SearchController;
+use App\Http\Controllers\GoogleDriveAuthController;
+
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -19,6 +23,7 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::middleware('guest')->group(function () {
+
     Route::get('/login', [AuthController::class, 'showLogin'])
         ->name('login');
 
@@ -26,25 +31,34 @@ Route::middleware('guest')->group(function () {
         ->name('login.store');
 });
 
+
 /*
 |--------------------------------------------------------------------------
-| PENGGUNA YANG SUDAH LOGIN
+| ROUTE PENGGUNA YANG SUDAH LOGIN
 |--------------------------------------------------------------------------
 */
 
 Route::middleware('auth')->group(function () {
 
+    /*
+    |--------------------------------------------------------------------------
+    | HOME
+    |--------------------------------------------------------------------------
+    */
+
     Route::get('/', function () {
         return redirect()->route('dashboard');
     })->name('home');
 
+
     /*
     |--------------------------------------------------------------------------
-    | DASHBOARD
+    | DASHBOARD BERDASARKAN ROLE
     |--------------------------------------------------------------------------
     */
 
     Route::get('/dashboard', function () {
+
         $role = strtolower(trim(auth()->user()->role));
 
         if ($role === 'admin') {
@@ -52,29 +66,83 @@ Route::middleware('auth')->group(function () {
         }
 
         if ($role === 'staf_spi') {
-            return redirect()->route('dashboard.staf');
+            return redirect()->route('file-explorer.index');
+        }
+
+        if ($role === 'auditee') {
+            return redirect()->route('file-explorer.index');
         }
 
         abort(403, 'Role pengguna tidak memiliki akses dashboard.');
     })->name('dashboard');
 
+
+    /*
+    |--------------------------------------------------------------------------
+    | NOTIFIKASI
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get('/notifikasi', [NotifikasiController::class, 'index'])
+        ->name('notifikasi.index');
+
+    Route::patch('/notifikasi/{id}/baca', [NotifikasiController::class, 'markAsRead'])
+        ->name('notifikasi.read');
+
+    Route::patch('/notifikasi/baca-semua', [NotifikasiController::class, 'markAllAsRead'])
+        ->name('notifikasi.read-all');
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | DASHBOARD ADMIN
+    |--------------------------------------------------------------------------
+    */
+
     Route::middleware('role:admin')->group(function () {
+
         Route::get('/dashboard/admin', [DashboardController::class, 'index'])
             ->name('dashboard.admin');
-    });
 
-    Route::middleware('role:staf_spi')->group(function () {
-        Route::get('/dashboard/staf', [DashboardController::class, 'staf'])
-            ->name('dashboard.staf');
+        Route::get('/google-drive/connect', [GoogleDriveAuthController::class, 'redirect'])
+            ->name('google-drive.connect');
+
+        Route::get('/google-drive/callback', [GoogleDriveAuthController::class, 'callback'])
+            ->name('google-drive.callback');
     });
 
     /*
     |--------------------------------------------------------------------------
-    | DOKUMEN, SURAT KEPUTUSAN, DAN LAPORAN
+    | DASHBOARD STAF SPI
     |--------------------------------------------------------------------------
     */
 
-    Route::middleware('role:admin,staf_spi')->group(function () {
+    Route::middleware('role:staf_spi')->group(function () {
+
+        Route::get('/dashboard/staf', fn () => redirect()->route('file-explorer.index'))
+            ->name('dashboard.staf');
+    });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | DOKUMEN, SK, PENCARIAN, DAN LAPORAN
+    | ADMIN DAN STAF SPI
+    |--------------------------------------------------------------------------
+    */
+
+    Route::middleware('role:admin,staf_spi,auditee')->group(function () {
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | LIVE SEARCH
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get('/pencarian', [SearchController::class, 'index'])
+            ->name('pencarian.index');
+
 
         /*
         |--------------------------------------------------------------------------
@@ -82,17 +150,26 @@ Route::middleware('auth')->group(function () {
         |--------------------------------------------------------------------------
         */
 
-        Route::get('/dokumen', [DokumenController::class, 'index'])
+        Route::get('/dokumen/{dokumen}/edit', [DokumenController::class, 'edit'])->middleware('role:admin,staf_spi')->name('dokumen.edit');
+        Route::put('/dokumen/{dokumen}', [DokumenController::class, 'update'])->middleware('role:admin,staf_spi')->name('dokumen.update');
+
+        Route::get('/sk/{suratKeputusan}/edit', [SuratKeputusanController::class, 'edit'])->middleware('role:admin,staf_spi')->name('sk.edit');
+        Route::put('/sk/{suratKeputusan}', [SuratKeputusanController::class, 'update'])->middleware('role:admin,staf_spi')->name('sk.update');
+
+        Route::get('/file-explorer', [FileExplorerController::class, 'index'])->name('file-explorer.index');
+
+        Route::get('/dokumen', fn(\Illuminate\Http\Request $request) => redirect()->route('file-explorer.index', array_merge($request->only(['search','kategori','subkategori','tahun','status','sort','direction']), ['jenis' => 'dokumen'])))
             ->name('dokumen.index');
 
         Route::get('/dokumen/export', [DokumenController::class, 'export'])
             ->name('dokumen.export');
 
         Route::get('/dokumen/create', [DokumenController::class, 'create'])
-            ->name('dokumen.create');
+            ->middleware('role:admin,staf_spi')->name('dokumen.create');
 
         Route::post('/dokumen', [DokumenController::class, 'store'])
-            ->name('dokumen.store');
+            ->middleware('role:admin,staf_spi')->name('dokumen.store');
+
 
         /*
         |--------------------------------------------------------------------------
@@ -109,59 +186,25 @@ Route::middleware('auth')->group(function () {
         Route::get('/dokumen/arsip/bundle', [DokumenController::class, 'downloadBundle'])
             ->name('dokumen.arsip.bundle');
 
-        /*
-        |--------------------------------------------------------------------------
-        | PREVIEW DOKUMEN
-        |--------------------------------------------------------------------------
-        */
-
-        Route::get('/dokumen/{dokumen}/preview', [
-            DokumenController::class,
-            'preview'
-        ])->name('dokumen.preview');
 
         /*
         |--------------------------------------------------------------------------
-        | DOWNLOAD DOKUMEN
+        | AKSI DOKUMEN ADMIN DAN STAF
         |--------------------------------------------------------------------------
         */
 
-        Route::get('/dokumen/{dokumen}/download', [
-            DokumenController::class,
-            'download'
-        ])->name('dokumen.download');
+        Route::get('/dokumen/{dokumen}/preview', [DokumenController::class, 'preview'])
+            ->name('dokumen.preview');
 
-        /*
-        |--------------------------------------------------------------------------
-        | AKSI DOKUMEN
-        |--------------------------------------------------------------------------
-        */
+        Route::get('/dokumen/{dokumen}/download', [DokumenController::class, 'download'])
+            ->name('dokumen.download');
 
-        Route::post('/dokumen/{dokumen}/archive', [
-            DokumenController::class,
-            'archive'
-        ])->name('dokumen.archive');
+        Route::delete('/dokumen/{dokumen}', [DokumenController::class, 'destroy'])
+            ->middleware('role:admin')->name('dokumen.destroy');
 
-        Route::post('/dokumen/{dokumen}/restore', [
-            DokumenController::class,
-            'restore'
-        ])->name('dokumen.restore');
+        Route::get('/dokumen/{dokumen}', [DokumenController::class, 'show'])
+            ->name('dokumen.show');
 
-        Route::delete('/dokumen/{dokumen}', [
-            DokumenController::class,
-            'destroy'
-        ])->name('dokumen.destroy');
-
-        /*
-        |--------------------------------------------------------------------------
-        | DETAIL DOKUMEN
-        |--------------------------------------------------------------------------
-        */
-
-        Route::get('/dokumen/{dokumen}', [
-            DokumenController::class,
-            'show'
-        ])->name('dokumen.show');
 
         /*
         |--------------------------------------------------------------------------
@@ -169,14 +212,15 @@ Route::middleware('auth')->group(function () {
         |--------------------------------------------------------------------------
         */
 
-        Route::get('/sk', [SuratKeputusanController::class, 'index'])
+        Route::get('/sk', fn(\Illuminate\Http\Request $request) => redirect()->route('file-explorer.index', array_merge($request->only(['search','kategori','subkategori','tahun','status','sort','direction']), ['jenis' => 'sk'])))
             ->name('sk.index');
 
         Route::get('/sk/create', [SuratKeputusanController::class, 'create'])
-            ->name('sk.create');
+            ->middleware('role:admin,staf_spi')->name('sk.create');
 
         Route::post('/sk', [SuratKeputusanController::class, 'store'])
-            ->name('sk.store');
+            ->middleware('role:admin,staf_spi')->name('sk.store');
+
 
         /*
         |--------------------------------------------------------------------------
@@ -193,9 +237,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/sk/arsip/bundle', [SuratKeputusanController::class, 'downloadBundle'])
             ->name('sk.arsip.bundle');
 
+
         /*
         |--------------------------------------------------------------------------
-        | AKSI SURAT KEPUTUSAN
+        | AKSI SURAT KEPUTUSAN ADMIN DAN STAF
         |--------------------------------------------------------------------------
         */
 
@@ -204,20 +249,14 @@ Route::middleware('auth')->group(function () {
             'download'
         ])->name('sk.download');
 
-        Route::post('/sk/{suratKeputusan}/archive', [
-            SuratKeputusanController::class,
-            'simpanArsip'
-        ])->name('sk.simpanArsip');
-
-        Route::delete('/sk/{suratKeputusan}', [
-            SuratKeputusanController::class,
-            'destroy'
-        ])->name('sk.destroy');
+        Route::get('/sk/{suratKeputusan}/preview', [SuratKeputusanController::class, 'preview'])->name('sk.preview');
+        Route::delete('/sk/{suratKeputusan}', [SuratKeputusanController::class, 'destroy'])->middleware('role:admin')->name('sk.destroy');
 
         Route::get('/sk/{suratKeputusan}', [
             SuratKeputusanController::class,
             'show'
         ])->name('sk.show');
+
 
         /*
         |--------------------------------------------------------------------------
@@ -226,45 +265,93 @@ Route::middleware('auth')->group(function () {
         */
 
         Route::get('/laporan/dokumen', [LaporanController::class, 'dokumen'])
-            ->name('laporan.dokumen');
+            ->middleware('role:admin,staf_spi')->name('laporan.dokumen');
 
         Route::get('/laporan/sk', [LaporanController::class, 'sk'])
-            ->name('laporan.sk');
+            ->middleware('role:admin,staf_spi')->name('laporan.sk');
     });
+
 
     /*
     |--------------------------------------------------------------------------
-    | MASTER DATA KHUSUS ADMIN
+    | AKSI PERUBAHAN STATUS DOKUMEN KHUSUS ADMIN
     |--------------------------------------------------------------------------
     */
 
-    Route::middleware('role:admin')->group(function () {
+    Route::middleware('role:admin,staf_spi')->group(function () {
 
+        Route::patch('/dokumen/{dokumen}/status', [
+            DokumenController::class,
+            'updateStatus'
+        ])->name('dokumen.updateStatus');
+
+        Route::post('/dokumen/{dokumen}/archive', [
+            DokumenController::class,
+            'archive'
+        ])->name('dokumen.archive');
+
+        Route::post('/dokumen/{dokumen}/restore', [
+            DokumenController::class,
+            'restore'
+        ])->name('dokumen.restore');
+    });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | AKSI PERUBAHAN STATUS SK KHUSUS ADMIN
+    |--------------------------------------------------------------------------
+    */
+
+    Route::middleware('role:admin,staf_spi')->group(function () {
+
+        Route::patch('/sk/{suratKeputusan}/status', [
+            SuratKeputusanController::class,
+            'updateStatus'
+        ])->name('sk.updateStatus');
+
+        Route::post('/sk/{suratKeputusan}/archive', [
+            SuratKeputusanController::class,
+            'simpanArsip'
+        ])->name('sk.simpanArsip');
+    });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | MASTER DATA
+    |--------------------------------------------------------------------------
+    */
+
+    Route::middleware('role:admin,staf_spi')->group(function () {
         Route::resource('kategori', KategoriDokumenController::class)
             ->except(['show'])
             ->names('kategori');
+    });
 
+    Route::middleware('role:admin')->group(function () {
         Route::resource('pengguna', UserController::class)
             ->except(['show'])
             ->names('pengguna');
 
-        Route::get('/log-aktivitas', [
-            LogAktivitasController::class,
-            'index'
-        ])->name('log-aktivitas.index');
 
-        Route::get('/profil', [ProfilController::class, 'index'])
-            ->name('profil.index');
 
-        Route::put('/profil', [ProfilController::class, 'update'])
-            ->name('profil.update');
     });
+
 
     /*
     |--------------------------------------------------------------------------
     | LOGOUT
     |--------------------------------------------------------------------------
     */
+
+    Route::get('/log-aktivitas', [LogAktivitasController::class, 'index'])
+        ->middleware('role:admin,auditee')->name('log-aktivitas.index');
+
+    Route::middleware('role:admin,staf_spi,auditee')->group(function () {
+        Route::get('/profil', [ProfilController::class, 'index'])->name('profil.index');
+        Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
+    });
 
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');

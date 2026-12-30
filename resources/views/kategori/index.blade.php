@@ -5,257 +5,13 @@
 @section('breadcrumb', 'Master Data / Kategori Dokumen')
 
 @push('styles')
-<link rel="stylesheet" href="{{ asset('asset/css/laporan.css') }}">
-
-<style>
-    .kategori-page {
-        padding-bottom: 30px;
-    }
-
-    .kategori-toolbar {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 15px;
-        flex-wrap: wrap;
-        margin-bottom: 22px;
-    }
-
-    .kategori-btn {
-        display: inline-flex;
-        justify-content: center;
-        align-items: center;
-        gap: 7px;
-        padding: 10px 16px;
-        border: none;
-        border-radius: 8px;
-        font-size: 13px;
-        font-weight: 700;
-        cursor: pointer;
-        text-decoration: none;
-    }
-
-    .kategori-btn-primary {
-        background: #0753c5;
-        color: white;
-    }
-
-    .kategori-btn-primary:hover {
-        background: #0644a1;
-        color: white;
-    }
-
-    .kategori-search {
-        display: flex;
-        gap: 8px;
-        flex-wrap: wrap;
-    }
-
-    .kategori-search input {
-        width: 260px;
-        max-width: 100%;
-        padding: 10px 13px;
-        border: 1px solid #dce3ef;
-        border-radius: 8px;
-        outline: none;
-    }
-
-    .kategori-search input:focus,
-    .kategori-form input:focus,
-    .kategori-form textarea:focus,
-    .kategori-form select:focus {
-        border-color: #0753c5;
-        box-shadow: 0 0 0 3px rgba(7, 83, 197, .1);
-    }
-
-    .kategori-code {
-        display: inline-block;
-        padding: 5px 9px;
-        border-radius: 6px;
-        background: #edf2ff;
-        color: #0753c5;
-        font-size: 11px;
-        font-weight: 750;
-    }
-
-    .kategori-status {
-        display: inline-block;
-        padding: 5px 10px;
-        border-radius: 20px;
-        font-size: 11px;
-        font-weight: 700;
-    }
-
-    .status-aktif {
-        color: #16834a;
-        background: #e7f8ee;
-    }
-
-    .status-nonaktif {
-        color: #c03945;
-        background: #fff0f0;
-    }
-
-    .kategori-actions {
-        display: flex;
-        gap: 7px;
-        align-items: center;
-    }
-
-    .kategori-action {
-        padding: 7px 11px;
-        border: none;
-        border-radius: 6px;
-        text-decoration: none;
-        font-size: 11px;
-        font-weight: 700;
-        cursor: pointer;
-    }
-
-    .action-edit {
-        background: #edf2ff;
-        color: #0753c5;
-    }
-
-    .action-delete {
-        background: #fff0f0;
-        color: #d43d4b;
-    }
-
-    .kategori-alert {
-        padding: 12px 16px;
-        border-radius: 8px;
-        margin-bottom: 16px;
-        font-size: 13px;
-    }
-
-    .kategori-alert-success {
-        background: #e7f8ee;
-        color: #16834a;
-    }
-
-    .kategori-alert-error {
-        background: #fff0f0;
-        color: #c03945;
-    }
-
-    /* MODAL */
-    .kategori-modal {
-        display: none;
-        position: fixed;
-        inset: 0;
-        z-index: 9999;
-        background: rgba(15, 30, 55, .5);
-        justify-content: center;
-        align-items: center;
-        padding: 20px;
-    }
-
-    .kategori-modal.show {
-        display: flex;
-    }
-
-    .kategori-modal-content {
-        width: 100%;
-        max-width: 550px;
-        max-height: 90vh;
-        overflow-y: auto;
-        background: white;
-        border-radius: 13px;
-        box-shadow: 0 15px 45px rgba(0,0,0,.15);
-    }
-
-    .kategori-modal-header {
-        padding: 20px 24px;
-        border-bottom: 1px solid #edf0f5;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-
-    .kategori-modal-header h3 {
-        margin: 0;
-        font-size: 18px;
-        font-weight: 750;
-        color: #18345b;
-    }
-
-    .kategori-modal-close {
-        border: none;
-        background: transparent;
-        font-size: 25px;
-        cursor: pointer;
-        color: #718096;
-    }
-
-    .kategori-modal-body {
-        padding: 22px 24px;
-    }
-
-    .kategori-form-group {
-        margin-bottom: 17px;
-    }
-
-    .kategori-form-group label {
-        display: block;
-        margin-bottom: 7px;
-        font-size: 13px;
-        font-weight: 700;
-        color: #34445d;
-    }
-
-    .kategori-form input,
-    .kategori-form textarea,
-    .kategori-form select {
-        width: 100%;
-        padding: 11px 13px;
-        border: 1px solid #dce3ef;
-        border-radius: 8px;
-        font-size: 13px;
-        outline: none;
-    }
-
-    .kategori-form textarea {
-        min-height: 90px;
-        resize: vertical;
-    }
-
-    .kategori-form-footer {
-        display: flex;
-        justify-content: flex-end;
-        gap: 9px;
-        padding-top: 10px;
-    }
-
-    .kategori-btn-cancel {
-        background: #edf0f5;
-        color: #44546a;
-    }
-
-    .kategori-empty {
-        text-align: center;
-        padding: 30px;
-        color: #8792a3;
-    }
-
-    @media(max-width: 650px) {
-        .kategori-search,
-        .kategori-search input {
-            width: 100%;
-        }
-
-        .kategori-toolbar {
-            align-items: stretch;
-        }
-    }
-</style>
+<link rel="stylesheet" href="{{ asset('css/kategori.css') }}?v=5">
+@include('partials.sidokspi-feedback')
 @endpush
 
 @section('content')
+<div class="kategori-page">
 
-<div class="laporan-page kategori-page">
-
-    {{-- HEADER --}}
     <div class="laporan-header">
         <div class="laporan-heading">
             <div class="laporan-breadcrumb">
@@ -264,195 +20,368 @@
 
             <h2>Master Data Kategori Dokumen</h2>
 
-            <p>
-                Kelola kategori untuk pengelompokan dokumen SPI.
-            </p>
+            <p>Kelola kategori utama dan subkategori dokumen SPI.</p>
         </div>
 
         <button type="button"
                 class="kategori-btn kategori-btn-primary"
-                onclick="bukaModalKategori()">
+                data-add-category>
             + Tambah Kategori
         </button>
     </div>
 
-    {{-- NOTIFIKASI --}}
-    @if(session('success'))
-        <div class="kategori-alert kategori-alert-success">
-            {{ session('success') }}
-        </div>
-    @endif
-
-    @if(session('error'))
-        <div class="kategori-alert kategori-alert-error">
-            {{ session('error') }}
-        </div>
-    @endif
-
-    @if($errors->any())
-        <div class="kategori-alert kategori-alert-error">
-            <strong>Periksa kembali data yang dimasukkan:</strong>
-            <ul style="margin:7px 0 0 18px;">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
-    {{-- PANEL TABEL --}}
     <div class="laporan-panel">
 
         <div class="panel-heading">
             <h3>Daftar Kategori Dokumen</h3>
             <p>
-                Daftar kategori dokumen yang tersedia dalam sistem.
+                Klik kolom untuk mengubah data. Enter atau klik di luar untuk menyimpan, Esc untuk membatalkan.
             </p>
         </div>
 
-        {{-- PENCARIAN --}}
-        <div class="kategori-toolbar" style="padding: 0 20px;">
+        <div class="kategori-toolbar">
 
             <form action="{{ route('kategori.index') }}"
                   method="GET"
-                  class="kategori-search">
+                  class="kategori-search"
+                  id="kategoriSearchForm">
 
                 <input type="text"
                        name="search"
-                       placeholder="Cari kode atau nama kategori..."
+                       id="kategoriSearchInput"
+                       aria-label="Cari kategori"
+                       autocomplete="off"
+                       placeholder="Cari kategori atau subkategori..."
                        value="{{ $search ?? '' }}">
-
-                <button type="submit"
-                        class="kategori-btn kategori-btn-primary">
-                    Cari
-                </button>
-
-                @if(!empty($search))
-                    <a href="{{ route('kategori.index') }}"
-                       class="kategori-btn kategori-btn-cancel">
-                        Reset
-                    </a>
-                @endif
-
             </form>
 
-            <div style="font-size:12px;color:#718096;">
-                Total {{ $kategori->total() }} kategori
+            <span id="kategoriSearchStatus"
+                  role="status"
+                  aria-live="polite"></span>
+
+            <div class="kategori-total" id="kategoriTotal">
+                Total {{ $kategori->total() }} kategori utama
             </div>
 
         </div>
 
-        {{-- TABEL --}}
-        <div class="table-wrapper">
+        <div id="kategoriSaveStatus"
+             role="status"
+             aria-live="polite"></div>
 
-            <table class="laporan-table">
+        <div id="kategoriResults" aria-busy="false">
 
-                <thead>
-                    <tr>
-                        <th>No.</th>
-                        <th>Kode Kategori</th>
-                        <th>Nama Kategori</th>
-                        <th>Keterangan & Lingkup Naskah</th>
-                        <th>Jumlah Berkas</th>
-                        <th>Status</th>
-                        <th>Aksi</th>
-                    </tr>
-                </thead>
+            <div class="table-wrapper">
 
-                <tbody>
+                <table class="laporan-table kategori-hierarchy-table">
 
-                    @forelse($kategori as $index => $item)
-
+                    <thead>
                         <tr>
+                            <th>No.</th>
 
-                            <td>
-                                {{ $kategori->firstItem() + $index }}
-                            </td>
+                            @foreach([
+                                'kode_kategori' => 'Kode Kategori',
+                                'nama_kategori' => 'Nama Kategori',
+                                'keterangan' => 'Keterangan & Lingkup Naskah',
+                                'dokumen_count' => 'Jumlah Berkas',
+                                'status' => 'Status'
+                            ] as $column => $label)
 
-                            <td>
-                                <span class="kategori-code">
-                                    {{ $item->kode_kategori }}
-                                </span>
-                            </td>
+                                @php
+                                    $isSorted = ($sort ?? 'kode_kategori') === $column;
+                                    $isAscending = ($direction ?? 'asc') === 'asc';
+                                @endphp
 
-                            <td class="table-primary-text">
-                                {{ $item->nama_kategori }}
-                            </td>
+                                <th aria-sort="{{ $isSorted ? ($isAscending ? 'ascending' : 'descending') : 'none' }}">
+                                    <a class="kategori-sort"
+                                       href="{{ route('kategori.index', array_merge(request()->except('page'), [
+                                           'sort' => $column,
+                                           'direction' => $isSorted && $isAscending ? 'desc' : 'asc'
+                                       ])) }}">
 
-                            <td>
-                                {{ $item->keterangan ?: '-' }}
-                            </td>
+                                        <span>{{ $label }}</span>
 
-                            <td>
-                                {{ $item->dokumen_count }} berkas
-                            </td>
+                                        <span class="kategori-sort-icon"
+                                              aria-hidden="true">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle;">
+                                                @if (!$isSorted || $isAscending)
+                                                    <path d="M8 20V4m-4 4 4-4 4 4"/>
+                                                @endif
+                                                @if (!$isSorted || !$isAscending)
+                                                    <path d="M16 4v16m-4-4 4 4 4-4"/>
+                                                @endif
+                                            </svg>
+                                        </span>
 
-                            <td>
-                                @if($item->status === 'aktif')
-                                    <span class="kategori-status status-aktif">
-                                        Aktif
-                                    </span>
-                                @else
-                                    <span class="kategori-status status-nonaktif">
-                                        Nonaktif
-                                    </span>
-                                @endif
-                            </td>
-
-                            <td>
-                                <div class="kategori-actions">
-
-                                    <a href="{{ route('kategori.edit', $item->id) }}"
-                                       class="kategori-action action-edit">
-                                        Edit
                                     </a>
+                                </th>
 
-                                    <form action="{{ route('kategori.destroy', $item->id) }}"
-                                          method="POST"
-                                          onsubmit="return confirm('Yakin ingin menghapus kategori ini?')">
+                            @endforeach
 
-                                        @csrf
-                                        @method('DELETE')
-
-                                        <button type="submit"
-                                                class="kategori-action action-delete">
-                                            Hapus
-                                        </button>
-
-                                    </form>
-
-                                </div>
-                            </td>
-
+                            <th>Aksi</th>
                         </tr>
+                    </thead>
 
-                    @empty
+                    <tbody>
 
-                        <tr>
-                            <td colspan="7" class="kategori-empty">
-                                Belum ada kategori dokumen.
-                            </td>
-                        </tr>
+                        @forelse($kategori as $index => $item)
 
-                    @endforelse
+                            @php
+                                $expanded = filled($search ?? '');
+                                $nomor = $kategori->firstItem() + $index;
+                            @endphp
 
-                </tbody>
+                            @foreach(collect([$item])->concat($item->children) as $entry)
 
-            </table>
+                                @php
+                                    $isChild = $entry->parent_id !== null;
+                                @endphp
 
-        </div>
+                                <tr
+                                    class="{{ $isChild ? 'kategori-child-row' : 'kategori-parent-row' }}"
+                                    data-update-url="{{ route('kategori.update', $entry->id) }}"
+                                    data-category-id="{{ $entry->id }}"
+                                    @if($isChild)
+                                        data-parent-id="{{ $item->id }}"
+                                        @if(!$expanded) hidden @endif
+                                    @endif
+                                >
 
-        {{-- FOOTER TABEL --}}
-        <div class="table-footer">
+                                    <td>
+                                        @if(!$isChild)
+                                            <div class="kategori-tree-number">
 
-            <div class="table-info">
-                Menampilkan {{ $kategori->firstItem() ?? 0 }}
-                sampai {{ $kategori->lastItem() ?? 0 }}
-                dari {{ $kategori->total() }} kategori
+                                                @if($item->children->isNotEmpty())
+                                                    <button type="button"
+                                                            class="kategori-tree-toggle"
+                                                            data-toggle-category="{{ $item->id }}"
+                                                            aria-expanded="{{ $expanded ? 'true' : 'false' }}"
+                                                            aria-label="Tampilkan atau sembunyikan subkategori">
+
+                                                        <svg viewBox="0 0 24 24"
+                                                             width="16"
+                                                             height="16"
+                                                             fill="none"
+                                                             stroke="currentColor"
+                                                             stroke-width="2"
+                                                             stroke-linecap="round"
+                                                             stroke-linejoin="round"
+                                                             aria-hidden="true">
+                                                            <path d="m9 18 6-6-6-6"/>
+                                                        </svg>
+
+                                                    </button>
+                                                @else
+                                                    <span class="kategori-tree-spacer"></span>
+                                                @endif
+
+                                                <span>{{ $nomor }}</span>
+
+                                            </div>
+                                        @else
+                                            <span class="kategori-child-connector">
+                                                &#8627;
+                                            </span>
+                                        @endif
+                                    </td>
+
+                                    <td>
+                                        <div class="kategori-tree-code">
+
+                                            <svg viewBox="0 0 24 24"
+                                                 width="18"
+                                                 height="18"
+                                                 fill="none"
+                                                 stroke="currentColor"
+                                                 stroke-width="1.7"
+                                                 stroke-linecap="round"
+                                                 stroke-linejoin="round"
+                                                 class="kategori-folder-icon"
+                                                 aria-hidden="true">
+                                                <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3z"/>
+                                            </svg>
+
+                                            <input
+                                                class="kategori-inline kategori-inline-code"
+                                                name="kode_kategori"
+                                                value="{{ $entry->kode_kategori }}"
+                                                maxlength="10"
+                                                required
+                                                aria-label="Kode kategori"
+                                            >
+
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <input
+                                            class="kategori-inline"
+                                            name="nama_kategori"
+                                            value="{{ $entry->nama_kategori }}"
+                                            maxlength="100"
+                                            required
+                                            aria-label="Nama kategori"
+                                        >
+
+                                        @if($isChild)
+                                            <div class="kategori-tree-caption">
+                                                Subkategori
+                                            </div>
+                                        @else
+                                            <div class="kategori-tree-caption">
+                                                {{ $item->children->count() }} subkategori
+                                            </div>
+                                        @endif
+                                    </td>
+
+                                    <td>
+                                        <input
+                                            class="kategori-inline"
+                                            name="keterangan"
+                                            value="{{ $entry->keterangan }}"
+                                            maxlength="255"
+                                            placeholder="-"
+                                            aria-label="Keterangan"
+                                        >
+                                    </td>
+
+                                    <td>
+                                        {{ $entry->berkas_count }} berkas
+                                    </td>
+
+                                    <td>
+                                        <select
+                                            class="kategori-inline kategori-inline-status"
+                                            data-status="{{ $entry->status }}"
+                                            name="status"
+                                            aria-label="Status kategori"
+                                        >
+                                            <option value="aktif"
+                                                @selected($entry->status === 'aktif')>
+                                                Aktif
+                                            </option>
+
+                                            <option value="nonaktif"
+                                                @selected($entry->status === 'nonaktif')>
+                                                Nonaktif
+                                            </option>
+                                        </select>
+                                    </td>
+
+                                    <td>
+                                        <div class="kategori-actions">
+
+                                            @if(!$isChild)
+                                                <button
+                                                    type="button"
+                                                    class="kategori-action action-add-child"
+                                                    data-add-category
+                                                    data-parent-id="{{ $entry->id }}"
+                                                    data-parent-name="{{ $entry->kode_kategori }} - {{ $entry->nama_kategori }}"
+                                                    title="Tambah subkategori"
+                                                    aria-label="Tambah subkategori pada {{ $entry->nama_kategori }}"
+                                                >
+                                                    <svg viewBox="0 0 24 24"
+                                                         width="18"
+                                                         height="18"
+                                                         fill="none"
+                                                         stroke="currentColor"
+                                                         stroke-width="1.8"
+                                                         stroke-linecap="round"
+                                                         stroke-linejoin="round"
+                                                         aria-hidden="true">
+                                                        <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3z"/>
+                                                        <path d="M12 10v6M9 13h6"/>
+                                                    </svg>
+                                                </button>
+                                            @endif
+
+                                            <a
+                                                href="{{ route('kategori.edit', $entry->id) }}"
+                                                class="kategori-action action-edit"
+                                                title="Edit kategori"
+                                                aria-label="Edit {{ $entry->nama_kategori }}"
+                                            >
+                                                <svg viewBox="0 0 24 24"
+                                                     width="18"
+                                                     height="18"
+                                                     fill="none"
+                                                     stroke="currentColor"
+                                                     stroke-width="1.8"
+                                                     stroke-linecap="round"
+                                                     stroke-linejoin="round"
+                                                     aria-hidden="true">
+                                                    <path d="m14 5 5 5M4 20l4-1L20 7a2 2 0 0 0-3-3L5 16z"/>
+                                                </svg>
+                                            </a>
+
+                                            <form
+                                                action="{{ route('kategori.destroy', $entry->id) }}"
+                                                method="POST"
+                                                data-confirm-delete
+                                            >
+                                                @csrf
+                                                @method('DELETE')
+
+                                                <button
+                                                    type="submit"
+                                                    class="kategori-action action-delete"
+                                                    title="Hapus kategori"
+                                                    aria-label="Hapus {{ $entry->nama_kategori }}"
+                                                    @disabled(
+                                                        $entry->berkas_count > 0
+                                                        || (!$isChild && $item->children->isNotEmpty())
+                                                    )
+                                                >
+                                                    <svg viewBox="0 0 24 24"
+                                                         width="18"
+                                                         height="18"
+                                                         fill="none"
+                                                         stroke="currentColor"
+                                                         stroke-width="1.8"
+                                                         stroke-linecap="round"
+                                                         stroke-linejoin="round"
+                                                         aria-hidden="true">
+                                                        <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 10v6M14 10v6"/>
+                                                    </svg>
+                                                </button>
+                                            </form>
+
+                                        </div>
+                                    </td>
+
+                                </tr>
+
+                            @endforeach
+
+                        @empty
+
+                            <tr>
+                                <td colspan="7" class="kategori-empty">
+                                    {{ filled($search ?? '') ? 'Kategori tidak ditemukan.' : 'Belum ada kategori dokumen.' }}
+                                </td>
+                            </tr>
+
+                        @endforelse
+
+                    </tbody>
+
+                </table>
+
             </div>
 
-            <div>
-                {{ $kategori->links() }}
+            <div class="table-footer">
+
+                <div class="table-info">
+                    Menampilkan {{ $kategori->firstItem() ?? 0 }}
+                    sampai {{ $kategori->lastItem() ?? 0 }}
+                    dari {{ $kategori->total() }} kategori utama
+                </div>
+
+                <div>
+                    {{ $kategori->withQueryString()->links() }}
+                </div>
+
             </div>
 
         </div>
@@ -461,18 +390,25 @@
 
 </div>
 
-{{-- MODAL TAMBAH KATEGORI --}}
-<div class="kategori-modal" id="modalKategori">
+<div class="kategori-modal"
+     id="modalKategori"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="kategori-modal-title"
+     data-open-on-load="{{ $errors->any() ? 'true' : 'false' }}">
 
     <div class="kategori-modal-content">
 
         <div class="kategori-modal-header">
 
-            <h3>Tambah Kategori Baru</h3>
+            <h3 id="kategori-modal-title">
+                Tambah Kategori Baru
+            </h3>
 
             <button type="button"
                     class="kategori-modal-close"
-                    onclick="tutupModalKategori()">
+                    aria-label="Tutup modal"
+                    data-close-category>
                 &times;
             </button>
 
@@ -482,63 +418,120 @@
 
             <form action="{{ route('kategori.store') }}"
                   method="POST"
-                  class="kategori-form">
+                  class="kategori-form"
+                  id="kategoriCreateForm">
 
                 @csrf
 
-                <div class="kategori-form-group">
+                <input type="hidden"
+                       name="parent_id"
+                       id="modal_parent_id"
+                       value="{{ old('parent_id') }}">
 
-                    <label>Kode Kategori</label>
+                <div class="kategori-parent-info">
 
-                    <input type="text"
-                           name="kode_kategori"
-                           maxlength="10"
-                           placeholder="Contoh: KAT001"
-                           value="{{ old('kode_kategori') }}"
-                           required>
+                    <span class="kategori-parent-info-label">
+                        Jenis Kategori
+                    </span>
+
+                    <strong id="modal_jenis_kategori">
+                        {{ old('parent_id') ? 'Subkategori' : 'Kategori Utama' }}
+                    </strong>
+
+                    <div id="modal_parent_name"
+                         class="kategori-parent-name"
+                         @if(!old('parent_id')) hidden @endif>
+                        {{ old('parent_id') ? 'Kategori induk ID: '.old('parent_id') : '' }}
+                    </div>
+
+                    @error('parent_id')
+                        <div class="kategori-error">{{ $message }}</div>
+                    @enderror
 
                 </div>
 
                 <div class="kategori-form-group">
 
-                    <label>Nama Kategori</label>
+                    <label for="modal_kode_kategori">
+                        Kode Kategori
+                    </label>
 
                     <input type="text"
+                           id="modal_kode_kategori"
+                           name="kode_kategori"
+                           maxlength="10"
+                           placeholder="Masukkan kode kategori"
+                           value="{{ old('kode_kategori') }}"
+                           required>
+
+                    @error('kode_kategori')
+                        <div class="kategori-error">{{ $message }}</div>
+                    @enderror
+
+                </div>
+
+                <div class="kategori-form-group">
+
+                    <label for="modal_nama_kategori">
+                        Nama Kategori
+                    </label>
+
+                    <input type="text"
+                           id="modal_nama_kategori"
                            name="nama_kategori"
                            maxlength="100"
                            placeholder="Masukkan nama kategori"
                            value="{{ old('nama_kategori') }}"
                            required>
 
+                    @error('nama_kategori')
+                        <div class="kategori-error">{{ $message }}</div>
+                    @enderror
+
                 </div>
 
                 <div class="kategori-form-group">
 
-                    <label>Keterangan & Lingkup Naskah</label>
+                    <label for="modal_keterangan">
+                        Keterangan &amp; Lingkup Naskah
+                    </label>
 
-                    <textarea name="keterangan"
+                    <textarea id="modal_keterangan"
+                              name="keterangan"
                               maxlength="255"
                               placeholder="Masukkan keterangan kategori">{{ old('keterangan') }}</textarea>
 
+                    @error('keterangan')
+                        <div class="kategori-error">{{ $message }}</div>
+                    @enderror
+
                 </div>
 
                 <div class="kategori-form-group">
 
-                    <label>Status Keterbukaan Taksonomi</label>
+                    <label for="modal_status">
+                        Status Kategori
+                    </label>
 
-                    <select name="status" required>
+                    <select id="modal_status"
+                            name="status"
+                            required>
 
                         <option value="aktif"
-                            {{ old('status', 'aktif') === 'aktif' ? 'selected' : '' }}>
+                            @selected(old('status', 'aktif') === 'aktif')>
                             Aktif Digunakan
                         </option>
 
                         <option value="nonaktif"
-                            {{ old('status') === 'nonaktif' ? 'selected' : '' }}>
+                            @selected(old('status') === 'nonaktif')>
                             Nonaktif
                         </option>
 
                     </select>
+
+                    @error('status')
+                        <div class="kategori-error">{{ $message }}</div>
+                    @enderror
 
                 </div>
 
@@ -546,12 +539,13 @@
 
                     <button type="button"
                             class="kategori-btn kategori-btn-cancel"
-                            onclick="tutupModalKategori()">
+                            data-close-category>
                         Batal
                     </button>
 
                     <button type="submit"
-                            class="kategori-btn kategori-btn-primary">
+                            class="kategori-btn kategori-btn-primary"
+                            id="kategoriSubmitButton">
                         Simpan Kategori
                     </button>
 
@@ -564,35 +558,8 @@
     </div>
 
 </div>
-
 @endsection
 
 @push('scripts')
-<script>
-    function bukaModalKategori() {
-        document.getElementById('modalKategori').classList.add('show');
-    }
-
-    function tutupModalKategori() {
-        document.getElementById('modalKategori').classList.remove('show');
-    }
-
-    document.addEventListener('click', function(event) {
-        const modal = document.getElementById('modalKategori');
-
-        if (event.target === modal) {
-            tutupModalKategori();
-        }
-    });
-
-    document.addEventListener('keydown', function(event) {
-        if (event.key === 'Escape') {
-            tutupModalKategori();
-        }
-    });
-
-    @if($errors->any())
-        bukaModalKategori();
-    @endif
-</script>
+<script src="{{ asset('js/kategori.js') }}?v=5" defer></script>
 @endpush

@@ -1,36 +1,34 @@
-
 @extends('layouts.app')
 
 @section('title', 'Daftar Dokumen - SIDOKSPI')
-
 @section('active-menu', 'documents')
-
 @section('breadcrumb', 'Dokumen / Daftar Dokumen')
-
 @section('search-action', route('dokumen.index'))
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('asset/css/daftar-dokumen.css') }}">
+<link rel="stylesheet" href="{{ asset('asset/css/daftar-dokumen.css') }}">
 @endpush
 
 @section('content')
 
-<section class="page-heading" aria-labelledby="page-title">
+@php
+    $isAdmin = auth()->user()->role === 'admin';
+@endphp
 
-    <div>
+<section class="page-heading">
+    <div class="page-heading-copy">
         <div class="eyebrow">
             Portal SPI <span aria-hidden="true">›</span> Beranda Administrasi
         </div>
 
-        <h1 id="page-title">Daftar Dokumen Pengawasan</h1>
+        <h1>Daftar Dokumen Pengawasan</h1>
 
         <p class="page-description">
-            Kelola dan telusuri seluruh berkas audit operasional, laporan hasil audit (LHA), KKP, dan arsip dokumen SPI PDAM Tirta Pinang dalam repositori terenkripsi berbasis kepatuhan ISO 27001.
+            Kelola dan telusuri seluruh berkas audit operasional, laporan hasil audit (LHA), KKP, dan arsip dokumen SPI PDAM Tirta Pinang dalam repositori berbasis kepatuhan.
         </p>
     </div>
 
     <div class="heading-actions">
-
         <a
             href="{{ route('dokumen.export', request()->only(['search', 'kategori', 'tahun', 'status'])) }}"
             class="button export-button"
@@ -42,29 +40,25 @@
             Ekspor Data
         </a>
 
+        @if(auth()->user()?->canManageFiles())
         <a class="button primary" href="{{ route('dokumen.create') }}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/>
             </svg>
             Unggah Dokumen
         </a>
-
+        @endif
     </div>
-
 </section>
 
-{{-- STATISTIK DOKUMEN --}}
-<section class="stats-grid" aria-label="Statistik dokumen">
-
+<section class="stats-grid">
     <article class="stat-card">
-        <div>
+        <div class="stat-content">
             <div class="stat-label">Total Dokumen Terdaftar</div>
-
             <div class="stat-value">
                 {{ number_format($totalDokumen, 0, ',', '.') }}
             </div>
-
-            <span class="stat-note">Dokumen SPI</span>
+            <span class="stat-note">Seluruh dokumen tersimpan</span>
         </div>
 
         <span class="stat-icon">
@@ -76,14 +70,12 @@
     </article>
 
     <article class="stat-card">
-        <div>
-            <div class="stat-label">Dokumen Aktif & Terbuka</div>
-
-            <div class="stat-value" style="color:#087c68">
+        <div class="stat-content">
+            <div class="stat-label">Dokumen Aktif</div>
+            <div class="stat-value value-teal">
                 {{ number_format($dokumenAktif, 0, ',', '.') }}
             </div>
-
-            <span class="stat-note">Dokumen tidak diarsipkan</span>
+            <span class="stat-note">Dokumen berstatus aktif</span>
         </div>
 
         <span class="stat-icon teal">
@@ -95,14 +87,12 @@
     </article>
 
     <article class="stat-card">
-        <div>
+        <div class="stat-content">
             <div class="stat-label">Dokumen Diarsipkan</div>
-
-            <div class="stat-value" style="color:#78839a">
+            <div class="stat-value value-gray">
                 {{ number_format($dokumenDiarsipkan, 0, ',', '.') }}
             </div>
-
-            <span class="stat-note">Status arsip</span>
+            <span class="stat-note">Dokumen masuk arsip</span>
         </div>
 
         <span class="stat-icon gray">
@@ -112,20 +102,28 @@
             </svg>
         </span>
     </article>
-
 </section>
 
-{{-- TABEL DOKUMEN --}}
-<section class="table-panel" aria-label="Daftar dokumen">
+<section class="table-panel">
+    <div class="panel-heading">
+        <div>
+            <h2>Daftar Dokumen Pengawasan</h2>
+            <p>
+                Kelola, telusuri, dan pantau seluruh dokumen pengawasan SPI yang tersimpan dalam sistem.
+            </p>
+        </div>
+
+        <span class="panel-total">
+            {{ number_format($dokumen->total(), 0, ',', '.') }} dokumen
+        </span>
+    </div>
 
     <div class="audit-strip">
-
         <span class="audit-title">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="m12 3 8 3v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-3Z"/>
                 <path d="m9 12 2 2 4-4"/>
             </svg>
-
             Audit Ledger Kearsipan Digital SPI — Terenkripsi Server Mandiri Tirta Pinang
         </span>
 
@@ -133,13 +131,10 @@
             Terakhir diperbarui:
             {{ now()->locale('id')->translatedFormat('d M Y H:i') }} WIB
         </span>
-
     </div>
 
-    {{-- FILTER DOKUMEN --}}
     <form class="filter-bar" method="GET" action="{{ route('dokumen.index') }}">
-
-        <label class="filter-control">
+        <label class="filter-control search-control">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="10.8" cy="10.8" r="6.8"/>
                 <path d="m16 16 5 5"/>
@@ -150,7 +145,7 @@
                 name="search"
                 value="{{ $search }}"
                 placeholder="Cari nomor dokumen, judul berkas, atau pengunggah..."
-                aria-label="Cari nomor dokumen, judul, atau pengunggah"
+                aria-label="Cari dokumen"
             >
         </label>
 
@@ -158,12 +153,12 @@
             <select name="kategori" aria-label="Filter kategori">
                 <option value="">Semua Kategori</option>
 
-                @foreach ($kategori as $item)
+                @foreach ($kategori as $itemKategori)
                     <option
-                        value="{{ $item->id }}"
-                        @selected((string) $selectedKategori === (string) $item->id)
+                        value="{{ $itemKategori->id }}"
+                        @selected((string) $selectedKategori === (string) $itemKategori->id)
                     >
-                        {{ $item->nama_kategori }}
+                        {{ $itemKategori->nama_kategori }}
                     </option>
                 @endforeach
             </select>
@@ -187,57 +182,40 @@
         <label class="filter-control">
             <select name="status" aria-label="Filter status">
                 <option value="">Semua Status</option>
-
-                <option value="final" @selected($selectedStatus === 'final')>
-                    Aktif
-                </option>
-
-                <option value="draft" @selected($selectedStatus === 'draft')>
-                    Draft
-                </option>
-
-                <option value="arsip" @selected($selectedStatus === 'arsip')>
-                    Arsip
-                </option>
+                <option value="aktif" @selected($selectedStatus === 'aktif')>Aktif</option>
+                <option value="arsip" @selected($selectedStatus === 'arsip')>Arsip</option>
             </select>
         </label>
 
-        <button class="button primary" type="submit">
+        <button class="button primary filter-submit" type="submit">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M4 5h16M7 12h10m-7 7h4"/>
             </svg>
-
             Terapkan
         </button>
 
         <a class="reset-link" href="{{ route('dokumen.index') }}">
             Reset
         </a>
-
     </form>
 
-    {{-- TABEL --}}
     <div class="table-scroll">
-
-        <table>
-
+        <table class="document-table">
             <thead>
                 <tr>
-                    <th>NO</th>
-                    <th>NOMOR DOKUMEN</th>
-                    <th>JUDUL BERKAS DOKUMEN</th>
-                    <th>KATEGORI</th>
-                    <th>TANGGAL</th>
-                    <th>PENGUNGGAH</th>
-                    <th>STATUS</th>
-                    <th>AKSI MANAJEMEN</th>
+                    <th class="column-number">No.</th>
+                    <th>Nomor Dokumen</th>
+                    <th>Judul Berkas Dokumen</th>
+                    <th>Kategori</th>
+                    <th>Tanggal</th>
+                    <th>Pengunggah</th>
+                    <th>Status</th>
+                    <th class="column-actions">Aksi</th>
                 </tr>
             </thead>
 
             <tbody>
-
                 @forelse ($dokumen as $item)
-
                     @php
                         $uploaderName = $item->uploader?->nama_lengkap ?? 'Tidak diketahui';
 
@@ -247,19 +225,19 @@
                             ->map(fn ($part) => mb_substr($part, 0, 1))
                             ->implode('');
 
-                        $statusClass = $item->status === 'arsip'
-                            ? 'archived'
-                            : ($item->status === 'draft' ? 'draft' : '');
+                        $statusClass = match ($item->status) {
+                            'arsip' => 'archived',
+                            default => '',
+                        };
 
-                        $statusLabel = [
-                            'final' => 'Aktif',
-                            'draft' => 'Draft',
-                            'arsip' => 'Arsip'
-                        ][$item->status] ?? ucfirst($item->status);
+                        $statusLabel = match ($item->status) {
+                            'aktif' => 'Aktif',
+                            'arsip' => 'Arsip',
+                            default => ucfirst($item->status),
+                        };
                     @endphp
 
                     <tr>
-
                         <td class="number-cell">
                             {{ $dokumen->firstItem() + $loop->index }}
                         </td>
@@ -270,7 +248,7 @@
                             </span>
                         </td>
 
-                        <td>
+                        <td class="document-title-cell">
                             <span class="doc-title" title="{{ $item->judul }}">
                                 {{ $item->judul }}
                             </span>
@@ -290,33 +268,27 @@
                             </span>
                         </td>
 
-                        <td>
+                        <td class="date-cell">
                             {{ $item->tanggal_dokumen?->locale('id')->translatedFormat('d M Y') ?? '—' }}
                         </td>
 
                         <td>
                             <span class="uploader">
-
                                 <span class="uploader-avatar">
                                     {{ mb_strtoupper($uploaderInitials ?: 'U') }}
                                 </span>
-
-                                {{ $uploaderName }}
-
+                                <span class="uploader-name">{{ $uploaderName }}</span>
                             </span>
                         </td>
 
                         <td>
                             <span class="status {{ $statusClass }}">
-                                {{ $statusLabel }}
-                            </span>
+                                    {{ $statusLabel }}
+                                </span>
                         </td>
 
-                        {{-- AKSI MANAJEMEN --}}
                         <td>
                             <span class="actions">
-
-                                {{-- DETAIL --}}
                                 <a
                                     href="{{ route('dokumen.show', $item->id) }}"
                                     class="action-button"
@@ -329,7 +301,6 @@
                                     </svg>
                                 </a>
 
-                                {{-- UNDUH --}}
                                 <a
                                     href="{{ route('dokumen.download', $item->id) }}"
                                     class="action-button"
@@ -341,78 +312,11 @@
                                     </svg>
                                 </a>
 
-                                {{-- ARSIP --}}
-                                @if ($item->status !== 'arsip')
-
-                                    <form
-                                        action="{{ route('dokumen.archive', $item->id) }}"
-                                        method="POST"
-                                        onsubmit="return confirm('Apakah Anda yakin ingin mengarsipkan dokumen ini?');"
-                                    >
-                                        @csrf
-
-                                        <button
-                                            class="action-button archive-button"
-                                            type="submit"
-                                            aria-label="Arsipkan dokumen"
-                                            title="Arsipkan dokumen"
-                                        >
-                                            <svg
-                                                viewBox="0 0 24 24"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                stroke-width="1.8"
-                                                stroke-linecap="round"
-                                                stroke-linejoin="round"
-                                            >
-                                                <path d="M3 5h18v4H3z"/>
-                                                <path d="M5 9v11h14V9"/>
-                                                <path d="M9 13h6"/>
-                                                <path d="M9 16h6"/>
-                                            </svg>
-                                        </button>
-                                    </form>
-
-                                @endif
-
-                                {{-- HAPUS --}}
-                                <form
-                                    action="{{ route('dokumen.destroy', $item->id) }}"
-                                    method="POST"
-                                    onsubmit="return confirm('Apakah Anda yakin ingin menghapus dokumen ini? Data dan file dokumen akan dihapus secara permanen.');"
-                                >
-                                    @csrf
-                                    @method('DELETE')
-
-                                    <button
-                                        class="action-button delete-button"
-                                        type="submit"
-                                        aria-label="Hapus dokumen"
-                                        title="Hapus dokumen"
-                                    >
-                                        <svg
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            stroke-width="1.8"
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                        >
-                                            <path d="M3 6h18"/>
-                                            <path d="M8 6V4h8v2"/>
-                                            <path d="m19 6-1 14H6L5 6"/>
-                                            <path d="M10 11v5m4-5v5"/>
-                                        </svg>
-                                    </button>
-                                </form>
-
+                                @include('partials.file-actions', ['prefix' => 'dokumen', 'fileId' => $item->id, 'fileStatus' => $item->status])
                             </span>
                         </td>
-
                     </tr>
-
                 @empty
-
                     <tr>
                         <td class="empty-cell" colspan="8">
                             {{ $search !== '' || $selectedKategori !== '' || $selectedTahun !== '' || $selectedStatus !== ''
@@ -420,49 +324,32 @@
                                 : 'Belum ada dokumen untuk ditampilkan.' }}
                         </td>
                     </tr>
-
                 @endforelse
-
             </tbody>
-
         </table>
-
     </div>
 
-    {{-- PAGINATION --}}
     <div class="table-footer">
-
         <span class="pagination-summary">
-
             @if ($dokumen->total() > 0)
-
                 Menampilkan
                 <strong>{{ $dokumen->firstItem() }}–{{ $dokumen->lastItem() }}</strong>
                 dari
                 <strong>{{ number_format($dokumen->total(), 0, ',', '.') }}</strong>
                 total data
-
             @else
-
                 Menampilkan <strong>0</strong> dari <strong>0</strong> total data
-
             @endif
-
         </span>
 
         <div class="pagination">
             {{ $dokumen->onEachSide(1)->links() }}
         </div>
-
     </div>
-
 </section>
 
-{{-- INTEGRITAS DOKUMEN --}}
-<aside class="integrity" aria-label="Integritas dokumen">
-
+<aside class="integrity">
     <div class="integrity-copy">
-
         <span class="integrity-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                 <path d="m12 3 8 3v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-3Z"/>
@@ -470,25 +357,21 @@
             </svg>
         </span>
 
-        <span>
+        <span class="integrity-text">
             <strong>Integritas Audit Internal SPI PDAM Tirta Pinang</strong>
-
             <span>
                 Setiap berkas audit dilindungi tanda tangan elektronik dan checksum hash SHA-256 untuk menjamin orisinalitas data bukti pengawasan.
             </span>
         </span>
-
     </div>
 
-    <span class="button" aria-disabled="true">
+    <span class="integrity-badge" aria-disabled="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <circle cx="12" cy="12" r="9"/>
             <path d="m8 12 2.5 2.5L16 9"/>
         </svg>
-
         Validasi Integritas Dokumen
     </span>
-
 </aside>
 
 @endsection

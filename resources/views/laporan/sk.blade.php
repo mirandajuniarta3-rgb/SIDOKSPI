@@ -4,14 +4,16 @@
 @section('active-menu', 'laporan')
 @section('breadcrumb', 'Laporan / Rekap SK')
 
+
+
 @push('styles')
-<link rel="stylesheet" href="{{ asset('asset/css/laporan.css') }}">
+<link rel="stylesheet" href="{{ asset('css/sidokspi-register.css') }}?v=2">
 @endpush
 
 @section('content')
 <div class="laporan-page">
 
-    {{-- HEADER --}}
+
     <div class="laporan-header">
         <div class="laporan-heading">
             <div class="laporan-breadcrumb">LAPORAN / SURAT KEPUTUSAN</div>
@@ -20,12 +22,12 @@
         </div>
 
         <button type="button" onclick="window.print()" class="btn-cetak">
-            <i class="bi bi-printer"></i>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 8V3h12v5M6 17H3V9h18v8h-3M6 14h12v7H6z"/></svg>
             Cetak Laporan
         </button>
     </div>
 
-    {{-- STATISTIK --}}
+
     <div class="laporan-stats">
 
         <div class="stat-card stat-blue">
@@ -40,23 +42,15 @@
 
         <div class="stat-card stat-green">
             <div class="stat-top">
-                <span class="stat-label">SK Final</span>
+                <span class="stat-label">SK Aktif</span>
                 <span class="stat-icon">
                     <i class="bi bi-check-circle"></i>
                 </span>
             </div>
-            <div class="stat-number">{{ $skFinal }}</div>
+            <div class="stat-number">{{ $skAktif }}</div>
         </div>
 
-        <div class="stat-card stat-orange">
-            <div class="stat-top">
-                <span class="stat-label">SK Draft</span>
-                <span class="stat-icon">
-                    <i class="bi bi-pencil-square"></i>
-                </span>
-            </div>
-            <div class="stat-number">{{ $skDraft }}</div>
-        </div>
+
 
         <div class="stat-card stat-gray">
             <div class="stat-top">
@@ -70,33 +64,39 @@
 
     </div>
 
-    {{-- FILTER --}}
-    <div class="laporan-panel filter-panel">
+
+    <div class="laporan-panel">
 
         <div class="panel-heading">
             <h3>
-                <i class="bi bi-funnel"></i>
-                Filter Data Surat Keputusan
+                <i class="bi bi-table"></i>
+                Data Rekap Surat Keputusan
             </h3>
-            <p>Gunakan pencarian dan filter untuk menemukan Surat Keputusan.</p>
+            <p>Daftar Surat Keputusan berdasarkan filter yang dipilih.</p>
         </div>
 
         <div class="panel-body">
-            <form action="{{ route('laporan.sk') }}" method="GET">
+            <form action="{{ route('laporan.sk') }}"
+                  method="GET"
+                  id="filterSkForm">
 
                 <div class="filter-grid">
+
 
                     <div class="filter-field">
                         <label for="search">Cari Surat Keputusan</label>
                         <input
-                            type="text"
+                            type="search"
                             id="search"
                             name="search"
                             class="filter-control"
                             value="{{ $search }}"
                             placeholder="Nomor SK, judul, tentang, pengunggah..."
+                            autocomplete="off"
+                            maxlength="100"
                         >
                     </div>
+
 
                     <div class="filter-field">
                         <label for="tahun">Tahun</label>
@@ -118,6 +118,7 @@
                         </select>
                     </div>
 
+
                     <div class="filter-field">
                         <label for="status">Status</label>
                         <select
@@ -128,17 +129,10 @@
                             <option value="">Semua Status</option>
 
                             <option
-                                value="final"
-                                {{ $selectedStatus === 'final' ? 'selected' : '' }}
+                                value="aktif"
+                                {{ $selectedStatus === 'aktif' ? 'selected' : '' }}
                             >
-                                Final
-                            </option>
-
-                            <option
-                                value="draft"
-                                {{ $selectedStatus === 'draft' ? 'selected' : '' }}
-                            >
-                                Draft
+                                Aktif
                             </option>
 
                             <option
@@ -150,13 +144,11 @@
                         </select>
                     </div>
 
-                    <div class="filter-actions">
-                        <button type="submit" class="btn-filter">
-                            <i class="bi bi-search"></i>
-                            Cari
-                        </button>
 
-                        <a href="{{ route('laporan.sk') }}" class="btn-reset">
+                    <div class="filter-actions">
+                        <a href="{{ route('laporan.sk') }}"
+                           class="btn-reset">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 9"/></svg>
                             Reset
                         </a>
                     </div>
@@ -164,20 +156,7 @@
                 </div>
             </form>
         </div>
-    </div>
-
-    {{-- TABEL --}}
-    <div class="laporan-panel">
-
-        <div class="panel-heading">
-            <h3>
-                <i class="bi bi-table"></i>
-                Data Rekap Surat Keputusan
-            </h3>
-            <p>Daftar Surat Keputusan berdasarkan filter yang dipilih.</p>
-        </div>
-
-        <div class="table-wrapper">
+    <div class="table-wrapper">
             <table class="laporan-table">
 
                 <thead>
@@ -232,13 +211,9 @@
                             </td>
 
                             <td>
-                                @if ($item->status === 'final')
+                                @if ($item->status === 'aktif')
                                     <span class="status-badge status-final">
-                                        Final
-                                    </span>
-                                @elseif ($item->status === 'draft')
-                                    <span class="status-badge status-draft">
-                                        Draft
+                                        Aktif
                                     </span>
                                 @elseif ($item->status === 'arsip')
                                     <span class="status-badge status-arsip">
@@ -266,7 +241,7 @@
             </table>
         </div>
 
-        {{-- FOOTER TABEL --}}
+
         <div class="table-footer">
 
             <div class="table-info">
@@ -284,3 +259,42 @@
 
 </div>
 @endsection
+
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('filterSkForm');
+    const searchInput = document.getElementById('search');
+    const tahunSelect = document.getElementById('tahun');
+    const statusSelect = document.getElementById('status');
+
+    if (!form || !searchInput || !tahunSelect || !statusSelect) {
+        return;
+    }
+
+    let searchTimer = null;
+
+
+    searchInput.addEventListener('input', function () {
+        clearTimeout(searchTimer);
+
+        searchTimer = setTimeout(function () {
+            form.requestSubmit();
+        }, 400);
+    });
+
+
+    tahunSelect.addEventListener('change', function () {
+        clearTimeout(searchTimer);
+        form.requestSubmit();
+    });
+
+
+    statusSelect.addEventListener('change', function () {
+        clearTimeout(searchTimer);
+        form.requestSubmit();
+    });
+});
+</script>
+@endpush

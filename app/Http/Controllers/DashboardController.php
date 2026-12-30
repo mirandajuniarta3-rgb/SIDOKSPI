@@ -44,9 +44,7 @@ class DashboardController extends Controller
 
         $totalDokumen = Dokumen::count();
 
-        $dokumenFinal = Dokumen::where('status', 'final')->count();
-
-        $dokumenDraft = Dokumen::where('status', 'draft')->count();
+        $dokumenAktif = Dokumen::where('status', 'aktif')->count();
 
         $dokumenDiarsipkan = Dokumen::where('status', 'arsip')->count();
 
@@ -74,13 +72,15 @@ class DashboardController extends Controller
         // ==========================================
 
         $kategori = KategoriDokumen::query()
-            ->withCount('dokumen')
-            ->orderByDesc('dokumen_count')
+            ->whereNull('parent_id')
+            ->withBerkasCount()
+            ->orderByDesc('berkas_count')
+            ->orderBy('kode_kategori')
             ->get();
 
         $kategoriTerbanyak = max(
             1,
-            (int) $kategori->max('dokumen_count')
+            (int) $kategori->max('berkas_count')
         );
 
         // ==========================================
@@ -164,8 +164,7 @@ class DashboardController extends Controller
 
         return view('dashboard.index', [
             'totalDokumen' => $totalDokumen,
-            'dokumenFinal' => $dokumenFinal,
-            'dokumenDraft' => $dokumenDraft,
+            'dokumenAktif' => $dokumenAktif,
             'dokumenDiarsipkan' => $dokumenDiarsipkan,
 
             'totalSk' => $totalSk,
@@ -205,15 +204,12 @@ class DashboardController extends Controller
         // STATISTIK DOKUMEN
         // ==========================================
 
-        $dokumenTerverifikasi = Dokumen::where(
+        $dokumenAktif = Dokumen::where(
             'status',
-            'final'
+            'aktif'
         )->count();
 
-        $dokumenMenunggu = Dokumen::where(
-            'status',
-            'draft'
-        )->count();
+        $totalDokumen = Dokumen::count();
 
         // ==========================================
         // STATISTIK SURAT KEPUTUSAN
@@ -238,12 +234,12 @@ class DashboardController extends Controller
         $totalArsip = $dokumenArsip + $skArsip;
 
         // ==========================================
-        // DOKUMEN MENUNGGU
+        // DOKUMEN AKTIF TERBARU
         // ==========================================
 
-        $daftarMenunggu = Dokumen::query()
+        $daftarAktif = Dokumen::query()
             ->with(['kategori', 'uploader'])
-            ->where('status', 'draft')
+            ->where('status', 'aktif')
             ->latest('created_at')
             ->limit(5)
             ->get();
@@ -260,11 +256,11 @@ class DashboardController extends Controller
             ->get();
 
         return view('dashboard.staf', [
-            'dokumenTerverifikasi' => $dokumenTerverifikasi,
-            'dokumenMenunggu' => $dokumenMenunggu,
-            'skTerdaftar' => $skTerdaftar,
+            'totalDokumenAktif' => $dokumenAktif,
+            'totalDokumen' => $totalDokumen,
+            'totalSK' => $skTerdaftar,
             'totalArsip' => $totalArsip,
-            'daftarMenunggu' => $daftarMenunggu,
+            'daftarAktif' => $daftarAktif,
             'aktivitasSaya' => $aktivitasSaya,
         ]);
     }

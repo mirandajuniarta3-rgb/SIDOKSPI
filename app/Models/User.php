@@ -29,6 +29,21 @@ class User extends Authenticatable
         'password_hash',
     ];
 
+    public function canManageFiles(): bool
+    {
+        return in_array(strtolower(trim($this->role)), ['admin', 'staf_spi'], true);
+    }
+
+    public function canDeleteFiles(): bool
+    {
+        return strtolower(trim($this->role)) === 'admin';
+    }
+
+    public function canViewActivityLog(): bool
+    {
+        return in_array(strtolower(trim($this->role)), ['admin', 'auditee'], true);
+    }
+
     /**
      * Menggunakan password_hash sebagai password autentikasi.
      */

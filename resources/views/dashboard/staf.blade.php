@@ -262,13 +262,13 @@
     <div class="staff-stat-grid">
 
         <div class="staff-stat-card">
-            <span>Total Dokumen Final</span>
-            <strong>{{ $totalDokumenFinal ?? 0 }}</strong>
+            <span>Dokumen Aktif</span>
+            <strong>{{ $totalDokumenAktif ?? 0 }}</strong>
         </div>
 
         <div class="staff-stat-card">
-            <span>Dokumen Draft</span>
-            <strong>{{ $totalDokumenDraft ?? 0 }}</strong>
+            <span>Total Dokumen</span>
+            <strong>{{ $totalDokumen ?? 0 }}</strong>
         </div>
 
         <div class="staff-stat-card">
@@ -284,9 +284,9 @@
     </div>
 
     <div class="staff-section">
-        <h3>Daftar Dokumen Menunggu</h3>
+        <h3>Dokumen Aktif Terbaru</h3>
 
-        @if(isset($daftarMenunggu) && $daftarMenunggu->count())
+        @if(isset($daftarAktif) && $daftarAktif->count())
             <div class="table-responsive">
                 <table class="staff-table">
                     <thead>
@@ -298,7 +298,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach($daftarMenunggu as $index => $dokumen)
+                        @foreach($daftarAktif as $index => $dokumen)
                             <tr>
                                 <td>{{ $index + 1 }}</td>
                                 <td>{{ $dokumen->nama_dokumen ?? $dokumen->judul ?? '-' }}</td>
@@ -312,7 +312,7 @@
                 </table>
             </div>
         @else
-            <p class="staff-empty">Tidak ada dokumen yang menunggu saat ini.</p>
+            <p class="staff-empty">Belum ada dokumen aktif.</p>
         @endif
     </div>
 
@@ -334,7 +334,7 @@
                             <tr>
                                 <td>{{ $index + 1 }}</td>
                                 <td>
-                                    {{ $aktivitas->aktivitas ?? $aktivitas->deskripsi ?? '-' }}
+                                    {{ $aktivitas->aksi ?? $aktivitas->deskripsi ?? '-' }}
                                 </td>
                                 <td>
                                     {{ $aktivitas->created_at?->format('d/m/Y H:i') ?? '-' }}

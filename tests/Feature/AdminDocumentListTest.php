@@ -26,7 +26,7 @@ test('administrators can view and filter the document list', function () {
         'judul' => 'Laporan Audit Tahunan',
         'tanggal_dokumen' => '2026-10-10',
         'tahun' => 2026,
-        'status' => 'final',
+        'status' => 'aktif',
     ]);
     Dokumen::create([
         'kategori_id' => $otherCategory->id,
@@ -39,32 +39,33 @@ test('administrators can view and filter the document list', function () {
     ]);
 
     actingAs($admin)
-        ->get(route('dokumen.index'))
+        ->get(route('file-explorer.index', ['jenis' => 'dokumen']))
         ->assertOk()
-        ->assertSee('Daftar Dokumen Pengawasan')
+        ->assertSee('File Explorer')
         ->assertSee('DOK/SPI/2026/001')
         ->assertSee('Laporan Audit Tahunan')
-        ->assertSee('Kertas Kerja Pemeriksaan');
+        ->assertDontSee('DOK/SPI/2025/002');
 
     actingAs($admin)
-        ->get(route('dokumen.index', [
+        ->get(route('file-explorer.index', [
+            'jenis' => 'dokumen',
             'search' => 'Laporan',
             'kategori' => $auditCategory->id,
             'tahun' => 2026,
-            'status' => 'final',
+            'status' => 'aktif',
         ]))
         ->assertOk()
         ->assertSee('DOK/SPI/2026/001')
         ->assertDontSee('DOK/SPI/2025/002');
 });
 
-test('non-administrators cannot view the document list', function () {
+test('auditee can view the document list', function () {
     /** @var User $user */
     $user = User::factory()->createOne(['role' => 'auditee']);
 
     actingAs($user)
         ->get(route('dokumen.index'))
-        ->assertForbidden();
+        ->assertRedirect(route('file-explorer.index', ['jenis' => 'dokumen']));
 });
 
 test('guests are redirected from the document list to login', function () {
