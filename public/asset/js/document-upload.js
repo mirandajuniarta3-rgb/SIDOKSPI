@@ -318,7 +318,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     <p id="sid-message"></p>
                   </div>
                   <div id="sid-status-actions" class="sid-status-actions" hidden>
-                    <button type="button" id="sid-status-dismiss">Kembali ke preview</button>
+                    <button type="button" id="sid-install-bridge" hidden>Instal Scanner Bridge</button>
+                     <button type="button" id="sid-status-dismiss">Kembali ke preview</button>
                     <button type="button" id="sid-status-retry" hidden>${icon('refresh')} Deteksi ulang</button>
                   </div>
                 </div>
@@ -332,6 +333,56 @@ document.addEventListener('DOMContentLoaded', function () {
       <dialog class="sid-confirm" id="sid-confirm" aria-labelledby="sid-confirm-title"><h3 id="sid-confirm-title"></h3><p id="sid-confirm-message"></p><div class="sid-confirm-actions"><button type="button" id="sid-confirm-no">Kembali</button><button type="button" id="sid-confirm-yes">Ya</button></div></dialog>
     `;
     document.body.appendChild(dialog);
+
+    const setupStyle = document.createElement('style');
+    setupStyle.textContent = `
+        .sid-preview-status[data-tone="setup"] .sid-status-card {
+            border-color: #c9ddfa;
+        }
+        .sid-preview-status[data-tone="setup"] .sid-status-symbol {
+            background: #eaf2ff;
+            color: #2168d6;
+        }
+        .sid-preview-status[data-tone="setup"] #sid-status-title {
+            color: #2168d6;
+        }
+        .sid-preview-status[data-tone="setup"] .sid-status-actions {
+            flex-direction: column;
+            width: 100%;
+            align-items: stretch;
+        }
+        .sid-preview-status[data-tone="setup"] #sid-install-bridge {
+            background: #2168d6;
+            border: 1px solid #2168d6;
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: 700;
+            width: 100%;
+        }
+        .sid-preview-status[data-tone="setup"] #sid-install-bridge:hover {
+            background: #1957b8;
+        }
+        .sid-preview-status[data-tone="setup"] #sid-status-retry {
+            background: #ffffff !important;
+            color: #2168d6 !important;
+            border: 1px solid #c9ddfa !important;
+            transition: background .2s, color .2s, border-color .2s;
+        }
+        .sid-preview-status[data-tone="setup"] #sid-status-retry:hover,
+        .sid-preview-status[data-tone="setup"] #sid-status-retry:focus-visible {
+            background: #eaf2ff !important;
+            color: #1957b8 !important;
+            border-color: #2168d6 !important;
+        }
+        .sid-preview-status[data-tone="setup"] #sid-status-retry svg {
+            stroke: currentColor;
+        }
+        .sid-scan-dialog [hidden] {
+            display: none !important;
+        }
+    `;
+    document.head.appendChild(setupStyle);
     const $ = id => dialog.querySelector('#sid-' + id);
     const bridge = 'http://127.0.0.1:17863';
     let selected = -1, busy = false, urls = [], sessionToken = null;
@@ -346,6 +397,67 @@ document.addEventListener('DOMContentLoaded', function () {
         scanning: 'Sedang memindai…'
     };
     let statusTimer = null;
+    let bridgeRetryTimer = null;
+    let bridgeRetryUntil = 0;
+
+    function stopBridgeRetry() {
+        clearTimeout(bridgeRetryTimer);
+        bridgeRetryTimer = null;
+        bridgeRetryUntil = 0;
+    }
+
+    function scheduleBridgeRetry() {
+        clearTimeout(bridgeRetryTimer);
+
+        if (!dialog.open || Date.now() >= bridgeRetryUntil) {
+            stopBridgeRetry();
+            return;
+        }
+
+        bridgeRetryTimer = setTimeout(async () => {
+            if (!dialog.open) {
+                stopBridgeRetry();
+                return;
+            }
+
+            if (busy) {
+                scheduleBridgeRetry();
+                return;
+            }
+
+            if (scannerStatus !== 'unavailable') {
+                stopBridgeRetry();
+                return;
+            }
+
+            await detectDevices();
+
+            if (scannerStatus === 'unavailable') {
+                scheduleBridgeRetry();
+            } else {
+                stopBridgeRetry();
+            }
+        }, 4000);
+    }
+
+    $('install-bridge').addEventListener('click', () => {
+        const link = document.createElement('a');
+        link.href = '/downloads/SIDOKSPI-Scanner-Setup.exe';
+        link.download = 'SIDOKSPI-Scanner-Setup.exe';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        bridgeRetryUntil = Date.now() + 300000;
+
+        say(
+            'Buka installer yang diunduh. Scanner akan dideteksi secara otomatis setelah instalasi.',
+            'setup',
+            'Menunggu instalasi Scanner Bridge'
+        );
+
+        scheduleBridgeRetry();
+    });
     const hideStatus = () => {
         clearTimeout(statusTimer);
         statusTimer = null;
@@ -367,9 +479,11 @@ document.addEventListener('DOMContentLoaded', function () {
         $('status-symbol').innerHTML = tone === 'progress'
             ? '<span class="sid-status-spinner"></span>'
             : icon(tone === 'success' ? 'check' : tone === 'error' ? 'close' : 'alert');
-        const persistent = tone === 'error' || tone === 'warning';
+        const persistent = tone === 'error' || tone === 'warning' || tone === 'setup';
         $('status-actions').hidden = !persistent;
-        $('status-retry').hidden = !(tone === 'error' && ['offline','unavailable','empty'].includes(scannerStatus));
+        $('install-bridge').hidden = tone !== 'setup';
+        $('status-dismiss').hidden = tone === 'setup';
+        $('status-retry').hidden = !(tone === 'setup' || ((tone === 'error' || tone === 'warning') && ['offline','empty'].includes(scannerStatus)));
         overlay.hidden = false;
         if (!persistent && tone !== 'progress') statusTimer = setTimeout(hideStatus, 1800);
     };
@@ -659,7 +773,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const headers = {'Content-Type':'application/json','X-SIDOKSPI-Client':'scanner-v3'};
         if (sessionToken) headers['X-SIDOKSPI-Token'] = sessionToken;
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), path === '/scan' ? 100000 : 22000);
+        const timeout = setTimeout(() => controller.abort(), path === '/scan' ? 100000 : path === '/session' ? 5000 : 22000);
         try {
             const response = await fetch(bridge + path, {
                 method: 'POST', headers,
@@ -678,6 +792,7 @@ document.addEventListener('DOMContentLoaded', function () {
         } finally { clearTimeout(timeout); }
     }
     function close() {
+        stopBridgeRetry();
         hideStatus(); revoke(); scannedPages = []; selected = -1; verifiedDevice = null; scannerStatus = 'idle';
         $('device').replaceChildren(new Option('Belum terhubung',''));
         sessionToken = null; applyCapabilities(null); setFullscreen(false); dialog.close(); render(); openScannerButton.focus();
@@ -696,7 +811,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const deviceId = $('device').value;
         if (!deviceId) {
             scannerStatus = 'empty';
-            say('Tidak ada scanner WIA terdaftar. Periksa driver dan koneksi.', true,'Scanner tidak ditemukan');
+            say('Scanner Bridge sudah terhubung. Nyalakan scanner dan periksa kabel, Wi-Fi, atau driver.', 'warning','Scanner tidak terdeteksi');
             controls(); return;
         }
         scannerStatus = 'checking'; controls();
@@ -740,7 +855,11 @@ document.addEventListener('DOMContentLoaded', function () {
         } catch (e) {
             sessionToken = null; verifiedDevice = null; scannerStatus = 'unavailable';
             $('device').replaceChildren(new Option('Belum terhubung',''));
-            say(e.message, true);
+            say(
+                'Instal Scanner Bridge untuk menghubungkan scanner dengan SIDOKSPI. Jika sudah terpasang, pastikan bridge aktif dan izin jaringan lokal diberikan.',
+                'setup',
+                'Siapkan Scanner Bridge'
+            );
         } finally { setBusy(false); }
     }
     $('connect').addEventListener('click', detectDevices);
