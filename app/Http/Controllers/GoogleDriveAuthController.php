@@ -17,7 +17,7 @@ class GoogleDriveAuthController extends Controller
 
     public function redirect(Request $request)
     {
-        abort_unless(app()->environment('local'), 403);
+        abort_unless(app()->environment('local', 'production'), 403);
 
         $state = Str::random(64);
 
@@ -34,7 +34,7 @@ class GoogleDriveAuthController extends Controller
 
     public function callback(Request $request)
     {
-        abort_unless(app()->environment('local'), 403);
+        abort_unless(app()->environment('local', 'production'), 403);
 
         $oauth = $request->session()->pull('google_drive_oauth');
         $receivedState = $request->query('state');
