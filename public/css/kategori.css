@@ -710,3 +710,46 @@ th[aria-sort="descending"] .kategori-sort-icon {
 #kategoriResults[aria-busy="true"] {
     cursor: progress;
 }
+
+
+/* Perbaikan posisi modal kategori */
+#modalKategori {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    box-sizing: border-box;
+    padding: 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+#modalKategori.show {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#modalKategori .kategori-modal-content {
+    width: 100%;
+    max-width: 550px;
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+    min-height: 0;
+    overflow-y: auto;
+    margin: auto;
+}
+
+body:has(#modalKategori.show) {
+    overflow: hidden;
+}
+
+@media (max-width: 650px) {
+    #modalKategori {
+        padding: 12px;
+    }
+
+    #modalKategori .kategori-modal-content {
+        max-height: calc(100vh - 24px);
+        max-height: calc(100dvh - 24px);
+    }
+}
