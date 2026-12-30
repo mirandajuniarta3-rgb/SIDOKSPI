@@ -650,7 +650,7 @@
                 <h1>SIDOKSPI<span>.</span></h1>
 
                 <p class="brand-description">
-                    Sistem Penyimpanan Dokumen dan SK Satuan Pengawas Internal Perumda Air Minum Tirta Pinang
+                    Sistem Penyimpanan Dokumen Satuan Pengawas Internal Perumda Air Minum Tirta Pinang
                 </p>
                 <ul class="feature-list">
                     <li class="feature-item">
@@ -659,7 +659,7 @@
                     </li>
                     <li class="feature-item">
                         <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M3 12h18"/><path d="M8 7h8v10H8z"/></svg></span>
-                        <span class="feature-copy"><strong>Pemindaian Dokumen</strong><span>Digitalisasi berkas melalui fitur pemindaian kamera.</span></span>
+                        <span class="feature-copy"><strong>Pemindaian Dokumen</strong><span>Digitalisasi berkas melalui fitur scanner.</span></span>
                     </li>
                     <li class="feature-item">
                         <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 3v5c0 5-4 8-8 10-4-2-8-5-8-10V6z"/><path d="m8 12 3 3 5-5"/></svg></span>
@@ -678,19 +678,19 @@
         <section class="form-panel" aria-labelledby="login-title">
 
             <div class="form-content">
-
+{{--
                 <div class="portal-badge">
                     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                         <path d="M12 2 4.5 5v5.4c0 5 3.2 9.6 7.5 11.6 4.3-2 7.5-6.6 7.5-11.6V5L12 2Zm0 4 4.5 1.8v2.6c0 3.5-1.9 6.8-4.5 8.5-2.6-1.7-4.5-5-4.5-8.5V7.8L12 6Zm-1 3v6h2V9h-2Zm0 7v2h2v-2h-2Z"/>
                     </svg>
 
                     Portal Akses Pegawai &amp; Auditor
-                </div>
+                </div> --}}
 
                 <h2 id="login-title">Selamat Datang</h2>
 
                 <p class="intro">
-                    Silakan masuk ke akun pegawai / auditor SPI Anda untuk melanjutkan verifikasi dan arsip dokumen.
+                    Silakan masuk ke akun anda untuk melanjutkan verifikasi dan arsip dokumen.
                 </p>
 
                 @if (session('success'))
@@ -718,7 +718,7 @@
                                 name="identifier"
                                 type="text"
                                 value="{{ old('identifier') }}"
-                                placeholder="nama@pdamtirtapinang.co.id atau NIK"
+                                placeholder="Masukan Email anda disini"
                                 autocomplete="username"
                                 required
                                 autofocus
@@ -749,7 +749,7 @@
                                 id="password"
                                 name="password"
                                 type="password"
-                                placeholder="Masukkan kata sandi akun"
+                                placeholder="Masukan Password anda disini"
                                 autocomplete="current-password"
                                 required
                                 aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}"
@@ -787,14 +787,14 @@
                                 @checked(old('remember'))
                             >
 
-                            <span>Ingat Saya</span>
+                            <span>Ingat perangkat ini</span>
                         </label>
 
                     </div>
 
                     <button class="submit-button" type="submit">
 
-                        Masuk ke Sistem
+                        Masuk
 
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <path d="M13 5h5a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5m-2-4 4-3-4-3m4 3H3"/>

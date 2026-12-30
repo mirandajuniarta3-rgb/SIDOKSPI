@@ -249,4 +249,16 @@ class GoogleDriveDokumenService
 
         $this->trashUploadedFile($file->getId());
     }
+
+    public function restoreTrashed(Dokumen $record): void
+    {
+        $file = $this->assertDocument($record);
+        if ($file->getTrashed()) {
+            $this->googleDriveService->getDrive()->files->update(
+                $file->getId(),
+                new DriveFile(['trashed' => false]),
+                ['fields' => 'id,trashed']
+            );
+        }
+    }
 }

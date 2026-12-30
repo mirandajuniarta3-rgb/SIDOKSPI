@@ -27,9 +27,14 @@ class SuratKeputusanController extends Controller
     private function authorizeSK(Request $request): void
     {
         abort_unless(
-            in_array($request->user()->role, ['admin', 'staf_spi'], true),
+            in_array($request->user()->role, ['admin', 'staf_spi', 'auditee'], true),
             403
         );
+    }
+
+    private function authorizeManage(Request $request): void
+    {
+        abort_unless($request->user()?->canManageFiles(), 403);
     }
 
     private function authorizeAdmin(Request $request): void
@@ -37,7 +42,7 @@ class SuratKeputusanController extends Controller
         abort_unless(
             $request->user()?->role === 'admin',
             403,
-            'Hanya Administrator yang dapat mengubah status Surat Keputusan.'
+            'Hanya Administrator yang dapat menghapus Surat Keputusan.'
         );
     }
 
@@ -96,7 +101,7 @@ class SuratKeputusanController extends Controller
                 'min:1900',
                 'max:' . (now()->year + 1),
             ],
-            'status' => ['nullable', 'in:final,arsip,draft'],
+            'status' => ['nullable', 'in:aktif,arsip'],
         ]);
 
         $search = trim($filters['search'] ?? '');
@@ -131,7 +136,7 @@ class SuratKeputusanController extends Controller
         return view('sk.index', [
             'suratKeputusan' => $suratKeputusan,
             'totalSk' => SuratKeputusan::count(),
-            'skBerlaku' => SuratKeputusan::where('status', 'final')->count(),
+            'skBerlaku' => SuratKeputusan::where('status', 'aktif')->count(),
             'skArsip' => SuratKeputusan::where('status', 'arsip')->count(),
 
             'tahun' => SuratKeputusan::whereNotNull('tahun')
@@ -149,7 +154,7 @@ class SuratKeputusanController extends Controller
 
     public function create(Request $request): View
     {
-        $this->authorizeSK($request);
+        $this->authorizeManage($request);
 
         return view('sk.create', [
             'kategori' => KategoriDokumen::query()
@@ -166,7 +171,7 @@ class SuratKeputusanController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $this->authorizeSK($request);
+        $this->authorizeManage($request);
 
         $validated = $request->validate([
             'kategori_id' => ['required', 'integer', 'exists:kategori_dokumen,id'],
@@ -191,10 +196,6 @@ class SuratKeputusanController extends Controller
             'tanggal_penetapan' => [
                 'required',
                 'date',
-            ],
-            'status' => [
-                'required',
-                'in:final,draft',
             ],
             'file' => [
                 'required',
@@ -247,7 +248,7 @@ class SuratKeputusanController extends Controller
                     'tanggal_penetapan' => $validated['tanggal_penetapan'],
                     'tahun' => date('Y', strtotime($validated['tanggal_penetapan'])),
                     'nama_file' => $originalName,
-                    'status' => $validated['status'],
+                    'status' => SuratKeputusan::STATUS_AKTIF,
                 ], $storage));
 
                 LogAktivitas::create([
@@ -293,6 +294,7 @@ class SuratKeputusanController extends Controller
             $this->skStorage->exists($suratKeputusan)
         );
 
+        LogAktivitas::create(['user_id' => $request->user()->id, 'sk_id' => $suratKeputusan->id, 'aksi' => 'lihat_detail_sk', 'ip_address' => $request->ip()]);
         return view('sk.show', compact('suratKeputusan'));
     }
 
@@ -313,6 +315,8 @@ class SuratKeputusanController extends Controller
             abort(503, 'Surat Keputusan gagal diunduh.');
         }
 
+        LogAktivitas::create(['user_id' => $request->user()->id, 'sk_id' => $suratKeputusan->id, 'aksi' => 'unduh_sk', 'ip_address' => $request->ip()]);
+
         return response()->streamDownload(function () use ($content): void {
             echo $content;
         }, $suratKeputusan->nama_file ?: 'surat-keputusan.pdf', [
@@ -325,122 +329,30 @@ class SuratKeputusanController extends Controller
 
 
 
-    public function updateStatus(
-        Request $request,
-        SuratKeputusan $suratKeputusan
-    ): RedirectResponse {
-        $this->authorizeAdmin($request);
-
-        $validated = $request->validate([
-            'status' => [
-                'required',
-                'in:draft,final,arsip',
-            ],
-        ]);
-
-        $statusBerubah = DB::transaction(function () use (
-            $request,
-            $suratKeputusan,
-            $validated
-        ): bool {
-            $sk = SuratKeputusan::query()
-                ->lockForUpdate()
-                ->findOrFail($suratKeputusan->id);
-
-            $statusLama = $sk->status;
-            $statusBaru = $validated['status'];
-
-            if ($statusLama === $statusBaru) {
-                return false;
-            }
-
-            $sk->update([
-                'status' => $statusBaru,
-            ]);
-
-            LogAktivitas::create([
-                'user_id' => $request->user()->id,
-                'sk_id' => $sk->id,
-                'aksi' => 'ubah_status_sk_' . $statusLama . '_ke_' . $statusBaru,
-                'ip_address' => $request->ip(),
-            ]);
-
-            return true;
-        });
-
-        if (! $statusBerubah) {
-            return redirect()
-                ->route('sk.index')
-                ->with('info', 'Status Surat Keputusan tidak mengalami perubahan.');
-        }
-
-        $pesanStatus = [
-            'draft' => 'Draf',
-            'final' => 'Aktif',
-            'arsip' => 'Arsip',
-        ];
-
-        return redirect()
-            ->route('sk.index')
-            ->with(
-                'success',
-                'Status Surat Keputusan berhasil diubah menjadi ' . $pesanStatus[$validated['status']] . '.'
-            );
+    public function updateStatus(Request $request, SuratKeputusan $suratKeputusan): RedirectResponse
+    {
+        $this->authorizeManage($request);
+        abort_unless($suratKeputusan->isAktif(), 403, 'Berkas arsip tidak dapat diubah.');
+        $request->validate(['status' => ['required', 'in:arsip']]);
+        return $this->simpanArsip($request, $suratKeputusan);
     }
 
-
-
-
-    public function simpanArsip(
-        Request $request,
-        SuratKeputusan $suratKeputusan
-    ): RedirectResponse {
-        $this->authorizeAdmin($request);
-
-        $statusBerubah = DB::transaction(function () use (
-            $request,
-            $suratKeputusan
-        ): bool {
-            $sk = SuratKeputusan::query()
-                ->lockForUpdate()
-                ->findOrFail($suratKeputusan->id);
-
-            if ($sk->status === 'arsip') {
-                return false;
-            }
-
-            $statusLama = $sk->status;
-
-            $sk->update([
-                'status' => 'arsip',
-            ]);
-
+    public function simpanArsip(Request $request, SuratKeputusan $suratKeputusan): RedirectResponse
+    {
+        $this->authorizeManage($request);
+        DB::transaction(function () use ($request, $suratKeputusan): void {
+            $record = SuratKeputusan::query()->lockForUpdate()->findOrFail($suratKeputusan->id);
+            abort_unless($record->isAktif(), 403, 'Berkas arsip tidak dapat diubah.');
+            $record->update(['status' => SuratKeputusan::STATUS_ARSIP, 'archived_at' => now()]);
             LogAktivitas::create([
                 'user_id' => $request->user()->id,
-                'sk_id' => $sk->id,
-                'aksi' => 'ubah_status_sk_' . $statusLama . '_ke_arsip',
+                'sk_id' => $record->id,
+                'aksi' => 'arsipkan_sk',
                 'ip_address' => $request->ip(),
             ]);
-
-            return true;
         });
-
-        if (! $statusBerubah) {
-            return back()->with(
-                'warning',
-                'Surat Keputusan tersebut sudah berstatus arsip.'
-            );
-        }
-
-        return redirect()
-            ->route('sk.index')
-            ->with(
-                'success',
-                'Surat Keputusan berhasil dipindahkan ke arsip.'
-            );
+        return redirect()->route('sk.arsip')->with('success', 'Berkas berhasil diarsipkan dan terkunci.');
     }
-
-
 
     public function arsip(Request $request): View
     {
@@ -580,28 +492,147 @@ class SuratKeputusanController extends Controller
 
     public function edit(Request $request, SuratKeputusan $suratKeputusan)
     {
-        $this->authorizeSK($request);
-        abort_unless(in_array($suratKeputusan->status, ['draft', 'final'], true), 403);
+        $this->authorizeManage($request);
+        abort_unless($suratKeputusan->isAktif(), 403);
         return view('file-explorer.edit', ['record' => $suratKeputusan, 'isSk' => true]);
     }
 
     public function update(Request $request, SuratKeputusan $suratKeputusan)
     {
-        $this->authorizeSK($request);
+        $this->authorizeManage($request);
+        abort_unless($suratKeputusan->isAktif(), 403, 'Berkas arsip tidak dapat diubah.');
         $data = $request->validate([
             'nomor_sk' => ['required', 'string', 'max:100', \Illuminate\Validation\Rule::unique('surat_keputusan', 'nomor_sk')->ignore($suratKeputusan->id)],
             'judul' => ['required', 'string', 'min:10', 'max:255'],
             'tentang' => ['required', 'string', 'min:20', 'max:500'],
             'tanggal_penetapan' => ['required', 'date'],
+            'file' => ['nullable', 'file', 'mimes:pdf', 'max:10240'],
         ]);
+        $file = $data['file'] ?? null;
+        unset($data['file']);
         $data['tahun'] = \Illuminate\Support\Carbon::parse($data['tanggal_penetapan'])->year;
-        \Illuminate\Support\Facades\DB::transaction(function () use ($request, $suratKeputusan, $data) {
-            $record = SuratKeputusan::query()->lockForUpdate()->findOrFail($suratKeputusan->id);
-            abort_unless(in_array($record->status, ['draft', 'final'], true), 403);
-            $record->update($data);
-            LogAktivitas::create(['user_id' => $request->user()->id, 'sk_id' => $record->id, 'aksi' => 'edit_sk', 'ip_address' => $request->ip()]);
-        });
+        $newStorage = null;
+        $previous = null;
+        try {
+            DB::transaction(function () use ($request, $suratKeputusan, $data, $file, &$newStorage, &$previous): void {
+                $record = SuratKeputusan::query()->lockForUpdate()->findOrFail($suratKeputusan->id);
+                abort_unless($record->isAktif(), 403, 'Berkas arsip tidak dapat diubah.');
+                $changes = $data;
+                if ($file) {
+                    $category = KategoriDokumen::query()->lockForUpdate()->findOrFail($record->kategori_id);
+                    if (!$category->canReceiveDocuments()) {
+                        throw ValidationException::withMessages(['file' => 'Kategori tidak dapat menerima berkas.']);
+                    }
+                    $name = Str::limit(preg_replace('/[\x00-\x1F\x7F]/u', '', basename(str_replace('\\', '/', $file->getClientOriginalName()))) ?: 'berkas.' . $file->extension(), 255, '');
+                    $previous = clone $record;
+                    $newStorage = $this->skStorage->upload($category, $file, $name);
+                    $changes = array_merge($changes, $newStorage, ['nama_file' => $name]);
+                }
+                $record->update($changes);
+                LogAktivitas::create(['user_id' => $request->user()->id, 'sk_id' => $record->id, 'aksi' => $file ? 'ganti_file_sk' : 'edit_sk', 'ip_address' => $request->ip()]);
+            });
+        } catch (Throwable $exception) {
+            if (filled($newStorage['google_drive_file_id'] ?? null)) {
+                try {
+                    $this->skStorage->trashUploadedFile($newStorage['google_drive_file_id']);
+                } catch (Throwable $cleanupException) {
+                    report($cleanupException);
+                }
+            }
+            if ($exception instanceof ValidationException || $exception instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface) {
+                throw $exception;
+            }
+            report($exception);
+            return back()->withInput()->withErrors(['file' => 'Pembaruan berkas gagal. File sebelumnya dipertahankan.']);
+        }
+
         $category = $suratKeputusan->kategori;
-        return redirect()->route('file-explorer.index', ['kategori' => $category->parent_id ?? $category->id, 'subkategori' => $category->parent_id ? $category->id : null])->with('success', 'Metadata berhasil diperbarui.');
+        $redirect = redirect()->route('file-explorer.index', ['kategori' => $category?->parent_id ?? $category?->id, 'subkategori' => $category?->parent_id ? $category->id : null]);
+        if ($previous && $previous->hasStorageReference()) {
+            try {
+                $this->skStorage->trash($previous);
+            } catch (Throwable $exception) {
+                report($exception);
+                return $redirect->with('warning', 'Berkas baru tersimpan. File lama belum berhasil dipindahkan ke Trash.');
+            }
+        }
+        return $redirect->with('success', $file ? 'Berkas dan metadata berhasil diperbarui.' : 'Metadata berhasil diperbarui.');
     }
+
+    public function destroy(Request $request, SuratKeputusan $suratKeputusan): RedirectResponse
+    {
+        $this->authorizeAdmin($request);
+        abort_unless($suratKeputusan->isAktif(), 403, 'Arsip tidak dapat dihapus.');
+        $trashed = null;
+        $local = null;
+
+        try {
+            DB::transaction(function () use ($request, $suratKeputusan, &$trashed, &$local): void {
+                $record = SuratKeputusan::query()->lockForUpdate()->findOrFail($suratKeputusan->id);
+                abort_unless($record->isAktif(), 403, 'Arsip tidak dapat dihapus.');
+                if ($record->hasStorageReference()) {
+                    if ($record->isGoogleDriveStorage()) {
+                        // Jangan menyentuh Drive sebelum pemeriksaan status di dalam lock.
+                        $this->skStorage->trash($record);
+                        $trashed = $record;
+                    } elseif ($record->isLocalStorage()) {
+                        $local = $record;
+                    }
+                }
+                LogAktivitas::where('sk_id', $record->id)->update(['sk_id' => null]);
+                LogAktivitas::create([
+                    'user_id' => $request->user()->id,
+                    'aksi' => 'hapus_sk',
+                    'ip_address' => $request->ip(),
+                ]);
+                $record->delete();
+            });
+        } catch (Throwable $exception) {
+            if ($trashed) {
+                try {
+                    $this->skStorage->restoreTrashed($trashed);
+                } catch (Throwable $cleanupException) {
+                    report($cleanupException);
+                    report($exception);
+                    return back()->with('error', 'Penghapusan gagal; hubungi admin untuk memeriksa file di Trash Google Drive.');
+                }
+            }
+            if ($exception instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface) {
+                throw $exception;
+            }
+            report($exception);
+            return back()->with('error', 'Penghapusan berkas gagal diselesaikan.');
+        }
+
+        if ($local) {
+            try {
+                $this->skStorage->trash($local);
+            } catch (Throwable $exception) {
+                report($exception);
+                return redirect()->route('file-explorer.index')->with('warning', 'Metadata terhapus, tetapi file lokal lama gagal dibersihkan.');
+            }
+        }
+
+        return redirect()->route('file-explorer.index')->with('success', 'Berkas berhasil dihapus.');
+    }
+
+    public function preview(Request $request, SuratKeputusan $suratKeputusan)
+    {
+        $this->authorizeSK($request);
+        abort_unless($this->skStorage->exists($suratKeputusan), 404);
+        try {
+            $content = $this->skStorage->read($suratKeputusan);
+        } catch (Throwable $exception) {
+            report($exception);
+            abort(503, 'SK gagal dibaca.');
+        }
+        return response()->streamDownload(function () use ($content): void {
+            echo $content;
+        }, $suratKeputusan->nama_file ?: 'surat-keputusan.pdf', [
+            'Content-Type' => 'application/pdf',
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store',
+        ], 'inline');
+    }
+
 }

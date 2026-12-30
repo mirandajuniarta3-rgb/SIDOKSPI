@@ -30,9 +30,14 @@ class DokumenController extends Controller
     private function authorizeDokumen(Request $request): void
     {
         abort_unless(
-            in_array($request->user()->role, ['admin', 'staf_spi'], true),
+            in_array($request->user()->role, ['admin', 'staf_spi', 'auditee'], true),
             403
         );
+    }
+
+    private function authorizeManage(Request $request): void
+    {
+        abort_unless($request->user()?->canManageFiles(), 403);
     }
 
     private function authorizeAdmin(Request $request): void
@@ -129,7 +134,7 @@ class DokumenController extends Controller
 
     public function create(Request $request): View
     {
-        $this->authorizeDokumen($request);
+        $this->authorizeManage($request);
 
         return view('dokumen.daftar_dokumen.create', [
             'kategori' => KategoriDokumen::query()
@@ -147,7 +152,7 @@ class DokumenController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $this->authorizeDokumen($request);
+        $this->authorizeManage($request);
 
         $validated = $request->validate([
             'nomor_dokumen' => [
@@ -246,7 +251,7 @@ class DokumenController extends Controller
                     'tahun' => $validated['tahun'],
                     'tingkat_kerahasiaan' => 'terbatas',
                     'nama_file' => $originalName,
-                    'status' => 'draft',
+                    'status' => Dokumen::STATUS_AKTIF,
                 ], $storage));
 
                 LogAktivitas::create([
@@ -280,7 +285,7 @@ class DokumenController extends Controller
             ->route('dokumen.index')
             ->with(
                 'success',
-                'Dokumen berhasil diunggah ke Google Drive dan disimpan sebagai draf.'
+                'Dokumen berhasil diunggah ke Google Drive dan disimpan sebagai berkas aktif.'
             );
     }
 
@@ -301,7 +306,7 @@ class DokumenController extends Controller
                 'min:1900',
                 'max:' . (now()->year + 1),
             ],
-            'status' => ['nullable', 'in:draft,final,arsip'],
+            'status' => ['nullable', 'in:aktif,arsip'],
         ]);
 
         $search = trim($filters['search'] ?? '');
@@ -321,7 +326,7 @@ class DokumenController extends Controller
                 ->orderByDesc('tahun')
                 ->pluck('tahun'),
             'totalDokumen' => Dokumen::count(),
-            'dokumenAktif' => Dokumen::where('status', 'final')->count(),
+            'dokumenAktif' => Dokumen::where('status', 'aktif')->count(),
             'dokumenDiarsipkan' => Dokumen::where('status', 'arsip')->count(),
             'search' => $search,
             'selectedKategori' => $filters['kategori'] ?? '',
@@ -384,50 +389,33 @@ class DokumenController extends Controller
         );
     }
 
-    public function preview(
-        Request $request,
-        Dokumen $dokumen
-    ): StreamedResponse {
+    public function preview(Request $request, Dokumen $dokumen): \Symfony\Component\HttpFoundation\Response
+    {
         $this->authorizeDokumen($request);
-
-        abort_unless(
-            $this->documentStorage->exists($dokumen),
-            404
-        );
-
-        $name = $dokumen->nama_file
-            ?: basename($dokumen->path_file ?? 'dokumen');
-
-        abort_unless(
-            $dokumen->isGoogleDriveStorage()
-                ? $dokumen->mime_type === 'application/pdf'
-                : strtolower(pathinfo(
-                    $dokumen->path_file,
-                    PATHINFO_EXTENSION
-                )) === 'pdf',
-            415
-        );
-
+        abort_unless($this->documentStorage->exists($dokumen), 404);
+        $name = $dokumen->nama_file ?: basename($dokumen->path_file ?? 'dokumen');
+        $extension = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+        abort_unless(in_array($extension, ['pdf', 'docx', 'xlsx'], true), 415);
+        if ($extension === 'pdf' && $dokumen->isGoogleDriveStorage()) {
+            abort_unless($dokumen->mime_type === 'application/pdf', 415);
+        }
         try {
             $content = $this->documentStorage->read($dokumen);
+            if ($extension !== 'pdf') {
+                return response(\App\Services\OfficePreview::render($content, $extension), 200, [
+                    'Content-Type' => 'text/html; charset=UTF-8',
+                    'Cache-Control' => 'private, no-store',
+                    'X-Content-Type-Options' => 'nosniff',
+                    'Content-Security-Policy' => "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'",
+                ]);
+            }
         } catch (Throwable $exception) {
             report($exception);
-
-            abort(503, 'Dokumen gagal dibaca.');
+            abort(503, 'Dokumen gagal dibaca atau pratinjau tidak tersedia.');
         }
-
-        return response()->streamDownload(
-            function () use ($content): void {
-                echo $content;
-            },
-            $name,
-            [
-                'Content-Type' => 'application/pdf',
-                'X-Content-Type-Options' => 'nosniff',
-                'Cache-Control' => 'private, no-store',
-            ],
-            'inline'
-        );
+        return response()->streamDownload(function () use ($content): void {
+            echo $content;
+        }, $name, ['Content-Type' => 'application/pdf', 'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, no-store'], 'inline');
     }
 
     public function export(Request $request)
@@ -447,7 +435,7 @@ class DokumenController extends Controller
                 'min:1900',
                 'max:' . (now()->year + 1),
             ],
-            'status' => ['nullable', 'in:draft,final,arsip'],
+            'status' => ['nullable', 'in:aktif,arsip'],
         ]);
 
         $query = $this->queryDokumen($filters);
@@ -653,195 +641,91 @@ class DokumenController extends Controller
             )
             ->deleteFileAfterSend(true);
     }
-    public function archive(
-        Request $request,
-        Dokumen $dokumen
-    ): RedirectResponse {
-        $this->authorizeAdmin($request);
-
-        DB::transaction(function () use ($dokumen, $request): void {
-            $lockedDocument = Dokumen::query()
-                ->lockForUpdate()
-                ->findOrFail($dokumen->id);
-
-            abort_unless($lockedDocument->status !== 'arsip', 404);
-
-            $statusLama = $lockedDocument->status;
-
-            $lockedDocument->update([
-                'status' => 'arsip',
-                'archived_at' => now(),
-            ]);
-
+    public function archive(Request $request, Dokumen $dokumen): RedirectResponse
+    {
+        $this->authorizeManage($request);
+        DB::transaction(function () use ($request, $dokumen): void {
+            $record = Dokumen::query()->lockForUpdate()->findOrFail($dokumen->id);
+            abort_unless($record->isAktif(), 403, 'Berkas arsip tidak dapat diubah.');
+            $record->update(['status' => Dokumen::STATUS_ARSIP, 'archived_at' => now()]);
             LogAktivitas::create([
                 'user_id' => $request->user()->id,
-                'dokumen_id' => $lockedDocument->id,
-                'aksi' => 'status_dokumen_' . $statusLama . '_ke_arsip',
+                'dokumen_id' => $record->id,
+                'aksi' => 'arsipkan_dokumen',
                 'ip_address' => $request->ip(),
             ]);
         });
-
-        return redirect()
-            ->route('dokumen.index')
-            ->with('success', 'Dokumen berhasil diarsipkan.');
+        return redirect()->route('dokumen.arsip')->with('success', 'Berkas berhasil diarsipkan dan terkunci.');
     }
 
-    public function updateStatus(
-        Request $request,
-        Dokumen $dokumen
-    ): RedirectResponse {
+    public function updateStatus(Request $request, Dokumen $dokumen): RedirectResponse
+    {
+        $this->authorizeManage($request);
+        abort_unless($dokumen->isAktif(), 403, 'Berkas arsip tidak dapat diubah.');
+        $request->validate(['status' => ['required', 'in:arsip']]);
+        return $this->archive($request, $dokumen);
+    }
+
+    public function restore(Request $request, Dokumen $dokumen): RedirectResponse
+    {
+        abort(403, 'Arsip tidak dapat diaktifkan kembali.');
+    }
+
+    public function destroy(Request $request, Dokumen $dokumen): RedirectResponse
+    {
         $this->authorizeAdmin($request);
-
-        $validated = $request->validate([
-            'status' => ['required', 'in:draft,final,arsip'],
-        ], [
-            'status.required' => 'Pilih status dokumen.',
-            'status.in' => 'Status dokumen tidak valid.',
-        ]);
-
-        $statusBaru = $validated['status'];
-
-        DB::transaction(function () use (
-            $dokumen,
-            $request,
-            $statusBaru
-        ): void {
-            $lockedDocument = Dokumen::query()
-                ->lockForUpdate()
-                ->findOrFail($dokumen->id);
-
-            $statusLama = $lockedDocument->status;
-
-            if ($statusLama === $statusBaru) {
-                return;
-            }
-
-            $dataUpdate = [
-                'status' => $statusBaru,
-                'archived_at' => $statusBaru === 'arsip' ? now() : null,
-            ];
-
-            if ($statusLama === 'arsip' && $statusBaru !== 'arsip') {
-                $dataUpdate['retensi_tahun'] = null;
-            }
-
-            $lockedDocument->update($dataUpdate);
-
-            LogAktivitas::create([
-                'user_id' => $request->user()->id,
-                'dokumen_id' => $lockedDocument->id,
-                'aksi' => 'status_dokumen_' . $statusLama . '_ke_' . $statusBaru,
-                'ip_address' => $request->ip(),
-            ]);
-        });
-
-        return redirect()
-            ->route('dokumen.index')
-            ->with('success', 'Status dokumen berhasil diperbarui.');
-    }
-
-    public function restore(
-        Request $request,
-        Dokumen $dokumen
-    ): RedirectResponse {
-        $this->authorizeAdmin($request);
-
-        DB::transaction(function () use ($dokumen, $request): void {
-            $lockedDocument = Dokumen::query()
-                ->lockForUpdate()
-                ->findOrFail($dokumen->id);
-
-            abort_unless($lockedDocument->status === 'arsip', 404);
-
-            $lockedDocument->update([
-                'status' => 'final',
-                'archived_at' => null,
-                'retensi_tahun' => null,
-            ]);
-
-            LogAktivitas::create([
-                'user_id' => $request->user()->id,
-                'dokumen_id' => $lockedDocument->id,
-                'aksi' => 'pulihkan_dokumen',
-                'ip_address' => $request->ip(),
-            ]);
-        });
-
-        return redirect()
-            ->route('dokumen.arsip')
-            ->with('success', 'Dokumen berhasil diaktifkan kembali.');
-    }
-
-    public function destroy(
-        Request $request,
-        Dokumen $dokumen
-    ): RedirectResponse {
-        $this->authorizeDokumen($request);
+        abort_unless($dokumen->isAktif(), 403, 'Arsip tidak dapat dihapus.');
+        $trashed = null;
+        $local = null;
 
         try {
-            if (
-                $dokumen->isGoogleDriveStorage()
-                && $dokumen->hasStorageReference()
-            ) {
-                $this->documentStorage->trash($dokumen);
-            }
-
-            DB::transaction(function () use (
-                $dokumen,
-                $request
-            ): void {
-                $lockedDocument = Dokumen::query()
-                    ->lockForUpdate()
-                    ->findOrFail($dokumen->id);
-
-                LogAktivitas::where(
-                    'dokumen_id',
-                    $lockedDocument->id
-                )->update([
-                    'dokumen_id' => null,
-                ]);
-
+            DB::transaction(function () use ($request, $dokumen, &$trashed, &$local): void {
+                $record = Dokumen::query()->lockForUpdate()->findOrFail($dokumen->id);
+                abort_unless($record->isAktif(), 403, 'Arsip tidak dapat dihapus.');
+                if ($record->hasStorageReference()) {
+                    if ($record->isGoogleDriveStorage()) {
+                        // Jangan menyentuh Drive sebelum pemeriksaan status di dalam lock.
+                        $this->documentStorage->trash($record);
+                        $trashed = $record;
+                    } elseif ($record->isLocalStorage()) {
+                        $local = $record;
+                    }
+                }
+                LogAktivitas::where('dokumen_id', $record->id)->update(['dokumen_id' => null]);
                 LogAktivitas::create([
                     'user_id' => $request->user()->id,
-                    'dokumen_id' => null,
                     'aksi' => 'hapus_dokumen',
                     'ip_address' => $request->ip(),
                 ]);
-
-                $lockedDocument->delete();
+                $record->delete();
             });
         } catch (Throwable $exception) {
+            if ($trashed) {
+                try {
+                    $this->documentStorage->restoreTrashed($trashed);
+                } catch (Throwable $cleanupException) {
+                    report($cleanupException);
+                    report($exception);
+                    return back()->with('error', 'Penghapusan gagal; hubungi admin untuk memeriksa file di Trash Google Drive.');
+                }
+            }
+            if ($exception instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface) {
+                throw $exception;
+            }
             report($exception);
-
-            return redirect()
-                ->route('dokumen.index')
-                ->with(
-                    'error',
-                    'Penghapusan dokumen gagal diselesaikan.'
-                );
+            return back()->with('error', 'Penghapusan berkas gagal diselesaikan.');
         }
 
-        if (
-            $dokumen->isLocalStorage()
-            && $dokumen->hasStorageReference()
-        ) {
+        if ($local) {
             try {
-                $this->documentStorage->trash($dokumen);
+                $this->documentStorage->trash($local);
             } catch (Throwable $exception) {
                 report($exception);
-
-                return redirect()
-                    ->route('dokumen.index')
-                    ->with(
-                        'warning',
-                        'Metadata terhapus, tetapi file lokal gagal dihapus.'
-                    );
+                return redirect()->route('file-explorer.index')->with('warning', 'Metadata terhapus, tetapi file lokal lama gagal dibersihkan.');
             }
         }
 
-        return redirect()
-            ->route('dokumen.index')
-            ->with('success', 'Dokumen berhasil dihapus.');
+        return redirect()->route('file-explorer.index')->with('success', 'Berkas berhasil dihapus.');
     }
 
     public function download(
@@ -887,28 +771,71 @@ class DokumenController extends Controller
 
     public function edit(Request $request, Dokumen $dokumen)
     {
-        $this->authorizeDokumen($request);
-        abort_unless(in_array($dokumen->status, ['draft', 'final'], true), 403);
+        $this->authorizeManage($request);
+        abort_unless($dokumen->isAktif(), 403);
         return view('file-explorer.edit', ['record' => $dokumen, 'isSk' => false]);
     }
 
     public function update(Request $request, Dokumen $dokumen)
     {
-        $this->authorizeDokumen($request);
+        $this->authorizeManage($request);
+        abort_unless($dokumen->isAktif(), 403, 'Berkas arsip tidak dapat diubah.');
         $data = $request->validate([
             'nomor_dokumen' => ['required', 'string', 'max:100', \Illuminate\Validation\Rule::unique('dokumen', 'nomor_dokumen')->ignore($dokumen->id)],
             'judul' => ['required', 'string', 'max:255'],
             'deskripsi' => ['nullable', 'string', 'max:10000'],
             'tanggal_dokumen' => ['required', 'date'],
             'tahun' => ['required', 'integer', 'min:1900', 'max:' . (now()->year + 1)],
+            'file' => ['nullable', 'file', 'mimes:pdf,docx,xlsx', 'max:20480'],
         ]);
-        \Illuminate\Support\Facades\DB::transaction(function () use ($request, $dokumen, $data) {
-            $record = Dokumen::query()->lockForUpdate()->findOrFail($dokumen->id);
-            abort_unless(in_array($record->status, ['draft', 'final'], true), 403);
-            $record->update($data);
-            LogAktivitas::create(['user_id' => $request->user()->id, 'dokumen_id' => $record->id, 'aksi' => 'edit_dokumen', 'ip_address' => $request->ip()]);
-        });
+        $file = $data['file'] ?? null;
+        unset($data['file']);
+        $newStorage = null;
+        $previous = null;
+        try {
+            DB::transaction(function () use ($request, $dokumen, $data, $file, &$newStorage, &$previous): void {
+                $record = Dokumen::query()->lockForUpdate()->findOrFail($dokumen->id);
+                abort_unless($record->isAktif(), 403, 'Berkas arsip tidak dapat diubah.');
+                $changes = $data;
+                if ($file) {
+                    $category = KategoriDokumen::query()->lockForUpdate()->findOrFail($record->kategori_id);
+                    if (!$category->canReceiveDocuments()) {
+                        throw ValidationException::withMessages(['file' => 'Kategori tidak dapat menerima berkas.']);
+                    }
+                    $name = Str::limit(preg_replace('/[\x00-\x1F\x7F]/u', '', basename(str_replace('\\', '/', $file->getClientOriginalName()))) ?: 'berkas.' . $file->extension(), 255, '');
+                    $previous = clone $record;
+                    $newStorage = $this->documentStorage->upload($category, $file, $name);
+                    $changes = array_merge($changes, $newStorage, ['nama_file' => $name]);
+                }
+                $record->update($changes);
+                LogAktivitas::create(['user_id' => $request->user()->id, 'dokumen_id' => $record->id, 'aksi' => $file ? 'ganti_file_dokumen' : 'edit_dokumen', 'ip_address' => $request->ip()]);
+            });
+        } catch (Throwable $exception) {
+            if (filled($newStorage['google_drive_file_id'] ?? null)) {
+                try {
+                    $this->documentStorage->trashUploadedFile($newStorage['google_drive_file_id']);
+                } catch (Throwable $cleanupException) {
+                    report($cleanupException);
+                }
+            }
+            if ($exception instanceof ValidationException || $exception instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface) {
+                throw $exception;
+            }
+            report($exception);
+            return back()->withInput()->withErrors(['file' => 'Pembaruan berkas gagal. File sebelumnya dipertahankan.']);
+        }
+
         $category = $dokumen->kategori;
-        return redirect()->route('file-explorer.index', ['kategori' => $category->parent_id ?? $category->id, 'subkategori' => $category->parent_id ? $category->id : null])->with('success', 'Metadata berhasil diperbarui.');
+        $redirect = redirect()->route('file-explorer.index', ['kategori' => $category?->parent_id ?? $category?->id, 'subkategori' => $category?->parent_id ? $category->id : null]);
+        if ($previous && $previous->hasStorageReference()) {
+            try {
+                $this->documentStorage->trash($previous);
+            } catch (Throwable $exception) {
+                report($exception);
+                return $redirect->with('warning', 'Berkas baru tersimpan. File lama belum berhasil dipindahkan ke Trash.');
+            }
+        }
+        return $redirect->with('success', $file ? 'Berkas dan metadata berhasil diperbarui.' : 'Metadata berhasil diperbarui.');
     }
+
 }

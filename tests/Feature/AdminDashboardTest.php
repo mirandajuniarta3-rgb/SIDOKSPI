@@ -18,14 +18,18 @@ test('administrators are redirected to the administration dashboard', function (
         ->assertRedirect(route('dashboard.admin'));
 });
 
-test('spi staff are redirected to the staff dashboard', function () {
+test('spi staff are redirected to file explorer from both dashboard routes', function () {
     $staf = User::factory()->createOne([
         'role' => 'staf_spi',
     ]);
 
     actingAs($staf)
         ->get(route('dashboard'))
-        ->assertRedirect(route('dashboard.staf'));
+        ->assertRedirect(route('file-explorer.index'));
+
+    get(route('dashboard.staf'))->assertRedirect(route('file-explorer.index'));
+    get(route('file-explorer.index'))->assertOk()
+        ->assertDontSee('title="Dashboard"', false);
 });
 
 test('administrators can view the operational dashboard', function () {
@@ -49,6 +53,7 @@ test('administrators can view the operational dashboard', function () {
     ]);
 
     SuratKeputusan::create([
+        'kategori_id' => $kategori->id,
         'uploader_id' => $admin->id,
         'nomor_sk' => 'SK/001',
         'judul' => 'Penetapan Tim Audit',
@@ -56,7 +61,7 @@ test('administrators can view the operational dashboard', function () {
         'tahun' => today()->year,
         'nama_file' => 'sk-001.pdf',
         'path_file' => 'sk/sk-001.pdf',
-        'status' => 'final',
+        'status' => 'aktif',
     ]);
 
     actingAs($admin)
@@ -65,18 +70,17 @@ test('administrators can view the operational dashboard', function () {
         ->assertViewIs('dashboard.index')
         ->assertSee('Dashboard Utama SPI')
         ->assertSee('Total Dokumen')
-        ->assertSee('Total SK Direksi')
-        ->assertSee('Dokumen Bulan Ini')
-        ->assertSee('Dokumen Diarsipkan')
+        ->assertSee('Surat Keputusan')
+        ->assertSee('Unggahan Bulan Ini')
+        ->assertSee('Diarsipkan')
         ->assertSee('Unggahan per Bulan')
-        ->assertSee('Dokumen per Kategori')
+        ->assertSee('Berkas per Kategori')
         ->assertSee('Laporan Hasil Audit')
         ->assertViewHas('totalDokumen', 1)
         ->assertViewHas('totalSk', 1)
         ->assertViewHas('dokumenDiarsipkan', 1)
         ->assertViewHas('dokumenBulanIni', 1)
-        ->assertViewHas('dokumenFinal', 0)
-        ->assertViewHas('dokumenDraft', 0)
+        ->assertViewHas('dokumenAktif', 0)
         ->assertViewHas('skArsip', 0)
         ->assertViewHas('uploadsPerBulan', function ($uploads) {
             return $uploads->count() === 12
@@ -104,14 +108,14 @@ test('administrators cannot access the staff dashboard', function () {
         ->assertForbidden();
 });
 
-test('unsupported roles cannot access the dashboard', function () {
+test('auditee dashboard redirects to file explorer', function () {
     $user = User::factory()->createOne([
         'role' => 'auditee',
     ]);
 
     actingAs($user)
         ->get(route('dashboard'))
-        ->assertForbidden();
+        ->assertRedirect(route('file-explorer.index'));
 });
 
 test('unsupported roles cannot access the administration dashboard', function () {

@@ -1,0 +1,329 @@
+/* Physical scanner: use the same palette as layout.css. */
+.sid-scan-dialog {
+    --sid-primary: var(--blue, #2168d6);
+    --sid-hover: var(--blue-hover, #064eb6);
+    --sid-text: var(--text-primary, #263650);
+    --sid-muted: var(--text-secondary, #56637a);
+    --sid-line: var(--border, #e9edf5);
+    --sid-soft: var(--surface-soft, #f4f7fc);
+    width: min(980px, calc(100vw - 40px));
+    max-width: calc(100vw - 40px);
+    max-height: calc(100dvh - 40px);
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--sid-line);
+    border-radius: 18px;
+    background: var(--surface, #fff);
+    color: var(--sid-text);
+    box-shadow: 0 24px 75px rgb(38 54 80 / 24%);
+    font: inherit;
+    overflow: auto;
+}
+.sid-scan-dialog::backdrop { background: rgb(38 54 80 / 48%); }
+.sid-scan-dialog [hidden] { display: none !important; }
+.sid-scan-header, .sid-scan-footer {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 20px 24px;
+}
+.sid-scan-header { border-bottom: 1px solid var(--sid-line); }
+.sid-heading { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.sid-header-icon, .sid-empty-icon {
+    display: grid; place-items: center; flex: none;
+    background: var(--sid-soft); color: var(--sid-primary); border-radius: 12px;
+}
+.sid-header-icon { width: 46px; height: 46px; font-size: 26px; }
+.sid-scan-header h2 { margin: 0; font-size: 20px; font-weight: 750; line-height: 1.3; }
+.sid-scan-header p { margin: 4px 0 0; font-size: 12px; color: var(--sid-muted); line-height: 1.5; }
+.sid-connection {
+    display: inline-flex; align-items: center; gap: 7px; flex: none; padding: 7px 11px;
+    border: 1px solid var(--sid-line); border-radius: 999px; background: var(--sid-soft);
+    color: var(--sid-muted); font-size: 11px; font-weight: 600;
+}
+.sid-connection::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #929bb0; }
+.sid-connection.is-connected { color: var(--sid-primary); background: #eef5ff; }
+.sid-connection.is-connected::before { background: var(--sid-primary); }
+.sid-connection.is-offline { color: #b42318; background: #fff6f5; border-color: #f3d5d1; }
+.sid-connection.is-offline::before { background: #b42318; }
+.sid-workspace { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 20px; padding: 20px 24px; }
+.sid-scan-controls { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.sid-scan-dialog h3 { margin: 0; font-size: 14px; font-weight: 700; }
+.sid-field { display: grid; gap: 7px; min-width: 0; }
+.sid-field label { font-size: 12px; font-weight: 600; color: var(--sid-text); }
+.sid-field input, .sid-field select {
+    width: 100%; min-width: 0; height: 42px; padding: 0 11px; border: 1px solid #dbe2ee;
+    border-radius: 9px; background: #fff; color: var(--sid-text); font: inherit; font-size: 12px;
+}
+.sid-field input::placeholder { color: #929bb0; }
+.sid-field select:disabled, .sid-field input:disabled { background: var(--sid-soft); color: var(--sid-muted); }
+.sid-scan-dialog button {
+    appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    min-height: 40px; padding: 9px 15px; border: 1px solid #dbe2ee; border-radius: 9px;
+    font: inherit; font-size: 12px; font-weight: 650; line-height: 1.4;
+    background: #fff; color: var(--sid-text); cursor: pointer; transition: background .15s, border-color .15s;
+}
+.sid-scan-dialog button:hover:not(:disabled) { background: var(--sid-soft); border-color: var(--sid-primary); }
+.sid-scan-dialog button:focus-visible, .sid-field input:focus-visible, .sid-field select:focus-visible {
+    outline: 2px solid var(--sid-primary); outline-offset: 2px;
+}
+#sid-connect { color: var(--sid-primary); border-color: var(--sid-primary); }
+#sid-scan, #sid-finish { color: white; background: var(--sid-primary); border-color: var(--sid-primary); }
+#sid-scan:hover:not(:disabled), #sid-finish:hover:not(:disabled) { background: var(--sid-hover); border-color: var(--sid-hover); }
+.sid-scan-dialog button:disabled { opacity: .45; cursor: not-allowed; }
+#sid-message {
+    margin: 0; padding: 11px 12px; border-radius: 9px; background: var(--sid-soft);
+    border: 1px solid var(--sid-line); font-size: 11px; line-height: 1.65; color: var(--sid-muted);
+    overflow-wrap: anywhere;
+}
+#sid-message.sid-error { color: #b42318; background: #fff6f5; border-color: #f3d5d1; }
+.sid-preview { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--sid-line); border-radius: 12px; overflow: hidden; }
+.sid-preview-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 15px; border-bottom: 1px solid var(--sid-line); }
+#sid-count { color: var(--sid-primary); background: #eef5ff; font-size: 11px; font-weight: 650; padding: 5px 10px; border-radius: 999px; white-space: nowrap; }
+.sid-preview-body { display: flex; flex: 1; min-height: 340px; height: min(46vh, 500px); background: var(--sid-soft); overflow: hidden; }
+#sid-pages { display: flex; flex-direction: column; gap: 9px; flex: 0 0 106px; padding: 10px; overflow: auto; border-right: 1px solid var(--sid-line); background: #fff; }
+.sid-scan-dialog .sid-page { display: flex; flex-direction: column; align-items: center; flex: none; gap: 5px; width: 100%; padding: 6px; font-size: 10px; }
+.sid-page img { width: 100%; max-height: 98px; object-fit: contain; }
+.sid-scan-dialog .sid-page.selected { border-color: var(--sid-primary); background: #eef5ff; color: var(--sid-primary); }
+.sid-preview-main { display: grid; place-items: center; flex: 1; min-width: 0; min-height: 0; padding: 16px; overflow: auto; }
+#sid-image { display: block; max-width: 100%; max-height: min(42vh, 460px); object-fit: contain; background: white; box-shadow: 0 3px 16px rgb(38 54 80 / 14%); }
+#sid-empty { display: flex; flex-direction: column; align-items: center; gap: 9px; text-align: center; max-width: 245px; }
+.sid-empty-icon { width: 66px; height: 66px; font-size: 34px; background: #fff; border: 1px solid var(--sid-line); box-shadow: 0 3px 10px rgb(38 54 80 / 5%); margin-bottom: 3px; }
+#sid-empty strong { font-size: 14px; font-weight: 700; }
+#sid-empty p { margin: 0; color: var(--sid-muted); font-size: 12px; line-height: 1.65; }
+.sid-tools { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px; border-top: 1px solid var(--sid-line); justify-content: center; }
+.sid-tools button { min-height: 34px; padding: 6px 10px; font-size: 11px; }
+#sid-remove { color: #b42318; }
+.sid-scan-footer { border-top: 1px solid var(--sid-line); padding-top: 15px; padding-bottom: 15px; background: #fff; }
+.sid-footer-right { display: flex; align-items: center; gap: 14px; }
+.sid-footer-note { font-size: 11px; color: var(--sid-muted); }
+#sid-finish { min-width: 116px; }
+@media (max-width: 720px) {
+    .sid-scan-dialog { width: calc(100vw - 20px); max-width: calc(100vw - 20px); max-height: calc(100dvh - 20px); border-radius: 14px; }
+    .sid-scan-header, .sid-scan-footer { padding: 14px; }
+    .sid-scan-header { flex-wrap: wrap; gap: 10px; }
+    .sid-workspace { grid-template-columns: minmax(0, 1fr); padding: 14px; gap: 15px; }
+    .sid-scan-controls { gap: 12px; }
+    .sid-preview-body { min-height: 240px; height: 34vh; }
+    #sid-pages { flex-basis: 76px; padding: 6px; }
+    #sid-image { max-height: 29vh; }
+    .sid-footer-note { display: none; }
+}
+
+/* Professional scan workspace. Keep blue for primary scan actions; semantic colors for status. */
+.sid-scan-dialog {
+    --sid-success: #168447;
+    --sid-danger: #c13232;
+    --sid-warning: #946200;
+    width: min(1380px, calc(100vw - 36px));
+    max-width: calc(100vw - 36px);
+    height: min(920px, calc(100dvh - 36px));
+    max-height: calc(100dvh - 36px);
+    overflow: hidden;
+}
+.sid-scan-dialog[open] { display: flex; flex-direction: column; }
+.sid-scan-header, .sid-scan-footer { flex: none; padding: 15px 22px; }
+.sid-scan-header h2 { color: var(--sid-text); }
+.sid-scan-dialog svg { width: 19px; height: 19px; flex: none; }
+.sid-header-icon svg { width: 26px; height: 26px; }
+.sid-empty-icon svg { width: 30px; height: 30px; }
+.sid-workspace { grid-template-columns: minmax(235px, 280px) minmax(0,1fr); flex: 1; min-height: 0; padding: 15px 22px; gap: 18px; overflow: hidden; }
+.sid-scan-controls { min-height: 0; overflow: auto; gap: 13px; padding: 2px 3px 6px 0; }
+.sid-section-heading,.sid-preview-actions,.sid-page-actions { display: flex; align-items: center; justify-content: space-between; gap: 7px; }
+.sid-section-heading { min-height: 34px; }
+.sid-settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sid-field { gap: 5px; }
+.sid-field input,.sid-field select { min-height: 38px; height: 38px; }
+.sid-field small { color: var(--sid-muted); font-size: 10px; line-height: 1.55; }
+.sid-field output { float: right; color: var(--sid-muted); font-weight: 500; }
+.sid-field input[type="range"] { padding: 0; height: 24px; min-height: 24px; border: 0; accent-color: var(--sid-primary); }
+.sid-advanced { border: 1px solid var(--sid-line); border-radius: 9px; padding: 11px; background: white; }
+.sid-advanced summary { cursor: pointer; font-size: 12px; font-weight: 650; color: var(--sid-text); }
+.sid-advanced .sid-field { margin-top: 12px; }
+.sid-scan-dialog .sid-icon-btn { width: 35px; height: 35px; min-height: 35px; padding: 0; flex: none; border-radius: 8px; }
+.sid-scan-dialog .sid-icon-btn:hover:not(:disabled) { color: var(--sid-primary); }
+.sid-connection.is-connected { background: #e9f8ef; border-color: #bce5cc; color: var(--sid-success); }
+.sid-connection.is-connected::before { background: var(--sid-success); }
+.sid-connection.is-progress { background: #fff6db; border-color: #f1d991; color: var(--sid-warning); }
+.sid-connection.is-progress::before { background: #d59a09; }
+#sid-message { margin-top: 2px; min-height: 52px; font-size: 11px; }
+#sid-message[data-tone="progress"] { background: #fff8e1; border-color: #f1d991; color: var(--sid-warning); }
+#sid-message[data-tone="success"] { background: #eaf8ef; border-color: #bce5cc; color: #136d3c; }
+#sid-message[data-tone="error"] { background: #fff0ef; border-color: #f2c8c4; color: #b42318; }
+.sid-preview { min-height: 0; }
+.sid-preview-header { flex: none; min-height: 53px; padding: 9px 13px; }
+.sid-preview-actions { justify-content: flex-end; flex-wrap: wrap; }
+.sid-preview-body { height: auto; min-height: 0; flex: 1; }
+#sid-pages { flex-basis: 104px; }
+.sid-preview-main { display: flex; align-items: flex-start; justify-content: flex-start; padding: 12px; min-height: 0; }
+#sid-image {
+    margin: auto;
+    flex: none;
+    max-height: calc((100dvh - 210px) * var(--sid-zoom,1));
+    max-width: calc(100% * var(--sid-zoom,1));
+    width: auto; height: auto;
+}
+#sid-empty { margin: auto; }
+.sid-tools { flex: none; justify-content: space-between; align-items: center; padding: 8px 13px; gap: 10px; }
+#sid-page-label { font-size: 11px; font-weight: 600; color: var(--sid-muted); }
+#sid-remove { color: var(--sid-danger); }
+#sid-remove:hover:not(:disabled) { color: var(--sid-danger); border-color: #edb8b8; background: #fff1f1; }
+.sid-scan-footer { min-height: 64px; }
+.sid-footer-right { gap: 9px; }
+.sid-scan-dialog #sid-cancel,.sid-scan-dialog #sid-confirm-yes[data-tone="error"] { background: var(--sid-danger); border-color: var(--sid-danger); color:white; }
+.sid-scan-dialog #sid-cancel:hover:not(:disabled),.sid-scan-dialog #sid-confirm-yes[data-tone="error"]:hover { background: #a82424; border-color: #a82424; }
+.sid-scan-dialog #sid-finish,.sid-scan-dialog #sid-confirm-yes[data-tone="success"] { background: var(--sid-success); border-color: var(--sid-success); color:white; }
+.sid-scan-dialog #sid-finish:hover:not(:disabled),.sid-scan-dialog #sid-confirm-yes[data-tone="success"]:hover { background: #126d3b; border-color: #126d3b; }
+.sid-scan-dialog #sid-scan { min-width: 210px; }
+.sid-scan-dialog.sid-is-fullscreen { width: 100vw; height: 100dvh; max-width: 100vw; max-height: 100dvh; border-radius: 0; }
+.sid-is-fullscreen .sid-workspace { grid-template-columns: minmax(0,1fr); padding: 10px 14px; }
+.sid-is-fullscreen .sid-scan-controls { display: none; }
+.sid-confirm { width: min(420px,calc(100vw - 32px)); border: 1px solid var(--sid-line); border-radius: 16px; padding: 23px; background: white; color: var(--sid-text); box-shadow: 0 14px 40px #0003; font: inherit; }
+.sid-confirm::backdrop { background: rgb(38 54 80 / 45%); }
+.sid-confirm h3 { font-size: 19px; }
+.sid-confirm p { font-size: 13px; color: var(--sid-muted); line-height: 1.6; margin: 10px 0 22px; }
+.sid-confirm-actions { display: flex; justify-content: flex-end; gap: 9px; }
+@media(max-width:720px) {
+    .sid-scan-dialog { height: calc(100dvh - 20px); width: calc(100vw - 20px); max-width: calc(100vw - 20px); max-height: calc(100dvh - 20px); }
+    .sid-workspace { grid-template-columns: minmax(0,1fr); overflow: auto; padding: 12px; }
+    .sid-scan-controls { overflow: visible; }
+    .sid-preview { min-height: 330px; }
+    .sid-preview-body { min-height: 240px; }
+    .sid-preview-header { flex-wrap: wrap; }
+    #sid-image { max-height: calc(38vh * var(--sid-zoom,1)); }
+    .sid-is-fullscreen .sid-preview { min-height: 0; }
+    .sid-is-fullscreen #sid-image { max-height: calc((100dvh - 230px) * var(--sid-zoom,1)); }
+    .sid-scan-header,.sid-scan-footer { padding: 10px 12px; gap: 7px; }
+    .sid-footer-right { gap: 6px; }
+    .sid-scan-dialog #sid-scan { min-width: 0; }
+    .sid-scan-footer button { padding: 8px; font-size: 11px; }
+    .sid-scan-footer button svg { display: none; }
+    #sid-finish { min-width: 0; }
+}
+
+/* Reorder thumbnails, physical paper preview and uninterrupted focus ring. */
+.sid-scan-controls { padding: 4px 6px 6px 4px; }
+.sid-field select:focus-visible,.sid-field input:focus-visible {
+    outline: none;
+    border-color: var(--sid-primary);
+    box-shadow: 0 0 0 2px var(--sid-primary);
+}
+#sid-pages { padding: 10px 10px 14px; gap: 12px; }
+.sid-scan-dialog .sid-page { position: relative; min-height: 0; padding: 7px; }
+.sid-page[draggable="true"] { cursor: grab; }
+.sid-page.sid-dragging { opacity: .45; cursor: grabbing; }
+.sid-page.sid-drop-before::before,.sid-page.sid-drop-after::after {
+    content: ''; position: absolute; left: 0; right: 0; height: 3px;
+    border-radius: 3px; background: var(--sid-primary);
+}
+.sid-page.sid-drop-before::before { top: -8px; }
+.sid-page.sid-drop-after::after { bottom: -8px; }
+.sid-thumb-label { display: flex; align-items: center; gap: 5px; }
+.sid-thumb-label svg { width: 15px; height: 15px; color: var(--sid-muted); }
+.sid-page img { width: 100%; height: auto; max-height: 120px; object-fit: contain; background: white; pointer-events: none; }
+#sid-image { object-fit: contain; max-height: none; max-width: none; }
+.sid-page-info { display: grid; gap: 2px; min-width: 0; }
+#sid-order-hint { font-size: 10px; color: var(--sid-muted); }
+#sid-message[data-tone="warning"] { background: #fff8e1; border-color: #f1d991; color: var(--sid-warning); }
+#sid-paper-hint { overflow-wrap: anywhere; }
+#file-dropzone .sid-upload-hint { display: block; margin-top: 6px; color: #56637a; font-size: 12px; }
+#file-dropzone.drag-over { border: 2px dashed var(--blue,#2168d6) !important; background: #e7f0ff !important; outline: none; }
+#file-dropzone #selected-file[hidden] { display: none !important; }
+#file-dropzone #selected-file:not([hidden]) {
+    width: 100%; min-width: 0; box-sizing: border-box; display: grid; grid-template-columns: minmax(0,1fr) auto;
+    gap: 4px 12px; align-items: center; text-align: left; margin: 12px 0 0; padding: 13px;
+    background: #fff; border: 1px solid #c6d9fa; border-radius: 10px;
+}
+#file-dropzone #selected-file-name { grid-column: 1; color: var(--text-primary,#263650); overflow-wrap: anywhere; font-size: 13px; }
+#file-dropzone #selected-file-size { grid-column: 1; color: var(--text-secondary,#56637a); font-size: 12px; }
+#file-dropzone #remove-selected-file { grid-column: 2; grid-row: 1 / span 2; width: auto; min-width: 0; color: #b42318; white-space: nowrap; }
+@media(max-width: 480px) {
+    #file-dropzone #selected-file:not([hidden]) { grid-template-columns: minmax(0,1fr); }
+    #file-dropzone #remove-selected-file { grid-column: 1; grid-row: auto; }
+}
+
+/* Centered, non-destructive scanner progress and results. The stage stays stable
+   even when a page is zoomed or scrolled; only the preview is covered. */
+.sid-preview-stage {
+    position: relative; display: flex; flex: 1; min-width: 0; min-height: 0;
+    isolation: isolate; overflow: hidden;
+}
+.sid-preview-stage .sid-preview-main { width: 100%; height: 100%; box-sizing: border-box; }
+.sid-preview-status {
+    --sid-status-color: #946200;
+    --sid-status-soft: #fff6db;
+    --sid-status-border: #f1d991;
+    position: absolute; inset: 0; z-index: 2;
+    display: grid; place-items: center; padding: 16px; overflow: auto;
+    box-sizing: border-box; background: rgb(239 244 251 / 82%);
+}
+.sid-preview-status[data-tone="success"] {
+    --sid-status-color: #136d3c; --sid-status-soft: #eaf8ef; --sid-status-border: #bce5cc;
+}
+.sid-preview-status[data-tone="error"] {
+    --sid-status-color: #b42318; --sid-status-soft: #fff0ef; --sid-status-border: #f2c8c4;
+}
+.sid-preview-status[data-tone="info"] {
+    --sid-status-color: var(--sid-primary); --sid-status-soft: #eef5ff; --sid-status-border: #c6d9fa;
+}
+.sid-status-card {
+    width: min(100%, 365px); box-sizing: border-box;
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+    padding: 26px 20px; margin: auto; text-align: center;
+    background: white; color: var(--sid-text); border: 1px solid var(--sid-status-border);
+    border-radius: 16px; box-shadow: 0 10px 35px rgb(38 54 80 / 12%);
+    animation: sid-status-enter .18s ease-out both;
+}
+.sid-status-symbol {
+    display: grid; place-items: center; width: 68px; height: 68px;
+    flex: none; border-radius: 50%; background: var(--sid-status-soft);
+    color: var(--sid-status-color);
+}
+.sid-status-symbol svg { width: 33px; height: 33px; stroke-width: 2.4; }
+.sid-status-spinner {
+    width: 37px; height: 37px; box-sizing: border-box; border-radius: 50%;
+    border: 3px solid var(--sid-status-border); border-top-color: var(--sid-status-color);
+    border-right-color: var(--sid-status-color); animation: sid-status-spin .85s linear infinite;
+}
+.sid-status-copy { width: 100%; min-width: 0; display: grid; gap: 7px; }
+#sid-status-title { font-size: 16px; line-height: 1.4; font-weight: 750; color: var(--sid-status-color); }
+.sid-status-copy #sid-message {
+    margin: 0; padding: 0; min-height: 0; border: 0; border-radius: 0; background: transparent;
+    font-size: 12px; line-height: 1.65; color: var(--sid-muted); overflow-wrap: anywhere;
+}
+.sid-status-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+.sid-scan-dialog #sid-status-retry { background: var(--sid-primary); color: white; border-color: var(--sid-primary); }
+.sid-scan-dialog #sid-status-retry:hover:not(:disabled) { background: var(--sid-hover); }
+@keyframes sid-status-spin { to { transform: rotate(360deg); } }
+@keyframes sid-status-enter { from { opacity: 0; transform: translateY(5px) scale(.98); } to { opacity: 1; transform: none; } }
+@media(max-width: 600px) {
+    .sid-preview-status { padding: 8px; }
+    .sid-status-card { padding: 15px 10px; gap: 9px; }
+    .sid-status-symbol { width: 48px; height: 48px; }
+    .sid-status-symbol svg { width: 26px; height: 26px; }
+    .sid-status-spinner { width: 28px; height: 28px; }
+}
+@media(prefers-reduced-motion: reduce) {
+    .sid-status-card { animation: none; }
+    .sid-status-spinner { animation-duration: 2s; }
+}
+
+/* Scan-generated attachment naming controls, inside the upload card. */
+#file-dropzone .sid-scan-rename[hidden],#file-dropzone .sid-rename-form[hidden],#file-dropzone .sid-rename-auto[hidden] { display: none !important; }
+#file-dropzone .sid-scan-rename { grid-column: 1 / -1; min-width: 0; margin-top: 5px; }
+#file-dropzone .sid-rename-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
+#file-dropzone .sid-name-source { font-size: 11px; color: var(--text-secondary,#56637a); }
+#file-dropzone .sid-rename-actions button { appearance: none; border: 0; background: transparent; padding: 3px 0; color: var(--blue,#2168d6); font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; }
+#file-dropzone .sid-rename-actions button:hover { text-decoration: underline; }
+#file-dropzone .sid-rename-form { display: grid; gap: 8px; margin-top: 9px; text-align: left; }
+#file-dropzone .sid-rename-form label { display: block; margin: 0; padding: 0; width: auto; font-size: 12px; font-weight: 600; background: transparent; border: 0; color: var(--text-primary,#263650); text-align: left; cursor: default; }
+#file-dropzone .sid-filename-field { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border: 1px solid #dbe2ee; border-radius: 8px; background: white; }
+#file-dropzone .sid-filename-field:focus-within { border-color: var(--blue,#2168d6); box-shadow: 0 0 0 2px #2168d622; }
+#file-dropzone .sid-filename-field input { display: block !important; flex: 1; width: 100%; min-width: 0; border: 0; outline: none; background: transparent; font: inherit; font-size: 13px; color: var(--text-primary,#263650); }
+#file-dropzone .sid-filename-field span { color: var(--text-secondary,#56637a); font-size: 12px; }
+#file-dropzone .sid-rename-buttons { display: flex; gap: 8px; justify-content: flex-end; }
+#file-dropzone .sid-rename-buttons button { padding: 7px 12px; border: 1px solid #dbe2ee; border-radius: 8px; background: white; color: var(--text-primary,#263650); font: inherit; font-size: 12px; cursor: pointer; }
+#file-dropzone .sid-rename-buttons .sid-rename-save { background: var(--blue,#2168d6); border-color: var(--blue,#2168d6); color: white; }
+
+/* Compact slider and keyboard-editable tuning values. */
+.sid-tuning-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.sid-tuning-heading input[type="number"] { width:82px; min-width:0; min-height:30px; height:30px; padding:3px 6px; text-align:right; font-variant-numeric:tabular-nums; }
+.sid-scan-dialog .sid-reset-advanced { margin-top:15px; width:100%; min-height:34px; padding:7px 10px; color:var(--sid-primary); background:#eef5ff; border-color:#d3e2fa; }

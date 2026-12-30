@@ -47,7 +47,7 @@ test('administrators can browse and filter archived documents', function () {
         'judul' => 'Dokumen Aktif',
         'tanggal_dokumen' => '2026-11-10',
         'tahun' => 2026,
-        'status' => 'final',
+        'status' => 'aktif',
     ]);
 
     actingAs($admin)
@@ -70,7 +70,7 @@ test('administrators can browse and filter archived documents', function () {
         ->assertDontSee('DOK/SPI/2025/ARSIP-002');
 });
 
-test('administrators can reactivate an archived document and the action is logged', function () {
+test('administrators cannot reactivate archived documents', function () {
     /** @var User $admin */
     $admin = User::factory()->createOne(['role' => 'admin']);
     $category = KategoriDokumen::create([
@@ -81,14 +81,12 @@ test('administrators can reactivate an archived document and the action is logge
 
     actingAs($admin)
         ->post(route('dokumen.restore', $document))
-        ->assertRedirect(route('dokumen.arsip'))
-        ->assertSessionHas('success');
+        ->assertForbidden();
 
     $document->refresh();
-    expect($document->status)->toBe('final')
-        ->and($document->archived_at)->toBeNull()
-        ->and($document->retensi_tahun)->toBeNull()
-        ->and(LogAktivitas::where('dokumen_id', $document->id)->value('aksi'))->toBe('pulihkan_dokumen');
+    expect($document->status)->toBe('arsip')
+        ->and($document->archived_at)->not->toBeNull()
+        ->and($document->retensi_tahun)->toBe(5);
 });
 
 test('administrators can download an archived file from private storage', function () {
@@ -112,7 +110,7 @@ test('administrators can download an archived file from private storage', functi
     expect(LogAktivitas::where('dokumen_id', $document->id)->value('aksi'))->toBe('unduh_dokumen');
 });
 
-test('non-administrators cannot access the archive', function () {
+test('auditee can read but cannot restore an archive', function () {
     /** @var User $admin */
     $admin = User::factory()->createOne(['role' => 'admin']);
     $category = KategoriDokumen::create([
@@ -125,7 +123,7 @@ test('non-administrators cannot access the archive', function () {
 
     actingAs($user)
         ->get(route('dokumen.arsip'))
-        ->assertForbidden();
+        ->assertOk();
 
     actingAs($user)
         ->post(route('dokumen.restore', $document))

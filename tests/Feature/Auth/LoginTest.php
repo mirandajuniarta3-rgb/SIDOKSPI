@@ -27,6 +27,21 @@ test('users can log in with their email and password', function () {
     $this->assertAuthenticatedAs($user);
 });
 
+test('spi staff log in directly to file explorer', function () {
+    $user = User::factory()->create([
+        'role' => 'staf_spi',
+        'password_hash' => Hash::make('secret-password'),
+        'status' => 'aktif',
+    ]);
+
+    $this->post(route('login.store'), [
+        'identifier' => $user->email,
+        'password' => 'secret-password',
+    ])->assertRedirect(route('file-explorer.index'));
+
+    $this->assertAuthenticatedAs($user);
+});
+
 test('users can log in with their NIK', function () {
     $user = User::factory()->create([
         'nip' => 'SPI-2026001',

@@ -29,6 +29,7 @@
                         <th>Tahun</th>
                         <th>Pengunggah</th>
                         <th>Status</th>
+                        <th>Aksi</th>
                     </tr>
                 </thead>
 
@@ -76,12 +77,26 @@
                                 </span>
                             </td>
 
+                            <td>
+                                <div class="archive-actions">
+                                    <a class="archive-action-button" href="{{ route('sk.show', $sk) }}" title="Detail SK" aria-label="Detail SK">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    </a>
+                                    @if($sk->file_available)
+                                        <a class="archive-action-button" href="{{ route('sk.download', $sk) }}" title="Unduh SK" aria-label="Unduh SK">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>
+                                        </a>
+                                    @endif
+                                    <span title="Arsip terkunci">Terkunci</span>
+                                </div>
+                            </td>
+
                         </tr>
 
                     @empty
 
                         <tr>
-                            <td colspan="8" class="archive-empty-cell">{{ $search !== '' || $selectedTahun !== '' ? 'Tidak ada arsip yang sesuai dengan filter.' : 'Belum ada SK yang diarsipkan.' }}</td>
+                            <td colspan="9" class="archive-empty-cell">{{ $search !== '' || $selectedTahun !== '' ? 'Tidak ada arsip yang sesuai dengan filter.' : 'Belum ada SK yang diarsipkan.' }}</td>
                         </tr>
 
                     @endforelse
@@ -93,5 +108,5 @@
         </div>
 
 
-        <div class="archive-table-footer"><span>Menampilkan {{ $suratKeputusan->firstItem() ?? 0 }} sampai {{ $suratKeputusan->lastItem() ?? 0 }} dari {{ $suratKeputusan->total() }} arsip</span><div class="archive-pagination">{{ $suratKeputusan->onEachSide(1)->links() }}</div></div></section><aside class="archive-policy-note"><span class="archive-policy-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v13H4zM3 4h18v3H3zM9 11h6"/></svg></span><span><strong>Ketentuan Pengelolaan Arsip SK</strong><span>Surat Keputusan berstatus arsip tetap tersimpan dan dapat ditelusuri melalui pencarian serta filter tahun penetapan.</span></span></aside></div>
+        <div class="archive-table-footer"><span>Menampilkan {{ $suratKeputusan->firstItem() ?? 0 }} sampai {{ $suratKeputusan->lastItem() ?? 0 }} dari {{ $suratKeputusan->total() }} arsip</span><div class="archive-pagination">{{ $suratKeputusan->onEachSide(1)->links() }}</div></div></section><aside class="archive-policy-note"><span class="archive-policy-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v13H4zM3 4h18v3H3zM9 11h6"/></svg></span><span><strong>Ketentuan Pengelolaan Arsip SK</strong><span>Surat Keputusan arsip tetap tersimpan dan terkunci; tidak dapat diedit, dihapus, atau diaktifkan kembali.</span></span></aside></div>
 @endsection

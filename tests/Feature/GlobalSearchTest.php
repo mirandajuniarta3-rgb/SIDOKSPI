@@ -27,16 +27,17 @@ beforeEach(function () {
         'uploader_id' => $this->admin->id,
         'nomor_dokumen' => 'SPI-TAHUNAN-DOK',
         'judul' => 'Dokumen Rencana Audit',
-        'status' => 'final',
+        'status' => 'aktif',
     ]);
 
     $this->suratKeputusan = SuratKeputusan::create([
+        'kategori_id' => $this->kategori->id,
         'uploader_id' => $this->admin->id,
         'nomor_sk' => 'SPI-TAHUNAN-SK',
         'judul' => 'Surat Keputusan Tim Audit',
         'nama_file' => 'sk-tahunan.pdf',
         'path_file' => 'sk/sk-tahunan.pdf',
-        'status' => 'final',
+        'status' => 'aktif',
     ]);
 
     Dokumen::create([
@@ -44,7 +45,7 @@ beforeEach(function () {
         'uploader_id' => $this->admin->id,
         'nomor_dokumen' => 'DOK-LAIN-001',
         'judul' => 'Laporan Pemeriksaan Operasional',
-        'status' => 'draft',
+        'status' => 'aktif',
     ]);
 });
 
@@ -60,14 +61,14 @@ test('administrators can search documents and decisions by number', function () 
             'type' => 'Dokumen',
             'title' => 'Dokumen Rencana Audit',
             'number' => 'SPI-TAHUNAN-DOK',
-            'status' => 'final',
+            'status' => 'aktif',
             'url' => route('dokumen.show', $this->dokumen->id),
         ])
         ->assertJsonFragment([
             'type' => 'Surat Keputusan',
             'title' => 'Surat Keputusan Tim Audit',
             'number' => 'SPI-TAHUNAN-SK',
-            'status' => 'final',
+            'status' => 'aktif',
             'url' => route('sk.show', $this->suratKeputusan->id),
         ])
         ->assertJsonMissing([
@@ -132,7 +133,7 @@ test('global search trims whitespace from the keyword', function () {
         ->assertJsonCount(2, 'results');
 });
 
-test('unsupported roles cannot use global search', function () {
+test('auditee can use global search', function () {
     $user = User::factory()->createOne([
         'role' => 'auditee',
     ]);
@@ -141,7 +142,7 @@ test('unsupported roles cannot use global search', function () {
         ->getJson(route('pencarian.index', [
             'search' => 'Audit',
         ]))
-        ->assertForbidden();
+        ->assertOk();
 });
 
 test('guests cannot use global search', function () {

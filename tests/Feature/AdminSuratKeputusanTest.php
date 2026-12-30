@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\SuratKeputusan;
+use App\Models\KategoriDokumen;
 use App\Models\User;
 
 use function Pest\Laravel\actingAs;
@@ -10,16 +11,19 @@ test('administrators can browse and filter Surat Keputusan', function () {
     /** @var User $admin */
     $admin = User::factory()->createOne(['role' => 'admin', 'nama_lengkap' => 'Budi Prasetyo']);
 
+    $category = KategoriDokumen::create(['kode_kategori' => 'SK', 'nama_kategori' => 'Surat Keputusan']);
     SuratKeputusan::create([
+        'kategori_id' => $category->id,
         'uploader_id' => $admin->id,
         'nomor_sk' => 'SK/SPI/2026/001',
         'judul' => 'Penetapan Tim Audit Internal',
         'tentang' => 'Tata Kelola Audit',
         'tanggal_penetapan' => '2026-10-10',
         'tahun' => 2026,
-        'status' => 'final',
+        'status' => 'aktif',
     ]);
     SuratKeputusan::create([
+        'kategori_id' => $category->id,
         'uploader_id' => $admin->id,
         'nomor_sk' => 'SK/SPI/2025/002',
         'judul' => 'Pedoman Retensi Dokumen',
@@ -30,32 +34,32 @@ test('administrators can browse and filter Surat Keputusan', function () {
     ]);
 
     actingAs($admin)
-        ->get(route('sk.index'))
+        ->get(route('file-explorer.index', ['jenis' => 'sk']))
         ->assertOk()
-        ->assertSee('Daftar Surat Keputusan (SK)')
-        ->assertSee('href="'.route('sk.index').'"', false)
+        ->assertSee('File Explorer')
         ->assertSee('SK/SPI/2026/001')
         ->assertSee('Penetapan Tim Audit Internal')
-        ->assertSee('SK/SPI/2025/002');
+        ->assertDontSee('SK/SPI/2025/002');
 
     actingAs($admin)
-        ->get(route('sk.index', [
+        ->get(route('file-explorer.index', [
+            'jenis' => 'sk',
             'search' => 'Tata Kelola',
             'tahun' => 2026,
-            'status' => 'final',
+            'status' => 'aktif',
         ]))
         ->assertOk()
         ->assertSee('SK/SPI/2026/001')
         ->assertDontSee('SK/SPI/2025/002');
 });
 
-test('non-administrators cannot view the SK register', function () {
+test('auditee can view the SK register', function () {
     /** @var User $user */
     $user = User::factory()->createOne(['role' => 'auditee']);
 
     actingAs($user)
         ->get(route('sk.index'))
-        ->assertForbidden();
+        ->assertRedirect(route('file-explorer.index', ['jenis' => 'sk']));
 });
 
 test('guests are redirected from the SK register to login', function () {

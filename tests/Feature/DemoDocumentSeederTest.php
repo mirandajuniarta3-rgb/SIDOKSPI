@@ -13,7 +13,7 @@ test('database seeder creates an idempotent document dataset for the list page',
     seed(DatabaseSeeder::class);
 
     expect(Dokumen::count())->toBe(120)
-        ->and(Dokumen::where('status', 'final')->count())->toBe(98)
+        ->and(Dokumen::where('status', 'aktif')->count())->toBe(98)
         ->and(Dokumen::where('status', 'arsip')->count())->toBe(22)
         ->and(KategoriDokumen::count())->toBe(5);
 
@@ -35,9 +35,8 @@ test('database seeder creates an idempotent document dataset for the list page',
     $admin = User::where('email', 'test@example.com')->firstOrFail();
 
     actingAs($admin)
-        ->get(route('dokumen.index'))
+        ->get(route('file-explorer.index', ['jenis' => 'dokumen', 'search' => 'DOK/SPI/2024/11-042']))
         ->assertOk()
-        ->assertSee('120')
         ->assertSee('DOK/SPI/2024/11-042')
         ->assertSee('LHA Operasional Izin Perdagangan Air Bersih');
 
@@ -51,7 +50,7 @@ test('database seeder creates an idempotent document dataset for the list page',
     seed(DatabaseSeeder::class);
 
     expect(Dokumen::count())->toBe(120)
-        ->and(Dokumen::where('status', 'final')->count())->toBe(98)
+        ->and(Dokumen::where('status', 'aktif')->count())->toBe(98)
         ->and(Dokumen::where('status', 'arsip')->count())->toBe(22)
         ->and(KategoriDokumen::count())->toBe(5);
 

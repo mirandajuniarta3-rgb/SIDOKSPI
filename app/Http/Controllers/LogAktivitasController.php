@@ -13,7 +13,7 @@ class LogAktivitasController extends Controller
     public function index(Request $request): View
     {
         abort_unless(
-            $request->user()?->role === 'admin',
+            $request->user()?->canViewActivityLog(),
             403
         );
 
